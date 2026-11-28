@@ -520,8 +520,8 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 
 /* Rendimiento durante el arrastre: pausa animaciones pesadas y omite tarjetas fuera de vista */
 .item{contain:layout style}
-#list .item{aspect-ratio:9/14}
-body.is-dragging #list .item.io-off{content-visibility:hidden!important}
+:is(#list,#wishGrid) .item{aspect-ratio:9/14}
+body.is-dragging :is(#list,#wishGrid) .item.io-off{content-visibility:hidden!important}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .item:not(.dragging):hover{transform:none}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .card-actions{opacity:0!important;transition:none!important}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .item,
@@ -2118,7 +2118,8 @@ function escapeHTML(value) {
     }
     const vh = window.innerHeight + 250, active = [];
     for (const card of cards) {
-      if (card.hidden || card.classList.contains('io-off') || !oldRects.has(card.dataset.id)) continue;
+      const key = card.dataset.id ?? card.dataset.wid;
+      if (card.hidden || card.classList.contains('io-off') || !oldRects.has(key)) continue;
       card.style.transition = 'none';
       card.style.transform = '';
       active.push(card);
@@ -2126,7 +2127,7 @@ function escapeHTML(value) {
     if (!active.length) return;
     const moves = [];
     for (const card of active) {
-      const old = oldRects.get(card.dataset.id);
+      const old = oldRects.get(card.dataset.id ?? card.dataset.wid);
       const now = card.getBoundingClientRect();
       const dx = old.left - now.left, dy = old.top - now.top;
       if ((Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) && now.bottom > -250 && now.top < vh) {
@@ -2277,9 +2278,45 @@ function escapeHTML(value) {
   pocketPh.dataset.id = 'pocket-ph';
   pocketPh.setAttribute('aria-hidden', 'true');
   pocketPh.innerHTML = '<div class="image-wrap"><div class="image-placeholder">Soltar aquí</div></div>';
-  let lastPocketPhTime = 0;
+  let pocketHoverTimer = null;
+  let pocketHoverKey = null;
+  let pocketHoverEl = null;
+
+  function clearPocketHover() {
+    clearTimeout(pocketHoverTimer); pocketHoverTimer = null; pocketHoverKey = null;
+    if (pocketHoverEl) { pocketHoverEl.classList.remove('over'); pocketHoverEl = null; }
+  }
+
+  function placePocketPh(target, placeAfter) {
+    if (!pocketDragIds.length) return;
+    if (!target) {
+      if (!pocketPh.parentNode) {
+        const emptyEl = list.querySelector('.empty');
+        if (emptyEl) emptyEl.hidden = true;
+        list.appendChild(pocketPh);
+      }
+      return;
+    }
+    if (!target.isConnected) return;
+    if ((placeAfter && target.nextElementSibling === pocketPh) || (!placeAfter && target.previousElementSibling === pocketPh)) {
+      target.classList.remove('over');
+      return;
+    }
+    const vis = getVisibleMainCards();
+    if (!vis.includes(target) && !target.hidden) {
+      target.classList.remove('io-off');
+      vis.push(target);
+    }
+    const oldRects = new Map();
+    for (const card of vis) oldRects.set(card.dataset.id, card.getBoundingClientRect());
+    if (placeAfter) target.after(pocketPh);
+    else target.before(pocketPh);
+    flipCards(vis, oldRects);
+    target.classList.remove('over');
+  }
 
   function removePocketPh(animate) {
+    clearPocketHover();
     if (!pocketPh.parentNode) return;
     const emptyEl = list.querySelector('.empty');
     if (emptyEl) emptyEl.hidden = false;
@@ -2294,34 +2331,29 @@ function escapeHTML(value) {
   list.addEventListener('dragover', e => {
     if (pocketDragIds.length) {
       e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-      if (e.target.closest('.pocket-placeholder')) return;
+      if (e.target.closest('.pocket-placeholder')) { clearPocketHover(); return; }
       const target = e.target.closest('.item:not(.pocket-placeholder)') || findNearestCard(list, '.item:not(.pocket-placeholder)', e.clientX, e.clientY);
       if (!target) {
-        if (!pocketPh.parentNode) {
-          const emptyEl = list.querySelector('.empty');
-          if (emptyEl) emptyEl.hidden = true;
-          list.appendChild(pocketPh);
+        if (pocketHoverKey !== 'end') {
+          clearPocketHover();
+          pocketHoverKey = 'end';
+          pocketHoverTimer = setTimeout(() => { pocketHoverTimer = null; placePocketPh(null, false); }, 140);
         }
         return;
       }
       const r = target.getBoundingClientRect();
       const placeAfter = e.clientX > r.left + r.width / 2;
-      if (placeAfter && target.nextElementSibling === pocketPh) return;
-      if (!placeAfter && target.previousElementSibling === pocketPh) return;
-      const nowT = performance.now();
-      if (nowT - lastPocketPhTime < 55) return;
-      lastPocketPhTime = nowT;
-
-      const vis = getVisibleMainCards();
-      if (!vis.includes(target) && !target.hidden) {
-        target.classList.remove('io-off');
-        vis.push(target);
+      if ((placeAfter && target.nextElementSibling === pocketPh) || (!placeAfter && target.previousElementSibling === pocketPh)) {
+        clearPocketHover();
+        return;
       }
-      const oldRects = new Map();
-      for (const card of vis) oldRects.set(card.dataset.id, card.getBoundingClientRect());
-      if (placeAfter) target.after(pocketPh);
-      else target.before(pocketPh);
-      flipCards(vis, oldRects);
+      const key = target.dataset.id + ':' + (placeAfter ? 'a' : 'b');
+      if (pocketHoverKey === key) return;
+      clearPocketHover();
+      pocketHoverKey = key;
+      pocketHoverEl = target;
+      target.classList.add('over');
+      pocketHoverTimer = setTimeout(() => { pocketHoverTimer = null; placePocketPh(target, placeAfter); }, 140);
       return;
     }
     const target = e.target.closest('.item');
@@ -2341,6 +2373,7 @@ function escapeHTML(value) {
   });
 
   list.addEventListener('dragleave', e => {
+    if (pocketDragIds.length && !list.contains(e.relatedTarget)) clearPocketHover();
     const card = e.target.closest('.item');
     if (card && !card.contains(e.relatedTarget)) {
       card.classList.remove('over');
@@ -2351,12 +2384,14 @@ function escapeHTML(value) {
   list.addEventListener('drop', e => {
     if (pocketDragIds.length) {
       e.preventDefault();
+      const pendingPocketMove = !!pocketHoverTimer;
+      clearPocketHover();
       list.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
       const ids = pocketDragIds.slice();
       pocketDragIds = [];
       const moving = ids.map(getItem).filter(Boolean);
       let nextCard = null;
-      if (pocketPh.parentNode === list) {
+      if (pocketPh.parentNode === list && !pendingPocketMove) {
         let sib = pocketPh.nextElementSibling;
         while (sib && (!sib.classList.contains('item') || sib.classList.contains('pocket-placeholder'))) sib = sib.nextElementSibling;
         nextCard = sib;
@@ -3578,7 +3613,7 @@ function escapeHTML(value) {
       lastTouch = Date.now();
       const c = e.touches.length === 1 && e.target.closest('.item[draggable="true"]');
       if (!c || e.target.closest('button')) return;
-      src = c; box = c.closest('#list, #viewLists');
+      src = c; box = c.closest('#list, #viewLists, #wishGrid');
       sx = px = e.touches[0].clientX; sy = py = e.touches[0].clientY;
       timer = setTimeout(begin, 300);
     }, { passive: true });
@@ -4260,13 +4295,27 @@ function escapeHTML(value) {
   // =====================================================================
   const wishGrid = $('wishGrid');
   let wishIO = null;
+  const wishVisible = new Set();
   let wishDragId = null;
+  let wishDragNode = null;
+  let wishHoverTimer = null;
+  let wishHoverTargetId = null;
+  let wishHoverTargetEl = null;
+  let lastWishMoveTime = 0;
 
   function watchWish() {
     if (wishIO) { wishIO.disconnect(); wishIO = null; }
+    wishVisible.clear();
     const cards = wishGrid.querySelectorAll('.item');
-    if (!('IntersectionObserver' in window)) { cards.forEach(c => c.classList.remove('io-off')); return; }
-    wishIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { rootMargin: '200px 0px' });
+    if (!('IntersectionObserver' in window)) { cards.forEach(c => { c.classList.remove('io-off'); wishVisible.add(c); }); return; }
+    wishIO = new IntersectionObserver(es => {
+      for (const en of es) {
+        const el = en.target;
+        el.classList.toggle('io-off', !en.isIntersecting);
+        if (en.isIntersecting) wishVisible.add(el);
+        else wishVisible.delete(el);
+      }
+    }, { rootMargin: '450px 0px' });
     cards.forEach(c => wishIO.observe(c));
   }
 
@@ -4423,13 +4472,62 @@ function escapeHTML(value) {
     }
   });
 
-  // Drag & drop reorder en Deseados
+  // Drag & drop reorder en Deseados (con animación FLIP para hacer espacio y tiempo de espera)
+  function clearWishHover() {
+    clearTimeout(wishHoverTimer); wishHoverTimer = null; wishHoverTargetId = null;
+    if (wishHoverTargetEl) { wishHoverTargetEl.classList.remove('over'); wishHoverTargetEl = null; }
+  }
+  function getVisibleWishCards() {
+    const out = [];
+    for (const c of wishVisible) {
+      if (c.isConnected && !c.hidden) out.push(c);
+    }
+    return out;
+  }
+  function moveWishCardToTarget(targetCard) {
+    if (wishDragId === null || !targetCard) return;
+    if (Number(targetCard.dataset.wid) === wishDragId) return;
+    const nowT = performance.now();
+    const wait = 55 - (nowT - lastWishMoveTime);
+    if (wait > 0) {
+      clearTimeout(wishHoverTimer);
+      wishHoverTimer = setTimeout(() => { moveWishCardToTarget(targetCard); }, wait + 2);
+      return;
+    }
+    lastWishMoveTime = nowT;
+
+    const srcNode = (wishDragNode && wishDragNode.isConnected)
+      ? wishDragNode
+      : wishGrid.querySelector(`.item[data-wid="${wishDragId}"]`);
+    if (!srcNode) return;
+
+    const vis = getVisibleWishCards();
+    if (!vis.includes(targetCard) && !targetCard.hidden) {
+      targetCard.classList.remove('io-off');
+      vis.push(targetCard);
+    }
+    if (!vis.includes(srcNode) && !srcNode.hidden) {
+      srcNode.classList.remove('io-off');
+      vis.push(srcNode);
+    }
+    const oldRects = new Map();
+    for (const card of vis) oldRects.set(card.dataset.wid, card.getBoundingClientRect());
+
+    const beforeTarget = !!(srcNode.compareDocumentPosition(targetCard) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (beforeTarget) targetCard.after(srcNode);
+    else targetCard.before(srcNode);
+
+    flipCards(vis, oldRects);
+    targetCard.classList.remove('over');
+  }
+
   wishGrid.addEventListener('dragstart', e => {
     const card = e.target.closest('.item[data-wid]');
     if (!card) return;
     wishDragId = Number(card.dataset.wid);
+    wishDragNode = card;
     $('wishSort').value = 'manual';
-    setTimeout(() => card.classList.add('dragging'), 0);
+    setTimeout(() => { if (wishDragId !== null) card.classList.add('dragging'); }, 0);
     e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', String(wishDragId));
     startDragGhost(e, card);
@@ -4437,27 +4535,58 @@ function escapeHTML(value) {
   wishGrid.addEventListener('dragover', e => {
     if (wishDragId === null) return;
     const target = e.target.closest('.item[data-wid]');
-    if (!target || Number(target.dataset.wid) === wishDragId) return;
+    if (!target) return;
+    const targetId = Number(target.dataset.wid);
+    if (targetId === wishDragId) return;
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-    const srcNode = wishGrid.querySelector(`.item[data-wid="${wishDragId}"]`);
-    if (!srcNode) return;
-    const cards = [...wishGrid.querySelectorAll('.item[data-wid]')];
-    if (cards.indexOf(srcNode) < cards.indexOf(target)) target.after(srcNode);
-    else target.before(srcNode);
+
+    if (wishHoverTargetId === targetId) return;
+    clearWishHover();
+    wishHoverTargetId = targetId;
+    wishHoverTargetEl = target;
+    target.classList.add('over');
+
+    const fastMove = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 12;
+    if (fastMove) { moveWishCardToTarget(target); }
+    else { wishHoverTimer = setTimeout(() => { moveWishCardToTarget(target); }, 140); }
+  });
+  wishGrid.addEventListener('dragleave', e => {
+    const card = e.target.closest('.item[data-wid]');
+    if (card && !card.contains(e.relatedTarget)) {
+      card.classList.remove('over');
+      if (wishHoverTargetId === Number(card.dataset.wid)) clearWishHover();
+    }
+  });
+  wishGrid.addEventListener('drop', e => {
+    if (wishDragId === null) return;
+    e.preventDefault();
+    const target = e.target.closest('.item[data-wid]');
+    if (target && Number(target.dataset.wid) !== wishDragId) {
+      clearWishHover();
+      lastWishMoveTime = 0;
+      moveWishCardToTarget(target);
+    }
   });
   wishGrid.addEventListener('dragend', () => {
     if (wishDragId === null) return;
+    lastDragEnd = Date.now();
+    clearWishHover();
     wishDragId = null;
+    wishDragNode = null;
     wishGrid.querySelectorAll('.dragging,.over').forEach(c => c.classList.remove('dragging', 'over'));
     const domIds = [...wishGrid.querySelectorAll('.item[data-wid]')].map(c => Number(c.dataset.wid));
+    const prevOrder = wishlist.map(w => w.id).join();
     if (domIds.length === wishlist.length) {
       wishlist = domIds.map(id => wishlist.find(w => w.id === id)).filter(Boolean);
-      saveItems();
     } else if (domIds.length) {
       const idSet = new Set(domIds);
       let k = 0;
       wishlist = wishlist.map(w => idSet.has(w.id) ? wishlist.find(x => x.id === domIds[k++]) : w);
+    }
+    const changed = wishlist.map(w => w.id).join() !== prevOrder;
+    if (changed) {
       saveItems();
+      toast('Orden de deseados actualizado y guardado.');
     }
   });
 
