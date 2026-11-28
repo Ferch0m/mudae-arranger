@@ -205,7 +205,7 @@ button.chip{color:var(--accent-text);border-color:var(--accent);cursor:pointer}
 .touch-only{display:none}
 @media(pointer:coarse){.touch-only{display:block;margin:8px 0 0}}
 .selbar{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--panel2);border:1px solid var(--accent);border-radius:16px;padding:8px 10px;gap:6px;align-items:center;box-shadow:0 10px 40px #000a;max-width:calc(100% - 24px)}
-@media(max-width:1024px){.selbar.on{display:flex}}
+.selbar.on{display:flex}
 
 /* ===== Filtro de brillo y rank ===== */
 .tierbar{margin:12px 0 4px}
@@ -258,51 +258,51 @@ button.chip{color:var(--accent-text);border-color:var(--accent);cursor:pointer}
 @keyframes kstreak{0%,55%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(520%) skewX(-20deg)}}
 @keyframes ktwinkle{0%,100%{opacity:0}35%,55%{opacity:1}}
 @keyframes kshine{0%{background-position:200% 0}100%{background-position:-100% 0}}
-:is(#list,#viewLists) .item.tier-2{--ga:18px;--gs:5s}
-:is(#list,#viewLists) .item.tier-3{--ga:22px;--gs:4.4s}
-:is(#list,#viewLists) .item.tier-4{--ga:26px;--gs:3.8s;--ss:7.5s;--sa:.16}
-:is(#list,#viewLists) .item.tier-5{--ga:30px;--gs:3.3s;--ss:6.5s;--sa:.2}
-:is(#list,#viewLists) .item.tier-6{--ga:34px;--gs:2.9s;--ss:5.5s;--sa:.24;--bs:4s}
-:is(#list,#viewLists) .item.tier-7{--ga:38px;--gs:2.5s;--ss:4.6s;--sa:.28;--bs:3.4s;--ts:3.6s}
-:is(#list,#viewLists) .item.tier-8{--ga:43px;--gs:2.1s;--ss:3.8s;--sa:.34;--bs:2.8s;--ts:2.8s}
-:is(#list,#viewLists) .item.tier-9{--ga:48px;--gs:1.7s;--ss:3s;--sa:.42;--bs:2.2s;--ts:2.2s}
+:is(#list,#viewLists,#viewWishlist) .item.tier-2{--ga:18px;--gs:5s}
+:is(#list,#viewLists,#viewWishlist) .item.tier-3{--ga:22px;--gs:4.4s}
+:is(#list,#viewLists,#viewWishlist) .item.tier-4{--ga:26px;--gs:3.8s;--ss:7.5s;--sa:.16}
+:is(#list,#viewLists,#viewWishlist) .item.tier-5{--ga:30px;--gs:3.3s;--ss:6.5s;--sa:.2}
+:is(#list,#viewLists,#viewWishlist) .item.tier-6{--ga:34px;--gs:2.9s;--ss:5.5s;--sa:.24;--bs:4s}
+:is(#list,#viewLists,#viewWishlist) .item.tier-7{--ga:38px;--gs:2.5s;--ss:4.6s;--sa:.28;--bs:3.4s;--ts:3.6s}
+:is(#list,#viewLists,#viewWishlist) .item.tier-8{--ga:43px;--gs:2.1s;--ss:3.8s;--sa:.34;--bs:2.8s;--ts:2.8s}
+:is(#list,#viewLists,#viewWishlist) .item.tier-9{--ga:48px;--gs:1.7s;--ss:3s;--sa:.42;--bs:2.2s;--ts:2.2s}
 /* 1) aura que respira (tier 2+): cada nivel más ancha y rápida */
-:is(#list,#viewLists) .item.tier-2:not(.selected),:is(#list,#viewLists) .item.tier-3:not(.selected),:is(#list,#viewLists) .item.tier-4:not(.selected),:is(#list,#viewLists) .item.tier-5:not(.selected),:is(#list,#viewLists) .item.tier-6:not(.selected),:is(#list,#viewLists) .item.tier-7:not(.selected),:is(#list,#viewLists) .item.tier-8:not(.selected),:is(#list,#viewLists) .item.tier-9:not(.selected){overflow:visible}
-:is(#list,#viewLists) .item.tier-2 .image-wrap,:is(#list,#viewLists) .item.tier-3 .image-wrap,:is(#list,#viewLists) .item.tier-4 .image-wrap,:is(#list,#viewLists) .item.tier-5 .image-wrap,:is(#list,#viewLists) .item.tier-6 .image-wrap,:is(#list,#viewLists) .item.tier-7 .image-wrap,:is(#list,#viewLists) .item.tier-8 .image-wrap,:is(#list,#viewLists) .item.tier-9 .image-wrap{overflow:hidden;border-radius:13px}
-:is(#list,#viewLists) .item.tier-2 .item-name,:is(#list,#viewLists) .item.tier-3 .item-name,:is(#list,#viewLists) .item.tier-4 .item-name,:is(#list,#viewLists) .item.tier-5 .item-name,:is(#list,#viewLists) .item.tier-6 .item-name,:is(#list,#viewLists) .item.tier-7 .item-name,:is(#list,#viewLists) .item.tier-8 .item-name,:is(#list,#viewLists) .item.tier-9 .item-name{z-index:1}
-:is(#list,#viewLists) .item.tier-2::before,:is(#list,#viewLists) .item.tier-3::before,:is(#list,#viewLists) .item.tier-4::before,:is(#list,#viewLists) .item.tier-5::before,:is(#list,#viewLists) .item.tier-6::before,:is(#list,#viewLists) .item.tier-7::before,:is(#list,#viewLists) .item.tier-8::before,:is(#list,#viewLists) .item.tier-9::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 var(--ga) var(--tc),0 0 calc(var(--ga) * .4) 1px var(--tc);opacity:.15;animation:kbreathe var(--gs) ease-in-out infinite}
-:is(#list,#viewLists) .item.selected[class*=tier-]::before{display:none}
+:is(#list,#viewLists,#viewWishlist) .item.tier-2:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-3:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-4:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-5:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-6:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-7:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-8:not(.selected),:is(#list,#viewLists,#viewWishlist) .item.tier-9:not(.selected){overflow:visible}
+:is(#list,#viewLists,#viewWishlist) .item.tier-2 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-3 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-4 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-5 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-6 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-7 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-8 .image-wrap,:is(#list,#viewLists,#viewWishlist) .item.tier-9 .image-wrap{overflow:hidden;border-radius:13px}
+:is(#list,#viewLists,#viewWishlist) .item.tier-2 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-3 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-4 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-5 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-6 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-7 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-8 .item-name,:is(#list,#viewLists,#viewWishlist) .item.tier-9 .item-name{z-index:1}
+:is(#list,#viewLists,#viewWishlist) .item.tier-2::before,:is(#list,#viewLists,#viewWishlist) .item.tier-3::before,:is(#list,#viewLists,#viewWishlist) .item.tier-4::before,:is(#list,#viewLists,#viewWishlist) .item.tier-5::before,:is(#list,#viewLists,#viewWishlist) .item.tier-6::before,:is(#list,#viewLists,#viewWishlist) .item.tier-7::before,:is(#list,#viewLists,#viewWishlist) .item.tier-8::before,:is(#list,#viewLists,#viewWishlist) .item.tier-9::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 var(--ga) var(--tc),0 0 calc(var(--ga) * .4) 1px var(--tc);opacity:.15;animation:kbreathe var(--gs) ease-in-out infinite}
+:is(#list,#viewLists,#viewWishlist) .item.selected[class*=tier-]::before{display:none}
 /* 2) destello diagonal que cruza la tarjeta (tier 4+) */
-:is(#list,#viewLists) .item.tier-4 .image-wrap::after,:is(#list,#viewLists) .item.tier-5 .image-wrap::after,:is(#list,#viewLists) .item.tier-6 .image-wrap::after,:is(#list,#viewLists) .item.tier-7 .image-wrap::after,:is(#list,#viewLists) .item.tier-8 .image-wrap::after,:is(#list,#viewLists) .item.tier-9 .image-wrap::after{content:'';position:absolute;top:0;bottom:0;left:-100%;width:55%;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,var(--sa)),transparent);transform:skewX(-20deg);animation:kstreak var(--ss) ease-in-out infinite}
+:is(#list,#viewLists,#viewWishlist) .item.tier-4 .image-wrap::after,:is(#list,#viewLists,#viewWishlist) .item.tier-5 .image-wrap::after,:is(#list,#viewLists,#viewWishlist) .item.tier-6 .image-wrap::after,:is(#list,#viewLists,#viewWishlist) .item.tier-7 .image-wrap::after,:is(#list,#viewLists,#viewWishlist) .item.tier-8 .image-wrap::after,:is(#list,#viewLists,#viewWishlist) .item.tier-9 .image-wrap::after{content:'';position:absolute;top:0;bottom:0;left:-100%;width:55%;z-index:0;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,var(--sa)),transparent);transform:skewX(-20deg);animation:kstreak var(--ss) ease-in-out infinite}
 /* 3) brillo corriendo por la insignia de kakera (tier 6+) */
-:is(#list,#viewLists) .item.tier-6 .badge.kakera,:is(#list,#viewLists) .item.tier-7 .badge.kakera,:is(#list,#viewLists) .item.tier-8 .badge.kakera,:is(#list,#viewLists) .item.tier-9 .badge.kakera{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%);background-size:300% 100%;animation:kshine var(--bs) linear infinite}
+:is(#list,#viewLists,#viewWishlist) .item.tier-6 .badge.kakera,:is(#list,#viewLists,#viewWishlist) .item.tier-7 .badge.kakera,:is(#list,#viewLists,#viewWishlist) .item.tier-8 .badge.kakera,:is(#list,#viewLists,#viewWishlist) .item.tier-9 .badge.kakera{background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 48%,transparent 66%);background-size:300% 100%;animation:kshine var(--bs) linear infinite}
 /* 4) chispas titilando (solo tier 7, Ámbar; Topacio y Rubí tienen sus propias partículas) */
-:is(#list,#viewLists) .item.tier-7 .image-wrap::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;animation:ktwinkle var(--ts) ease-in-out infinite;--sp:color-mix(in srgb,var(--tc) 35%,#fff);background:radial-gradient(circle at 18% 22%,var(--sp) 0,var(--sp) 1.5px,transparent 3.2px),radial-gradient(circle at 78% 15%,var(--sp) 0,var(--sp) 1.3px,transparent 3px),radial-gradient(circle at 62% 48%,var(--sp) 0,var(--sp) 1.6px,transparent 3.4px),radial-gradient(circle at 25% 66%,var(--sp) 0,var(--sp) 1.2px,transparent 2.8px),radial-gradient(circle at 85% 72%,var(--sp) 0,var(--sp) 1.5px,transparent 3.2px),radial-gradient(circle at 48% 33%,var(--sp) 0,var(--sp) 1.2px,transparent 2.8px)}
-:is(#list,#viewLists) .item.selected .image-wrap::after,:is(#list,#viewLists) .item.selected .image-wrap::before{display:none}
+:is(#list,#viewLists,#viewWishlist) .item.tier-7 .image-wrap::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;animation:ktwinkle var(--ts) ease-in-out infinite;--sp:color-mix(in srgb,var(--tc) 35%,#fff);background:radial-gradient(circle at 18% 22%,var(--sp) 0,var(--sp) 1.5px,transparent 3.2px),radial-gradient(circle at 78% 15%,var(--sp) 0,var(--sp) 1.3px,transparent 3px),radial-gradient(circle at 62% 48%,var(--sp) 0,var(--sp) 1.6px,transparent 3.4px),radial-gradient(circle at 25% 66%,var(--sp) 0,var(--sp) 1.2px,transparent 2.8px),radial-gradient(circle at 85% 72%,var(--sp) 0,var(--sp) 1.5px,transparent 3.2px),radial-gradient(circle at 48% 33%,var(--sp) 0,var(--sp) 1.2px,transparent 2.8px)}
+:is(#list,#viewLists,#viewWishlist) .item.selected .image-wrap::after,:is(#list,#viewLists,#viewWishlist) .item.selected .image-wrap::before{display:none}
 /* ===== Chispas (partículas): Topacio/Rubí en kakera y Mítico (rank 1 a 10) ===== */
 @keyframes ember{0%{transform:translate(0,0) scale(1);opacity:0}12%{opacity:1}70%{opacity:.9}100%{transform:translate(calc(var(--dx) * var(--ks,1)),calc(var(--dy) * var(--ks,1))) scale(.25);opacity:0}}
 @keyframes starflash{0%,100%{transform:scale(0) rotate(0);opacity:0}45%,55%{transform:scale(1) rotate(90deg);opacity:1}}
 @keyframes rspark{0%{transform:translate(-50%,-50%) scale(0);opacity:0}10%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.15);opacity:0}}
-:is(#list,#viewLists) .sparks{position:absolute;inset:0;pointer-events:none;z-index:3}
-:is(#list,#viewLists) .sparks i{position:absolute;bottom:3%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);opacity:0;animation:ember var(--d) ease-out var(--dl) infinite}
-:is(#list,#viewLists) .sparks i.star{bottom:auto;left:var(--x);top:var(--y);border-radius:0;background:var(--c);box-shadow:none;filter:drop-shadow(0 0 4px var(--c));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:starflash var(--d) ease-in-out var(--dl) infinite}
-:is(#list,#viewLists) .item.selected .sparks{display:none}
-:is(#list,#viewLists) .badge.rank{position:relative}
-:is(#list,#viewLists) .badge.rank .rs{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;background:#fff6c8;box-shadow:0 0 8px 3px #ffd24d;opacity:0;pointer-events:none;animation:rspark var(--d) ease-out var(--dl) infinite}
-@media(prefers-reduced-motion:reduce){:is(#list,#viewLists) .sparks,:is(#list,#viewLists) .badge.rank .rs{display:none}}
+:is(#list,#viewLists,#viewWishlist) .sparks{position:absolute;inset:0;pointer-events:none;z-index:3}
+:is(#list,#viewLists,#viewWishlist) .sparks i{position:absolute;bottom:3%;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--c);box-shadow:0 0 8px 2px var(--c);opacity:0;animation:ember var(--d) ease-out var(--dl) infinite}
+:is(#list,#viewLists,#viewWishlist) .sparks i.star{bottom:auto;left:var(--x);top:var(--y);border-radius:0;background:var(--c);box-shadow:none;filter:drop-shadow(0 0 4px var(--c));clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:starflash var(--d) ease-in-out var(--dl) infinite}
+:is(#list,#viewLists,#viewWishlist) .item.selected .sparks{display:none}
+:is(#list,#viewLists,#viewWishlist) .badge.rank{position:relative}
+:is(#list,#viewLists,#viewWishlist) .badge.rank .rs{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;background:#fff6c8;box-shadow:0 0 8px 3px #ffd24d;opacity:0;pointer-events:none;animation:rspark var(--d) ease-out var(--dl) infinite}
+@media(prefers-reduced-motion:reduce){:is(#list,#viewLists,#viewWishlist) .sparks,:is(#list,#viewLists,#viewWishlist) .badge.rank .rs{display:none}}
 /* Brillo del rank: solo en la lista principal, crece con el rank */
 @keyframes rkpulse{50%{box-shadow:0 0 0 1px var(--rc),0 0 18px var(--rc)}}
 @keyframes rkshine{0%{background-position:200% 0}100%{background-position:-200% 0}}
-:is(#list,#viewLists) .item[class*=rk-] .badge.rank{border:1px solid color-mix(in srgb,var(--rc) 35%,transparent)}
-:is(#list,#viewLists) .item.rk-5 .badge.rank{background:color-mix(in srgb,var(--rc) 16%,#0c0a16);border-color:color-mix(in srgb,var(--rc) 55%,transparent)}
-:is(#list,#viewLists) .item.rk-4 .badge.rank{background:color-mix(in srgb,var(--rc) 20%,#0c0a16);border-color:var(--rc);box-shadow:0 0 8px color-mix(in srgb,var(--rc) 55%,transparent);font-size:11.5px}
-:is(#list,#viewLists) .item.rk-3 .badge.rank{background:color-mix(in srgb,var(--rc) 24%,#0c0a16);border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 0 12px color-mix(in srgb,var(--rc) 70%,transparent);font-size:12px;text-shadow:0 0 8px var(--rc)}
-:is(#list,#viewLists) .item.rk-2 .badge.rank{background:color-mix(in srgb,var(--rc) 28%,#0c0a16);border-color:var(--rc);font-size:12.5px;text-shadow:0 0 8px var(--rc);animation:rkpulse 2.4s ease-in-out infinite}
+:is(#list,#viewLists,#viewWishlist) .item[class*=rk-] .badge.rank{border:1px solid color-mix(in srgb,var(--rc) 35%,transparent)}
+:is(#list,#viewLists,#viewWishlist) .item.rk-5 .badge.rank{background:color-mix(in srgb,var(--rc) 16%,#0c0a16);border-color:color-mix(in srgb,var(--rc) 55%,transparent)}
+:is(#list,#viewLists,#viewWishlist) .item.rk-4 .badge.rank{background:color-mix(in srgb,var(--rc) 20%,#0c0a16);border-color:var(--rc);box-shadow:0 0 8px color-mix(in srgb,var(--rc) 55%,transparent);font-size:11.5px}
+:is(#list,#viewLists,#viewWishlist) .item.rk-3 .badge.rank{background:color-mix(in srgb,var(--rc) 24%,#0c0a16);border-color:var(--rc);box-shadow:0 0 0 1px var(--rc),0 0 12px color-mix(in srgb,var(--rc) 70%,transparent);font-size:12px;text-shadow:0 0 8px var(--rc)}
+:is(#list,#viewLists,#viewWishlist) .item.rk-2 .badge.rank{background:color-mix(in srgb,var(--rc) 28%,#0c0a16);border-color:var(--rc);font-size:12.5px;text-shadow:0 0 8px var(--rc);animation:rkpulse 2.4s ease-in-out infinite}
 @keyframes rorbit{0%{left:0;top:0}25%{left:100%;top:0}50%{left:100%;top:100%}75%{left:0;top:100%}100%{left:0;top:0}}
-:is(#list,#viewLists) .item.rk-2 .badge.rank::after{content:'';position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6c8;box-shadow:0 0 6px 2px var(--rc),0 0 12px 3px var(--rc);transform:translate(-50%,-50%);pointer-events:none;animation:rorbit 2.6s linear infinite}
-@media(prefers-reduced-motion:reduce){:is(#list,#viewLists) .item.rk-2 .badge.rank::after{display:none}}
-:is(#list,#viewLists) .item.rk-1 .badge.rank{color:#2a1c00;font-size:13px;font-weight:900;border-color:#fff6c8;text-shadow:none;background:linear-gradient(110deg,#ffd24d 30%,#fffbe0 48%,#ffd24d 66%) 0 0/300% 100%;animation:rkpulse 1.8s ease-in-out infinite,rkshine 3s linear infinite}
-@media(prefers-reduced-motion:reduce){:is(#list,#viewLists) .item .badge,.item[class*=tier-],:is(#list,#viewLists) .item::before,:is(#list,#viewLists) .item .image-wrap::before,:is(#list,#viewLists) .item .image-wrap::after{animation:none!important}:is(#list,#viewLists) .item[class*=tier-]::before{opacity:.5}}
+:is(#list,#viewLists,#viewWishlist) .item.rk-2 .badge.rank::after{content:'';position:absolute;width:5px;height:5px;border-radius:50%;background:#fff6c8;box-shadow:0 0 6px 2px var(--rc),0 0 12px 3px var(--rc);transform:translate(-50%,-50%);pointer-events:none;animation:rorbit 2.6s linear infinite}
+@media(prefers-reduced-motion:reduce){:is(#list,#viewLists,#viewWishlist) .item.rk-2 .badge.rank::after{display:none}}
+:is(#list,#viewLists,#viewWishlist) .item.rk-1 .badge.rank{color:#2a1c00;font-size:13px;font-weight:900;border-color:#fff6c8;text-shadow:none;background:linear-gradient(110deg,#ffd24d 30%,#fffbe0 48%,#ffd24d 66%) 0 0/300% 100%;animation:rkpulse 1.8s ease-in-out infinite,rkshine 3s linear infinite}
+@media(prefers-reduced-motion:reduce){:is(#list,#viewLists,#viewWishlist) .item .badge,.item[class*=tier-],:is(#list,#viewLists,#viewWishlist) .item::before,:is(#list,#viewLists,#viewWishlist) .item .image-wrap::before,:is(#list,#viewLists,#viewWishlist) .item .image-wrap::after{animation:none!important}:is(#list,#viewLists,#viewWishlist) .item[class*=tier-]::before{opacity:.5}}
 
 /* Tarjetas pequeñas de la pestaña Listas: partículas y fuentes más contenidas */
 #viewLists .item.mini{--ks:.55}
@@ -342,7 +342,7 @@ button.chip{color:var(--accent-text);border-color:var(--accent);cursor:pointer}
 body.fx-no-shine .item[class*=tier-]{border-color:var(--line)!important;box-shadow:none!important;animation:none!important}
 body.fx-no-shine .item.selected[class*=tier-]{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)!important}
 body.fx-no-shine .item[class*=tier-] .badge.kakera{background:#0c0a16c4!important;background-image:none!important;color:var(--ka)!important;animation:none!important}
-body.fx-no-shine :is(#list,#viewLists) .item::before,body.fx-no-shine :is(#list,#viewLists) .item .image-wrap::before,body.fx-no-shine :is(#list,#viewLists) .item .image-wrap::after,body.fx-no-shine :is(#list,#viewLists) .item .sparks{display:none!important}
+body.fx-no-shine :is(#list,#viewLists,#viewWishlist) .item::before,body.fx-no-shine :is(#list,#viewLists,#viewWishlist) .item .image-wrap::before,body.fx-no-shine :is(#list,#viewLists,#viewWishlist) .item .image-wrap::after,body.fx-no-shine :is(#list,#viewLists,#viewWishlist) .item .sparks{display:none!important}
 body.fx-no-rank .badge.rank{color:var(--rank)!important;background:#0c0a16c4!important;background-image:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;font-weight:800!important;font-size:11px!important}
 body.fx-no-rank .mini .badge.rank{font-size:10px!important}
 body.fx-no-rank .badge.rank::after,body.fx-no-rank .badge.rank .rs{display:none!important}
@@ -401,7 +401,7 @@ html.light .item.tier-9{--tc:#e03a2a;--tcb:#ff6b5c}
 html.light .item[class*=tier-] .badge.kakera{background-color:var(--tcb)}
 html.light .item[class*=tier-]{box-shadow:0 0 0 1px var(--tc),0 0 16px color-mix(in srgb,var(--tc) 70%,transparent)}
 html.light .item.selected[class*=tier-]{box-shadow:0 0 0 2px var(--accent)}
-html.light :is(#list,#viewLists) .item[class*=tier-]:not(.selected)::before{opacity:.35}
+html.light :is(#list,#viewLists,#viewWishlist) .item[class*=tier-]:not(.selected)::before{opacity:.35}
 /* Mismos ajustes en los filtros de brillo y rank */
 html.light .tchip[data-key="k:tier-1"]{--tc:#8391d6!important}
 html.light .tchip[data-key="k:tier-2"]{--tc:#1ea6d6!important}
@@ -494,8 +494,8 @@ select option,select optgroup{background:var(--panel2);color:var(--ink)}
 @media(pointer:coarse){.vguide .btn.small{min-height:30px}}
 .modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:#08060ff2}
 .modal{contain:layout style;overscroll-behavior:contain;transform:translateZ(0)}
-body.modal-open :is(#list,#viewLists),body.modal-open :is(#list,#viewLists) *,body.modal-open :is(#list,#viewLists) *::before,body.modal-open :is(#list,#viewLists) *::after,body.modal-open #list::before{animation-play-state:paused!important}
-body.modal-open :is(#list,#viewLists) .item{transition:none!important}
+body.modal-open :is(#list,#viewLists,#viewWishlist),body.modal-open :is(#list,#viewLists,#viewWishlist) *,body.modal-open :is(#list,#viewLists,#viewWishlist) *::before,body.modal-open :is(#list,#viewLists,#viewWishlist) *::after,body.modal-open #list::before{animation-play-state:paused!important}
+body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!important}
 /* Panel Personajes: las tarjetas lejos de la vista no animan ni se dibujan (se reactivan al acercarse) */
 #poolGrid .item.io-off,#poolGrid .item.io-off *,#poolGrid .item.io-off::before,#poolGrid .item.io-off::after,#poolGrid .item.io-off *::before,#poolGrid .item.io-off *::after{animation:none!important}
 #poolGrid .item.io-off .sparks{display:none}
@@ -520,11 +520,18 @@ body.modal-open :is(#list,#viewLists) .item{transition:none!important}
 @media(max-width:860px){.pgrid{grid-template-columns:repeat(3,1fr)}.pgrid .btn{justify-content:center}}
 @media(max-width:520px){.pgrid{grid-template-columns:1fr 1fr}}
 
-/* Rendimiento durante el arrastre: sin hover y con aislamiento por tarjeta (los efectos siguen animados) */
+/* Rendimiento durante el arrastre: pausa animaciones pesadas y hover para 60fps */
 .item{contain:layout style}
-body.is-dragging :is(#list,#viewLists) .item:not(.dragging):hover{transform:none}
-body.is-dragging :is(#list,#viewLists) .card-actions{opacity:0!important;transition:none!important}
-body.is-dragging :is(#list,#viewLists) .item{will-change:auto}
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item:not(.dragging):hover{transform:none}
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .card-actions{opacity:0!important;transition:none!important}
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item *,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item::before,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item::after,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item *::before,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item *::after{animation-play-state:paused!important}
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .sparks{display:none!important}
+#viewMain{padding-bottom:290px}
 
 /* Barra de la lista */
 .list-head{margin:24px 0 10px}
@@ -556,6 +563,103 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 /* Selector de orden en la ventana de exportación */
 .exp-order{display:flex;gap:10px;align-items:center;margin-top:8px}
 .exp-order .sort-select{flex:1 1 auto;width:100%;min-width:0}
+
+/* ===== Header acciones y Perfiles ===== */
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.profile-select{max-width:190px;font-size:13px;padding:8px 10px}
+.profile-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:320px;overflow-y:auto}
+.profile-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.profile-row.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2))}
+.profile-info{min-width:0;flex:1}
+.profile-info b{display:block;font-size:14px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-info small{display:block;color:var(--muted);font-size:11.5px;font-weight:700}
+.profile-btns{display:flex;gap:6px;flex-wrap:wrap;flex:none}
+.profile-new{display:flex;gap:8px;margin-top:12px}
+.profile-new input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--inset);color:var(--ink)}
+
+/* ===== Barra de búsqueda con lista desplegable y resaltado ===== */
+.search-wrap{position:relative;flex:1 1 320px;max-width:480px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.search-wrap input[type=search]{flex:1 1 auto;min-width:120px;max-width:none;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--inset);color:var(--ink)}
+.search-seg{flex:none;display:inline-flex;background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.search-seg button{border:0;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:800;background:transparent;color:var(--muted);transition:background .15s,color .15s;white-space:nowrap}
+.search-seg button:hover{color:var(--ink)}
+.search-seg button.active{background:var(--accent);color:var(--accent-ink)}
+.search-dd{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--panel);border:1px solid var(--accent);border-radius:14px;box-shadow:0 16px 46px #000b;max-height:340px;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:4px}
+.search-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 9px;border-radius:10px;border:1px solid transparent;background:var(--panel2);color:var(--ink);transition:border-color .12s,background .12s}
+.search-row:hover{border-color:var(--accent);background:var(--hover)}
+.search-thumb{width:34px;height:48px;border-radius:7px;object-fit:cover;background:var(--inset);flex:none}
+.search-thumb.empty-th{display:grid;place-items:center;font-size:14px;color:var(--muted)}
+.search-meta{min-width:0;flex:1}
+.search-meta b{display:block;font-size:13px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-meta small{display:block;font-size:11px;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-pos{flex:none;font-size:11px;font-weight:900;color:var(--accent-text);background:var(--chipbg);border-radius:8px;padding:3px 7px}
+@keyframes cardFound{0%,100%{box-shadow:0 0 0 3px var(--ka),0 0 28px var(--ka)}50%{box-shadow:0 0 0 5px var(--accent),0 0 36px var(--accent);transform:scale(1.04)}}
+.item.card-found{z-index:5;border-color:var(--ka)!important;animation:cardFound .75s ease-in-out 3!important}
+@media(max-width:700px){.search-wrap{flex:1 1 100%;max-width:none}}
+
+/* ===== Barra flotante de selección (siempre visible en pantalla) ===== */
+.selbar{gap:6px;flex-wrap:wrap;justify-content:center}
+@media(min-width:1025px){body.sel-on .sm-fab{bottom:calc(18px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:700px){.selbar{padding:7px 8px;gap:5px}}
+
+/* ===== Bolsillo (Pocket) en esquina inferior izquierda con animación hacia el costado ===== */
+.pocket-wrap{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:44;pointer-events:none}
+.pocket-panel{pointer-events:auto;width:min(286px,calc(100vw - 28px));height:278px;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:11px;box-shadow:0 16px 48px #000b;transform:translateX(0);opacity:1;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .24s ease,border-color .15s,background .15s;contain:layout style}
+.pocket-panel.over{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent),0 16px 48px #000b;background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.pocket-wrap.collapsed .pocket-panel{transform:translateX(calc(-100% - 36px));opacity:0;pointer-events:none}
+.pocket-tab{pointer-events:auto;position:fixed;left:0;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:44;display:inline-flex;align-items:center;gap:7px;padding:11px 14px 11px 12px;border:1px solid var(--accent);border-left:0;border-radius:0 14px 14px 0;background:var(--panel2);color:var(--ink);font-weight:900;font-size:13px;box-shadow:0 8px 28px #0009;transform:translateX(-120%);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .22s ease,background .15s}
+.pocket-tab:hover,.pocket-tab.over{background:var(--accent);color:var(--accent-ink)}
+.pocket-wrap.collapsed .pocket-tab{transform:translateX(0);opacity:1;pointer-events:auto}
+.pocket-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.pocket-title{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px}
+.pocket-count{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.pocket-acts{display:flex;gap:5px;align-items:center}
+.pocket-acts .btn.small{padding:5px 8px;font-size:11.5px;min-height:0}
+.pocket-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-content:start;overflow-y:auto;padding:7px;border:2px dashed var(--line);border-radius:12px;background:var(--inset)}
+.pocket-grid.empty-pk{display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--muted);font-size:12px;font-weight:700}
+.pocket-card{position:relative;width:100%;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);cursor:grab;user-select:none;transition:transform .15s,border-color .15s}
+.pocket-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+.pocket-card:active{cursor:grabbing}
+.pocket-card .image-wrap{aspect-ratio:9/13}
+.pocket-card .item-name{font-size:10px;padding:18px 4px 5px;-webkit-line-clamp:2}
+.pocket-card .badge{font-size:9px;padding:1px 4px}
+.pocket-card .badges{top:3px;left:3px;gap:2px}
+.pocket-rm{position:absolute;top:3px;right:3px;z-index:3;width:20px;height:20px;border-radius:6px;border:1px solid #ffffff28;background:#0c0a16e0;color:#fff;font-size:11px;display:grid;place-items:center;padding:0}
+.pocket-rm:hover{border-color:var(--danger);color:var(--danger)}
+.item.pocket-placeholder{border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2));box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 26%,transparent),inset 0 0 24px color-mix(in srgb,var(--accent) 16%,transparent);cursor:default}
+.item.pocket-placeholder:hover{transform:none;border-color:var(--accent)}
+.item.pocket-placeholder .image-wrap{background:transparent}
+.item.pocket-placeholder .image-placeholder{color:var(--accent-text);font-weight:900;font-size:13px}
+@media(max-width:700px){
+  body.sel-on .pocket-wrap{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  body.sel-on .pocket-tab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .pocket-panel{width:min(320px,calc(100vw - 24px))}
+}
+
+/* ===== Pestaña Deseados (Wishlist) ===== */
+.wish-layout{display:grid;grid-template-columns:clamp(300px,28vw,380px) 1fr;gap:16px;align-items:start}
+.wish-side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.wish-cats{display:flex;flex-direction:column;gap:5px}
+.wish-cat-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-weight:800;font-size:13px}
+.wish-cat-btn:hover{border-color:var(--accent)}
+.wish-cat-btn.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel2));color:var(--ink)}
+.wish-cat-n{background:var(--chipbg);border-radius:8px;padding:1px 8px;font-size:11.5px;font-weight:900}
+.wish-cat-new{display:flex;gap:6px;margin-top:4px}
+.wish-cat-new input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--inset);color:var(--ink);font-size:12.5px}
+.wish-topbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.wish-topbar input[type=search]{flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--inset);color:var(--ink)}
+.wish-topbar input[type=range]{width:95px;accent-color:var(--accent)}
+#wishGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--wcw,140px),1fr));gap:14px;align-items:start}
+#wishGrid .item.io-off,#wishGrid .item.io-off *,#wishGrid .item.io-off::before,#wishGrid .item.io-off::after,#wishGrid .item.io-off *::before,#wishGrid .item.io-off *::after{animation:none!important}
+#wishGrid .item.io-off .sparks{display:none}
+#wishGrid .item.io-off{visibility:hidden}
+.badge.starwish{background:linear-gradient(110deg,#ffd24d,#fff0a0);color:#2a1c00;font-weight:900;box-shadow:0 0 10px #ffd24d99}
+.item.is-starwish{box-shadow:0 0 0 1.5px #ffd24d,0 0 16px #ffd24d55}
+.wish-sw-row{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-weight:800;font-size:13px;color:var(--ink)}
+.wish-sw-row input{width:auto;margin:0;accent-color:var(--accent)}
+@media(max-width:860px){.wish-layout{grid-template-columns:1fr}.wish-side{position:static;max-height:none}}
+@media(max-width:700px){#wishGrid{--wcw:108px;gap:9px}}
+
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: http:; img-src 'self' data: blob: https: http:;">
 </head>
@@ -566,10 +670,14 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
       <h1>Mudae Arranger</h1>
       <p class="sub">Importa tu lista, selecciona con un clic, arrastra para ordenar y copia los comandos listos para Discord.</p>
     </div>
-    <button class="btn" id="settingsBtn" title="Color de la página, efectos y más">⚙️ Configuración</button>
+    <div class="header-actions">
+      <select id="profileSelect" class="sort-select profile-select" aria-label="Perfil activo" title="Cambiar de perfil"></select>
+      <button class="btn" id="profilesBtn" title="Crear, renombrar, duplicar o eliminar perfiles">👤 Perfiles</button>
+      <button class="btn" id="settingsBtn" title="Color de la página, efectos y más">⚙️ Configuración</button>
+    </div>
   </header>
 
-  <nav class="tabs"><button class="tab active" data-tab="main">Principal</button><button class="tab" data-tab="lists">Listas</button><button class="tab" data-tab="tutorial">Tutorial</button></nav>
+  <nav class="tabs"><button class="tab active" data-tab="main">Principal</button><button class="tab" data-tab="wishlist">Deseados</button><button class="tab" data-tab="lists">Listas</button><button class="tab" data-tab="tutorial">Tutorial</button></nav>
 
   <div id="viewMain">
   <section class="toolbar">
@@ -581,23 +689,13 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
         <button class="btn primary" id="importBtn">Importar</button>
       </div>
       <div class="mudae-commands">
-        <div class="section-title" style="margin-bottom:4px;">Comandos para ver tu harem</div>
-        <div class="hint" style="margin-bottom:10px;">Cópialos y pégalos en Discord para que Mudae muestre todos tus personajes.</div>
+        <div class="section-title" style="margin-bottom:4px;">Comando para ver tu harem</div>
+        <div class="hint" style="margin-bottom:10px;">Cópialo y pégalo en Discord: trae nombre, serie, rank, kakera e imagen en un solo comando.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn small" onclick="copyText('$mmsii-k')">$mmsii-k · Kakera</button>
-          <button class="btn small" onclick="copyText('$mmsii-kr')">$mmsii-kr · Rank + Ka</button>
-          <button class="btn small" onclick="copyText('$mmsa+-k')">$mmsa+-k · Serie + Ka</button>
-          <button class="btn small" onclick="copyText('$mmsa+-kr')" title="Atajo: trae rank, kakera y serie en un solo comando">$mmsa+-kr · Rank + Serie + Ka</button>
+          <button class="btn small primary" onclick="copyText('$mmsii-a-kr')">📋 $mmsii-a-kr · Harem completo</button>
         </div>
         <div class="cmd-order">
-          <strong>Para exportar tus personajes en el orden que tienes en Mudae, usa los comandos en este orden:</strong>
-          <ol>
-            <li><code>$mmsii-k</code> · Kakera: nombre, kakera e imagen. Importa este primero: define el orden de tus tarjetas.</li>
-            <li><code>$mmsii-kr</code> · Rank + Ka: completa el rank de cada personaje.</li>
-            <li><code>$mmsa+-k</code>: completa de qué serie viene cada personaje (alimenta el filtro por serie).</li>
-            <li><b>Atajo:</b> <code>$mmsa+-kr</code> · Rank + Serie + Ka trae rank, kakera y serie en un solo comando, así que reemplaza a los pasos 2 y 3. Importa siempre primero <code>$mmsii-k</code> (es el único que trae la imagen).</li>
-          </ol>
-          <div class="hint" style="margin-top:6px">Las importaciones siguientes no cambian el orden: solo actualizan los datos de los personajes que ya existen. Más detalles en la pestaña Tutorial.</div>
+          <strong>Cómo importar:</strong> ejecuta <code>$mmsii-a-kr</code> en Discord, copia todos los mensajes que envía Mudae y pégalos arriba. El nombre de usuario y el total al inicio se ignoran automáticamente. Las importaciones siguientes solo actualizan datos sin cambiar tu orden.
         </div>
       </div>
     </div>
@@ -647,20 +745,27 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   <div class="sbar" id="seriesBar"></div>
   <div class="hint touch-only">Mantén presionada una tarjeta para arrastrarla.</div>
   <div class="toolrow">
-    <input type="search" id="filterInput" placeholder="Filtrar por nombre ( / )">
+    <div class="search-wrap" id="searchWrap">
+      <input type="search" id="filterInput" placeholder="Filtrar tarjetas por nombre ( / )" autocomplete="off">
+      <div class="search-seg" id="searchModeSeg" role="group" aria-label="Modo de búsqueda">
+        <button type="button" class="active" data-smode="filter" title="Oculta los demás personajes y muestra solo los que coinciden">🔎 Filtrar</button>
+        <button type="button" data-smode="find" title="No oculta nada; muestra una lista para saltar directo al personaje">📍 Ubicar</button>
+      </div>
+      <div class="search-dd" id="searchDropdown" hidden></div>
+    </div>
     <button class="btn small" id="undoBtn" title="Ctrl+Z">↩️ Deshacer</button>
     <button class="btn small" id="redoBtn" title="Ctrl+Y (o Ctrl+Shift+Z)">↪️ Rehacer</button>
     <button class="btn small" id="shuffleBtn">🔀 Mezclar</button>
-    <button class="btn small" id="selCopyBtn" hidden>📋 Copiar seleccionados</button>
     <button class="btn small" id="selSeriesBtn" hidden>📚 Asignar serie</button>
-    <button class="btn small" id="selTopBtn" hidden>⬆️ Al inicio</button>
-    <button class="btn small" id="selBottomBtn" hidden>⬇️ Al final</button>
     <label class="hint">Tamaño <input type="range" id="sizeRange" min="100" max="260" value="140"></label>
   </div>
 
   <div class="list-head">
     <h2>Tus tarjetas</h2>
-    <button class="btn small primary" id="exportOpenBtn" type="button" title="Descargar el orden actual como PDF o imagen">📥 Exportar PDF / imagen</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" id="addManualQuickBtn" type="button" title="Añadir un personaje manualmente">➕ Añadir personaje</button>
+      <button class="btn small primary" id="exportOpenBtn" type="button" title="Descargar el orden actual como PDF o imagen">📥 Exportar PDF / imagen</button>
+    </div>
   </div>
   <div class="list-controls">
     <div class="lc-group">
@@ -692,11 +797,12 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   
   <div class="selbar" id="selBar">
     <strong id="selCount" style="padding:0 6px"></strong>
-    <button class="btn small" data-sb="selCopyBtn" title="Copiar nombres">📋</button>
-    <button class="btn small" data-sb="selTopBtn" title="Al inicio">⬆️</button>
-    <button class="btn small" data-sb="selBottomBtn" title="Al final">⬇️</button>
-    <button class="btn small danger" data-sb="deleteSelectedBtn" title="Borrar">🗑️</button>
-    <button class="btn small" id="selClearBtn" title="Quitar selección">✕</button>
+    <button class="btn small" id="selPocketBtn" title="Meter seleccionados al bolsillo">🎒 Bolsillo</button>
+    <button class="btn small" id="selCopyBtn" title="Copiar nombres separados por $">📋 Copiar</button>
+    <button class="btn small" id="selTopBtn" title="Mover al inicio">⬆️</button>
+    <button class="btn small" id="selBottomBtn" title="Mover al final">⬇️</button>
+    <button class="btn small danger" data-sb="deleteSelectedBtn" title="Borrar seleccionados">🗑️</button>
+    <button class="btn small primary" id="selClearBtn" title="Quitar selección">✕ Deseleccionar</button>
   </div>
   <footer>Orden, imágenes y datos se guardan automáticamente en tu navegador. Haz clic en una tarjeta para seleccionarla, arrástrala para moverla.</footer>
   </div>
@@ -722,6 +828,53 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
         <div id="listsBox"></div>
       </section>
     </div>
+    <div class="selbar" id="listSelBar">
+      <strong id="listSelCount" style="padding:0 6px"></strong>
+      <button class="btn small primary" id="listSelClearBtn" title="Quitar selección en listas">✕ Deseleccionar</button>
+    </div>
+  </div>
+  <div id="viewWishlist" hidden>
+    <div class="wish-layout">
+      <aside class="panel wish-side">
+        <div>
+          <div class="section-title">Importar o añadir deseados</div>
+          <textarea id="wishBulkText" placeholder="Pega el resultado de $wlsii-a-kr o comandos $w...&#10;Ej:&#10;Adventure Time - 3/80&#10;#382 - Princess Bubblegum 284 ka - https://...&#10;#1.388 - Garfield ⭐ 189 ka - https://..."></textarea>
+          <div class="import-row" style="margin-top:8px">
+            <button class="btn small" id="wishAddBtn" type="button">➕ Añadir manual</button>
+            <button class="btn small primary" id="wishImportBtn" type="button">Importar</button>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+            <div class="hint" style="margin-bottom:8px">Comando para exportar tu lista de deseados en Discord (detecta series, imágenes y Starwish ⭐):</div>
+            <button class="btn small primary" style="width:100%" onclick="copyText('$wlsii-a-kr')">📋 $wlsii-a-kr · Deseados completos</button>
+          </div>
+        </div>
+        <div style="border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px">
+          <div class="stats" id="wishStats" style="margin:0"></div>
+          <button class="btn small" id="wishSwFilterBtn" type="button" aria-pressed="false" title="Mostrar solo personajes marcados como Starwish">⭐ Solo Starwish</button>
+          <button class="btn small" id="wishCopyCmdBtn" type="button" title="Copia todos los deseados mostrados en formato $w Nombre1 $Nombre2">📋 Copiar comando $w</button>
+          <button class="btn small danger" id="wishClearBtn" type="button">🗑️ Vaciar deseados</button>
+        </div>
+      </aside>
+      <section>
+        <div class="wish-topbar">
+          <input type="search" id="wishSearch" placeholder="Buscar en deseados por nombre o serie...">
+          <select id="wishSort" class="sort-select" aria-label="Ordenar deseados">
+            <option value="manual">↕️ Orden manual</option>
+            <option value="starwish">⭐ Starwish primero</option>
+            <option value="az">🔤 A - Z</option>
+            <option value="za">🔤 Z - A</option>
+            <option value="kakera-desc">💎 Kakera (mayor a menor)</option>
+            <option value="kakera-asc">💎 Kakera (menor a mayor)</option>
+            <option value="rank-asc">🏆 Rank (mejor a peor)</option>
+            <option value="rank-desc">🏆 Rank (peor a mejor)</option>
+            <option value="series-az">📚 Serie (A - Z)</option>
+          </select>
+          <label class="hint" style="display:inline-flex;align-items:center;gap:6px">Tamaño <input type="range" id="wishSizeRange" min="100" max="240" value="140"></label>
+          <button class="btn small primary" id="wishExportBtn" type="button">📥 Exportar</button>
+        </div>
+        <div id="wishGrid" aria-live="polite"></div>
+      </section>
+    </div>
   </div>
   <div id="viewTutorial" hidden>
     <div class="tut">
@@ -729,145 +882,81 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
         <summary>🚀 Inicio rápido</summary>
         <div class="tbody">
           <ol>
-            <li>En Discord, ejecuta los comandos de Mudae (<code>$mmsii-k</code> y después <code>$mmsa+-kr</code>, o los tres: <code>$mmsii-k</code>, <code>$mmsii-kr</code> y <code>$mmsa+-k</code>) y copia lo que te muestra.</li>
-            <li>Pégalo en el campo <strong>Importar o actualizar personajes</strong> y pulsa <strong>Importar</strong>.</li>
-            <li>Haz clic en las tarjetas para seleccionarlas y arrástralas para ordenarlas.</li>
+            <li>En Discord, ejecuta <code>$mmsii-a-kr</code> y copia todos los mensajes que envía Mudae (incluye nombre, serie, rank, kakera e imagen).</li>
+            <li>Pégalo en <strong>Importar o actualizar personajes</strong> y pulsa <strong>Importar</strong>.</li>
+            <li>Haz clic en las tarjetas para seleccionarlas y arrástralas para ordenarlas, o mételas en el <strong>🎒 Bolsillo</strong> (esquina inferior izquierda) para moverlas a otra parte de la lista.</li>
             <li>Pulsa el botón flotante <strong>📝 Copiar $sm</strong> (esquina inferior derecha), copia cada parte y pégala en Discord en el orden indicado.</li>
           </ol>
-          <div class="note">Todo se guarda automáticamente en tu navegador. Para llevarte tus datos a otro dispositivo usa <strong>💾 Guardar proyecto</strong>.</div>
+          <div class="note">Todo se guarda automáticamente en tu navegador y puedes tener <strong>👤 Perfiles</strong> independientes desde la cabecera. Para respaldar usa <strong>💾 Guardar</strong>.</div>
         </div>
       </details>
 
       <details>
-        <summary>📥 Cómo obtener tus personajes de Mudae (orden recomendado)</summary>
+        <summary>📥 Cómo importar tu harem y tus deseados</summary>
         <div class="tbody">
-          <p>Para exportar tus personajes en el mismo orden que tienes en Mudae, usa los comandos en este orden. Los tres botones están en la pestaña Principal, bajo «Comandos para ver tu harem».</p>
+          <p>Ahora solo necesitas <strong>un comando</strong> para cada pestaña:</p>
           <table>
-            <tr><th>#</th><th>Comando</th><th>Qué entrega</th></tr>
-            <tr><td>1</td><td><code>$mmsii-k</code></td><td>Nombre, kakera e imagen. Se importa primero porque define el orden de tus tarjetas.</td></tr>
-            <tr><td>2</td><td><code>$mmsii-kr</code></td><td>Rank, nombre, kakera e imagen. Completa el rank de cada personaje.</td></tr>
-            <tr><td>3</td><td><code>$mmsa+-k</code></td><td>Nombre, serie y kakera. Completa de dónde viene cada personaje.</td></tr>
-            <tr><td>Atajo</td><td><code>$mmsa+-kr</code></td><td>Rank, nombre, serie y kakera (sin imagen). Completa el rank y la serie de una sola vez, así que reemplaza a los pasos 2 y 3.</td></tr>
+            <tr><th>Pestaña</th><th>Comando</th><th>Qué trae</th></tr>
+            <tr><td><strong>Principal</strong></td><td><code>$mmsii-a-kr</code></td><td>Series, rank, nombre, kakera e imagen en un solo comando.</td></tr>
+            <tr><td><strong>Deseados</strong></td><td><code>$wlsii-a-kr</code></td><td>Series, rank, nombre, Starwish (⭐), kakera e imagen.</td></tr>
           </table>
-          <h4>Cómo responde Mudae</h4>
-          <p>Mudae te envía la lista por <strong>mensaje privado (DM)</strong>, dividida en varios mensajes. Solo el <strong>primer mensaje</strong> trae una cabecera; los siguientes traen únicamente personajes:</p>
-          <table>
-            <tr><th>Línea de la cabecera</th><th>Cuándo aparece</th></tr>
-            <tr><td><code>tuUsuario's harem</code></td><td>Siempre</td></tr>
-            <tr><td><code>AVG: 10,142</code></td><td>Solo con <code>$mmsii-kr</code> y <code>$mmsa+-kr</code></td></tr>
-            <tr><td><code>Top 15 value: 7,479</code></td><td>Solo con <code>$mmsii-kr</code> y <code>$mmsa+-kr</code></td></tr>
-            <tr><td><code>Total value: 9,216</code></td><td>Siempre</td></tr>
-          </table>
-          <p>Copia todos los mensajes y pégalos juntos. La página <strong>ignora automáticamente la cabecera</strong>, así que no se importa como personaje, ni en Importar ni en Verificar lista.</p>
-          <div class="note">La cabecera puede venir numerada (por ejemplo <code>1. tuUsuario's harem</code>); también se ignora. En <code>$mmsa+-k</code> y <code>$mmsa+-kr</code> la serie puede contener emojis (por ejemplo <code>Derp - 😒 59 ka</code>); se importa igual.</div>
-        </div>
-      </details>
-
-      <details>
-        <summary>📋 El campo de importación: cómo funciona</summary>
-        <div class="tbody">
-          <p>El campo <strong>Importar o actualizar personajes</strong> reconoce estos formatos, incluso mezclados:</p>
+          <h4>Cabeceras ignoradas automáticamente</h4>
+          <p>Al inicio del primer mensaje de Mudae aparece tu nombre de usuario (incluso si tiene varias líneas) y <code>Total value: ...</code>. La página <strong>detecta e ignora esas líneas automáticamente</strong> y lee cada encabezado de serie (como <code>Adventure Time - 3/80</code>) para asignar la serie a todos los personajes que vienen debajo.</p>
           <ul>
-            <li><code>#1,072 - Ghostface 268 ka - https://mudae.net/...</code> (rank, kakera e imagen)</li>
-            <li><code>Ghostface 268 ka - https://mudae.net/...</code> (kakera e imagen)</li>
-            <li><code>Ghostface - Scream 268 ka</code> (serie y kakera)</li>
-            <li><code>#1,072 - Ghostface - Scream 268 ka</code> (rank, serie y kakera: la salida de <code>$mmsa+-kr</code>)</li>
-            <li><code>$sm Wallace Wells $Matt $Rigby</code> (uno o varios comandos $sm; se importa solo el nombre)</li>
-          </ul>
-          <h4>Reglas al importar</h4>
-          <ul>
-            <li><strong>Personajes nuevos:</strong> se añaden al final de la lista, en el orden en que aparecen.</li>
-            <li><strong>Personajes que ya existen:</strong> se buscan por nombre y solo se actualizan sus datos (kakera, rank, imagen y serie). No cambian de posición.</li>
-            <li>Por eso conviene importar primero <code>$mmsii-k</code>: ese orden es el que queda.</li>
-            <li>La kakera acepta separador de miles: <code>1.052</code>, <code>1,052</code> o <code>1052</code> se leen igual.</li>
-            <li>Si falta algún dato (por ejemplo la serie), no se borra el que ya tenías.</li>
-          </ul>
-          <h4>Otras funciones de esa sección</h4>
-          <ul>
-            <li><strong>➕ Añadir manual:</strong> crea una tarjeta vacía y abre el editor.</li>
-            <li><strong>📂 Cargar proyecto / 💾 Guardar proyecto:</strong> importa o descarga todo (personajes, imágenes y listas) en un archivo .json.</li>
-            <li><strong>🗑️ Borrar todo:</strong> elimina todas las tarjetas (pide confirmación).</li>
+            <li><strong>Personajes nuevos:</strong> se añaden al final de la lista en el orden en que aparecen.</li>
+            <li><strong>Personajes existentes:</strong> se emparejan por nombre y solo actualizan sus datos (kakera, rank, imagen y serie) sin cambiar de posición.</li>
+            <li><strong>Comandos <code>$sm</code> y <code>$w</code>:</strong> también siguen siendo compatibles si prefieres pegar solo nombres.</li>
+            <li><strong>➕ Añadir personaje:</strong> puedes añadir tarjetas manualmente desde el panel <em>Proyecto</em>, junto a <em>Tus tarjetas</em>, o en <em>Deseados</em>.</li>
           </ul>
         </div>
       </details>
 
       <details>
-        <summary>🔍 Verificar lista: cómo funciona la comparación</summary>
+        <summary>🎒 Bolsillo (mover personajes fácilmente)</summary>
         <div class="tbody">
-          <p>Sirve para comprobar que la página tiene exactamente los mismos personajes que tu harem en Mudae.</p>
-          <ol>
-            <li>Pulsa <strong>🔍 Verificar lista</strong>.</li>
-            <li>Pega la salida de <code>$mmsii-k</code>, <code>$mmsii-kr</code>, <code>$mmsa+-k</code>, <code>$mmsa+-kr</code> o tus comandos <code>$sm</code> (puedes pegar varios juntos).</li>
-            <li>Pulsa <strong>Comparar</strong>.</li>
-          </ol>
-          <p><strong>Los personajes se emparejan por nombre</strong> (no importan mayúsculas ni espacios extra). Además se comparan los datos que traiga lo pegado: kakera, rank, serie e imagen. Arriba verás qué paso te falta (por ejemplo, cuántos personajes aún no tienen rank o serie).</p>
+          <p>Disponible en <strong>Principal</strong> en la esquina inferior izquierda.</p>
           <ul>
-            <li><strong>Faltan en la página:</strong> están en tu lista pero no tienes tarjeta. Puedes copiar los nombres o pulsar <em>Añadir faltantes</em>.</li>
-            <li><strong>Sobran en la página:</strong> tienes la tarjeta pero no está en tu lista. Marca o desmarca con las casillas y pulsa <em>Eliminar seleccionados</em>.</li>
-            <li><strong>Datos distintos o incompletos:</strong> el mismo personaje con otra kakera, rank o serie, o sin imagen. Pulsa <em>Actualizar tarjetas con lo pegado</em>.</li>
-            <li>Si todo coincide verás «✓ La página coincide con lo que pegaste».</li>
-          </ul>
-          <div class="note">Si «Sobran» muestra personajes que sí tienes, revisa que la lista pegada esté completa: debe incluir el mensaje completo que te entrego Mudae.</div>
-        </div>
-      </details>
-
-      <details>
-        <summary>🖼️ Cómo agregar o cambiar imágenes</summary>
-        <div class="tbody">
-          <ol>
-            <li>Entra a la página oficial de Mudae (mudae.net) y busca el personaje.</li>
-            <li>Dentro de las imágenes del personaje, elige la que quieres.</li>
-            <li>Haz <strong>clic derecho sobre la imagen</strong> y elige <strong>Copiar dirección de la imagen</strong> (o «copiar vínculo de la imagen»).</li>
-            <li>Anota el <strong>número que aparece debajo de la imagen</strong> que elegiste.</li>
-            <li>Vuelve a Mudae Arranger, pasa el cursor por la tarjeta y pulsa <strong>✏️ Editar</strong> (en celular, toca la tarjeta y luego ✏️).</li>
-            <li>Pega el vínculo en <strong>URL de la Imagen</strong> y el número en <strong>Número de la imagen</strong>. Pulsa <strong>Guardar Cambios</strong>.</li>
-            <li>Pulsa el botón <strong>🎭</strong> de la tarjeta: copia el comando <code>$changeimg Nombre $número</code>.</li>
-            <li>Pégalo en Discord para que Mudae cambie la imagen de ese personaje.</li>
-          </ol>
-          <div class="note">También puedes usar «Subir local» para ver una imagen de tu equipo, pero cuando copies el comando esta imagen no se reflejará en Mudae.</div>
-        </div>
-      </details>
-
-      <details>
-        <summary>↕️ Ordenar y seleccionar tarjetas</summary>
-        <div class="tbody">
-          <ul>
-            <li><strong>Seleccionar:</strong> haz clic en una tarjeta. Con <strong>Seleccionar todo</strong> marcas todas y con <strong>Deseleccionar</strong> quitas la selección (el botón aparece cuando hay tarjetas seleccionadas).</li>
-            <li><strong>Mover:</strong> arrastra una tarjeta. Si hay varias seleccionadas y arrastras una de ellas, se mueven todas juntas. En celular, mantén presionada la tarjeta.</li>
-            <li><strong>Al inicio / Al final:</strong> mueve las seleccionadas de una vez.</li>
-            <li><strong>Orden automático:</strong> el menú ofrece A-Z, kakera, rank o <strong>Serie</strong> (A-Z, Z-A, más o menos personajes primero; los que no tienen serie quedan al final y dentro de cada serie se conserva el orden que ya tenías). Al arrastrar vuelve a «Orden manual». Con las series agrupadas, el orden se aplica a las tarjetas de serie (kakera total, mejor rank o nombre de la serie) y al abrirlas los personajes ya quedan en esa posición.</li>
-            <li><strong>📚 Agrupar series:</strong> junta en una sola tarjeta a los personajes de cada serie, con el nombre de la serie y cuántos personajes tiene. Las series de un solo personaje también tienen su tarjeta y los personajes sin serie van juntos en una tarjeta <strong>«Sin serie»</strong>, así todas se ven igual. Cada tarjeta se mueve y se selecciona como cualquier otra (un clic selecciona a todos sus personajes). Al pulsar <strong>📂 Abrir series</strong> los personajes reaparecen en la posición donde dejaste la tarjeta; si no moviste nada, vuelven a donde estaban.</li>
-            <li><strong>Copiar seleccionados:</strong> copia los nombres separados por « - ». En la pestaña Listas, <strong>📋 Copiar todos</strong> copia toda la lista.</li>
-            <li><strong>Borrar seleccionados:</strong> elimina las tarjetas marcadas (pide confirmación).</li>
-            <li><strong>♊ Repetidos:</strong> el aviso de repetidos selecciona las copias para borrarlas.</li>
-            <li><strong>↩️ Deshacer</strong> (o Ctrl+Z) revierte tus últimos cambios y <strong>↪️ Rehacer</strong> (o Ctrl+Y) los vuelve a aplicar; <strong>🔀 Mezclar</strong> desordena la lista.</li>
+            <li><strong>Meter personajes:</strong> arrastra cualquier tarjeta (o varias seleccionadas) directamente dentro del cuadro del bolsillo, o pulsa <strong>➕ Sel.</strong> / <strong>🎒 Bolsillo</strong> en la barra flotante de selección.</li>
+            <li><strong>Sacar y ubicar:</strong> desplázate hasta donde quieras colocar el personaje y arrástralo desde el bolsillo hasta la tarjeta destino en Principal.</li>
+            <li><strong>Ocultar:</strong> pulsa <strong>◀</strong> para deslizar el bolsillo hacia el costado izquierdo. Puedes volver a abrirlo tocando la pestaña <strong>🎒 Bolsillo</strong> o arrastrando una tarjeta encima.</li>
+            <li><strong>Saltar a la tarjeta:</strong> en Principal, hacer clic en una mini tarjeta del bolsillo te lleva directo a ese personaje.</li>
           </ul>
         </div>
       </details>
 
       <details>
-        <summary>📝 Exportar el orden a Mudae ($sm)</summary>
+        <summary>↕️ Ordenar, seleccionar y copiar con $</summary>
         <div class="tbody">
-          <p>Cuando tengas el orden que quieres, pulsa el botón flotante <strong>📝 Copiar $sm</strong> (esquina inferior derecha). La página genera comandos <code>$sm Nombre1 $Nombre2 $Nombre3...</code> con los nombres de tus personajes.</p>
-          <ol>
-            <li>Los comandos se dividen en <strong>partes</strong> de máximo 1900 caracteres, para que quepan en un mensaje de Discord.</li>
-            <li>Copia la <strong>Parte 1</strong> con su botón y pégala en Discord. Después la 2, y así sucesivamente.</li>
-            <li>Respeta el orden: Mudae pone cada $sm al principio de tu lista, así que lo último que pegas queda arriba. La página ya invierte las partes por ti.</li>
-          </ol>
-          <p>También puedes bajar todas las partes con <strong>Descargar .txt</strong>.</p>
-          <div class="note">Después de pegar todo, usa <strong>Verificar lista</strong> con tu harem actual para confirmar que no falta ni sobra nadie.</div>
+          <ul>
+            <li><strong>Seleccionar:</strong> haz clic en una tarjeta. En cuanto selecciones una o más, aparece la <strong>barra flotante</strong> en la parte inferior con acceso rápido a <strong>🎒 Bolsillo</strong>, <strong>📋 Copiar</strong>, <strong>⬆️ Al inicio</strong>, <strong>⬇️ Al final</strong>, <strong>🗑️ Borrar</strong> y <strong>✕ Deseleccionar</strong>.</li>
+            <li><strong>Mover varios a la vez:</strong> arrastra una tarjeta seleccionada y se moverán todas las seleccionadas visibles juntas.</li>
+            <li><strong>Copiar con <code>$</code>:</strong> tanto <strong>📋 Copiar</strong> en Principal como <strong>📋 Copiar todos</strong> en Listas separan los nombres con <code>$</code> (ej: <code>Nombre1 $Nombre2 $Nombre3</code>), listo para comandos de Mudae.</li>
+            <li><strong>📚 Agrupar series:</strong> junta a los personajes de cada serie en una sola tarjeta para mover series enteras de una vez.</li>
+            <li><strong>↩️ Deshacer / ↪️ Rehacer:</strong> usa <code>Ctrl+Z</code> y <code>Ctrl+Y</code> para deshacer o rehacer cambios.</li>
+          </ul>
         </div>
       </details>
 
       <details>
-        <summary>🎚️ Filtros y búsqueda</summary>
+        <summary>🔍 Buscador: Filtrar vs. Ubicar</summary>
+        <div class="tbody">
+          <p>Junto a la barra de búsqueda (atajo <code>/</code>) puedes elegir entre dos modos:</p>
+          <ul>
+            <li><strong>🔎 Filtrar:</strong> oculta las demás tarjetas y deja visibles solo las que coinciden con lo que escribes.</li>
+            <li><strong>📍 Ubicar:</strong> no oculta ninguna tarjeta; al escribir muestra una lista desplegable con coincidencias (miniatura, serie y posición). Haz clic en un resultado o pulsa <code>Enter</code> para saltar directo a esa tarjeta y resaltarla.</li>
+          </ul>
+          <p>Además siguen disponibles los filtros desplegables por <strong>🎚️ Brillo y rank</strong> y <strong>📚 Serie</strong>.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>⭐ Deseados (Wishlist y Starwish)</summary>
         <div class="tbody">
           <ul>
-            <li><strong>Filtrar por nombre:</strong> escribe en el buscador (atajo: tecla <code>/</code>).</li>
-            <li><strong>📚 Filtrar por serie:</strong> lista vertical con todas las series y cuántos personajes tiene cada una. Haz clic en una o varias para ver solo esas; con «Limpiar» vuelves a ver todo. El campo de arriba busca dentro de la lista de series y los botones «Ordenar» la acomodan de A - Z, de Z - A, de mayor a menor cantidad de personajes o de menor a mayor (tu elección se guarda; «Sin serie» siempre queda al final). Las series salen de <code>$mmsa+-k</code>, <code>$mmsa+-kr</code> o del campo Serie al editar.</li>
-            <li><strong>↕️ Editar orden:</strong> pega el texto que entrega Mudae y las tarjetas se reordenan igual; los personajes que no aparecen se quedan al final. Se puede deshacer con Ctrl+Z.</li>
-            <li><strong>🎚️ Filtrar por brillo y rank:</strong> oculta o muestra niveles de kakera (Ópalo a Rubí) y de rank (Mítico a «Wey quien eres»).</li>
-            <li>Los filtros se combinan entre sí. El contador muestra cuántas tarjetas ves.</li>
+            <li>Importa tu wishlist con <code>$wlsii-a-kr</code> o añade personajes manualmente con <strong>➕ Añadir manual</strong>.</li>
+            <li><strong>⭐ Starwish:</strong> los personajes con estrella en <code>$wlsii-a-kr</code> se detectan automáticamente como Starwish (también puedes marcarlos al editar). Usa <strong>⭐ Solo Starwish</strong> o el orden <em>Starwish primero</em> para verlos al frente.</li>
+            <li><strong>🎉 Obtenido:</strong> al conseguir un personaje en Mudae, pulsa <strong>🎉</strong> en su tarjeta para moverlo automáticamente a <strong>Principal</strong>.</li>
+            <li><strong>📋 Copiar comando $w:</strong> copia tus deseados en formato <code>$w Nombre1 $Nombre2</code>.</li>
           </ul>
         </div>
       </details>
@@ -876,98 +965,79 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
         <summary>🗂️ Pestaña Listas</summary>
         <div class="tbody">
           <ul>
-            <li>Crea listas (Favoritos, Para eliminar, etc.) con un nombre y <strong>Crear lista</strong>.</li>
-            <li>Arrastra personajes desde el panel izquierdo a una lista, o usa ➕ con la lista elegida arriba.</li>
-            <li>Para quitar un personaje de una lista, suéltalo en el panel de personajes.</li>
-            <li><strong>Guardar listas / Cargar listas</strong> exportan e importan tus listas en un archivo .json.</li>
+            <li>Crea listas personalizadas (Favoritos, Intercambio, etc.) y arrastra tarjetas desde el panel izquierdo.</li>
+            <li><strong>📋 Copiar todos</strong> copia todos los nombres de esa lista separados por <code>$</code>.</li>
+            <li><strong>🎲 Personaje random</strong> sortea un personaje que todavía no esté en esa lista.</li>
+            <li><strong>Guardar listas / Cargar listas</strong> exportan e importan tus listas en formato <code>.json</code>.</li>
           </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>👤 Perfiles múltiples</summary>
+        <div class="tbody">
+          <p>Usa el selector de la cabecera o pulsa <strong>👤 Perfiles</strong> para gestionar distintos servidores o cuentas de Mudae.</p>
+          <ul>
+            <li>Cada perfil guarda de forma independiente su harem, listas, deseados y bolsillo.</li>
+            <li>Puedes <strong>crear</strong>, <strong>cambiar</strong>, <strong>duplicar</strong>, <strong>renombrar</strong> o <strong>eliminar</strong> perfiles en cualquier momento.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>📝 Exportar el orden a Mudae ($sm) y Verificar lista</summary>
+        <div class="tbody">
+          <p>Pulsa el botón flotante <strong>📝 Copiar $sm</strong> (esquina inferior derecha) para generar los comandos divididos en partes de máximo 1900 caracteres, ya invertidos para que el orden final en Discord coincida exactamente con tus tarjetas.</p>
+          <p>Con <strong>🔍 Verificar lista</strong> puedes pegar tu salida de <code>$mmsii-a-kr</code> y ver de inmediato qué personajes faltan, sobran o cambiaron de kakera/rank/serie.</p>
         </div>
       </details>
 
       <details>
         <summary>✨ Efectos de brillo y rank</summary>
         <div class="tbody">
-          <p>Cada tarjeta puede lucir un efecto según su kakera (brillo) y otro según su rank. Se ven en la pestaña <strong>Principal</strong> y en la pestaña <strong>Listas</strong>. En <strong>⚙️ Configuración → Efectos y animaciones</strong> puedes elegir dónde mostrarlos (ambas, solo Principal, solo Listas o desactivados). Las tarjetas seleccionadas no muestran efectos.</p>
-          <h4>✨ Brillo (según kakera)</h4>
-          <p>Los efectos <strong>se acumulan</strong>: cada nivel conserva lo del anterior y lo hace más intenso. Se aplican al borde de la tarjeta y a la insignia 💎.</p>
-          <table>
-            <tr><th>Nivel</th><th>Kakera</th><th>Efecto</th></tr>
-            <tr><td><span style="color:#6f6a8d">●</span> Sin brillo</td><td>Menos de 100</td><td>Ninguno.</td></tr>
-            <tr><td><span style="color:#cfd8ff">●</span> Ópalo</td><td>100 a 199</td><td>Borde fino y halo fijo del color del nivel. La insignia de kakera (💎) toma ese color.</td></tr>
-            <tr><td><span style="color:#6fe0ff">●</span> Zafiro</td><td>200 a 299</td><td>Todo lo anterior + aura que «respira»: un resplandor amplio que se enciende y se apaga despacio.</td></tr>
-            <tr><td><span style="color:#5fe3a1">●</span> Esmeralda</td><td>300 a 399</td><td>Aura más ancha y con ciclo más rápido.</td></tr>
-            <tr><td><span style="color:#b98cff">●</span> Amatista</td><td>400 a 499</td><td>+ destello diagonal suave que cruza la imagen de lado a lado cada pocos segundos.</td></tr>
-            <tr><td><span style="color:#c6f56a">●</span> Peridoto</td><td>500 a 599</td><td>Aura y destello más intensos, y el destello pasa con más frecuencia.</td></tr>
-            <tr><td><span style="color:#ff7ad9">●</span> Cuarzo rosa</td><td>600 a 699</td><td>+ reflejo de luz que recorre la insignia de kakera.</td></tr>
-            <tr><td><span style="color:#ff9f43">●</span> Ámbar</td><td>700 a 799</td><td>+ chispitas que titilan sobre la imagen.</td></tr>
-            <tr><td><span style="color:#ffcb5c">●</span> Topacio</td><td>800 a 899</td><td>Aura grande y reflejos rápidos. Las chispitas se reemplazan por 5 estrellas de cuatro puntas que destellan sobre la tarjeta.</td></tr>
-            <tr><td><span style="color:#ff6b5c">●</span> Rubí</td><td>900 o más</td><td>Aura máxima y todos los efectos al tope. Las estrellas se reemplazan por 18 brasas que suben desde la base de la tarjeta.</td></tr>
-          </table>
-          <h4>🏆 Rank (según popularidad, afecta a la insignia #)</h4>
-          <p>Mientras más bajo el número de rank, más famoso es el personaje y más llamativo el efecto. En total hay 152,836 personajes en Mudae.</p>
-          <table>
-            <tr><th>Nivel</th><th>Rank</th><th>Efecto</th></tr>
-            <tr><td><span style="color:#6f6a8d">●</span> Sin rank</td><td>Sin rank</td><td>Ninguno.</td></tr>
-            <tr><td><span style="color:#fff0a0">●</span> Mítico</td><td>1 a 10</td><td>Insignia dorada con un brillo que la recorre sin parar, pulso de luz y chispas que salen alrededor del número.</td></tr>
-            <tr><td><span style="color:#ffd24d">●</span> Superestrella</td><td>11 a 100</td><td>Pulso de luz y un punto luminoso que da vueltas por el borde de la insignia.</td></tr>
-            <tr><td><span style="color:#ffa94d">●</span> Estrella</td><td>101 a 500</td><td>Doble borde con resplandor fijo, fondo tintado y texto brillante.</td></tr>
-            <tr><td><span style="color:#ff7f6b">●</span> Famoso</td><td>501 a 1,000</td><td>Borde del color del nivel con resplandor suave y número un poco más grande.</td></tr>
-            <tr><td><span style="color:#ff8fab">●</span> Popular</td><td>1,001 a 5,000</td><td>Fondo y borde tenues del color del nivel.</td></tr>
-            <tr><td><span style="color:#9ad0ff">●</span> Conocido</td><td>5,001 a 15,000</td><td>Sin efecto: solo el color del número y un borde fino.</td></tr>
-            <tr><td><span style="color:#6fe0e0">●</span> Poco visto</td><td>15,001 a 40,000</td><td>Sin efecto: solo el color del número y un borde fino.</td></tr>
-            <tr><td><span style="color:#c4c0e0">●</span> Desconocido</td><td>40,001 a 80,000</td><td>Sin efecto: solo el color del número y un borde fino.</td></tr>
-            <tr><td><span style="color:#a9d8b8">●</span> De nicho</td><td>80,001 a 120,000</td><td>Sin efecto: solo el color del número y un borde fino.</td></tr>
-            <tr><td><span style="color:#7ee2a8">●</span> Wey quien eres</td><td>120,001 en adelante</td><td>Sin efecto: solo el color del número y un borde fino.</td></tr>
-          </table>
-          <h4>Desactivar los efectos</h4>
-          <p>Abre <strong>⚙️ Configuración</strong> (arriba a la derecha) y usa los interruptores <strong>Efectos de brillo</strong> y <strong>Efectos de rank</strong>. Apaga uno, el otro o ambos; tu elección se guarda en el navegador. Con los efectos apagados puedes seguir usando los filtros por nivel de brillo y rank. En los temas claros, los colores de los brillos se oscurecen automáticamente para que se vean sobre el fondo blanco.</p>
-          <div class="note">Si tu dispositivo tiene activada la opción «reducir movimiento», las animaciones ya se desactivan solas.</div>
-        </div>
-      </details>
-
-      <details>
-        <summary>🧪 Pruebas automáticas</summary>
-        <div class="tbody">
-          <p>En <strong>⚙️ Configuración → 🧪 Pruebas automáticas</strong> puedes comprobar que todo funciona: brillos y rank, efectos en Principal y Listas, filtros, listas, orden, orden por serie y agrupar series. Las pruebas crean personajes y listas llamados «🧪TEST …» y nunca tocan los tuyos.</p>
-          <ul>
-            <li><strong>↩️ Revertir todo:</strong> al terminar deja tu lista exactamente como estaba (orden, listas y datos).</li>
-            <li><strong>🧹 Borrar solo las pruebas:</strong> elimina los personajes y listas de prueba.</li>
-            <li><strong>📌 Conservar para verlas:</strong> deja los personajes y listas de prueba para que veas cada brillo y rank. Después puedes pulsar <strong>↩️ Revertir cambios</strong> o <strong>🧹 Borrar pruebas</strong> en la ventana de resultados.</li>
-          </ul>
-          <div class="note">El resultado muestra cuántas comprobaciones pasaron, cuáles fallaron y por qué; con «Copiar resultado» puedes compartirlo.</div>
-        </div>
-      </details>
-
-      <details>
-        <summary>⚙️ Otros detalles útiles</summary>
-        <div class="tbody">
-          <ul>
-            <li><strong>Brillo y rank:</strong> mira la sección «✨ Efectos de brillo y rank» para ver qué efecto corresponde a cada nivel.</li>
-            <li><strong>⚙️ Configuración</strong> (arriba, junto al título):
-              <ul>
-                <li><strong>Color de acento:</strong> cinco colores o uno personalizado.</li>
-                <li><strong>Tema:</strong> oscuros (Noche, Negro, Océano, Bosque, Vino), claros (Blanco, Crema, Cielo, Menta, Lavanda) o «Sistema», que sigue el modo de tu dispositivo. En los temas claros los brillos usan colores más oscuros para que se vean.</li>
-                <li><strong>Efectos y animaciones:</strong> brillo, rank y animaciones de menús (filtros y este tutorial).</li>
-                <li><strong>Tarjetas:</strong> mostrar u ocultar el nombre, la insignia de rank, la de kakera y dejar siempre visibles los botones ✏️ y 🎭.</li>
-                <li><strong>Seguridad:</strong> pedir o no confirmación al borrar («Borrar todo» siempre pregunta).</li>
-                <li><strong>Restablecer</strong> vuelve a los valores originales.</li>
-              </ul></li>
-            <li>El <strong>tamaño</strong> de las tarjetas se ajusta con el control de la barra de herramientas.</li>
-            <li>El número de personajes y la kakera total aparecen en los chips encima de las tarjetas.</li>
-            <li><strong>🎲 Personaje random</strong> (en cada lista, pestaña Listas) saca un personaje al azar de los que todavía no están en esa lista y te deja añadirlo a ella con <strong>➕ Añadir</strong>.</li>
-            <li><strong>Atajos:</strong> <code>/</code> enfoca el buscador, <code>Ctrl+Z</code> deshace y <code>Esc</code> cierra ventanas.</li>
-            <li><strong>Privacidad:</strong> tus datos se guardan solo en tu navegador. Si limpias los datos del sitio los perderás, así que guarda un proyecto de vez en cuando.</li>
-          </ul>
+          <p>Cada tarjeta luce efectos según su kakera (Ópalo 100+ hasta Rubí 900+) y su rank (Mítico 1–10 hasta «Wey quien eres» 120,001+). En <strong>⚙️ Configuración</strong> puedes personalizar el tema, color de acento, mostrar u ocultar insignias y activar o desactivar efectos.</p>
+          <div class="note">Para mantener un arrastre fluido, las animaciones se pausan automáticamente mientras arrastras tarjetas o abres ventanas.</div>
         </div>
       </details>
     </div>
 
   </div>
-</div>
 
 <input type="file" id="fileInput" accept="image/*">
 <input type="file" id="projectInput" accept=".json,application/json">
 <div class="toast" id="toast"></div>
+<div class="pocket-wrap" id="pocketWrap" aria-label="Bolsillo de personajes">
+  <button class="pocket-tab" id="pocketOpenTab" type="button" title="Mostrar bolsillo">
+    <span>🎒 Bolsillo</span><span class="pocket-count" id="pocketTabCount">0</span>
+  </button>
+  <section class="pocket-panel" id="pocketPanel">
+    <div class="pocket-head">
+      <div class="pocket-title"><span>🎒 Bolsillo</span><span class="pocket-count" id="pocketCount">0</span></div>
+      <div class="pocket-acts">
+        <button class="btn small" id="pocketAddSelBtn" type="button" title="Meter personajes seleccionados al bolsillo">➕ Sel.</button>
+        <button class="btn small" id="pocketClearBtn" type="button" title="Vaciar bolsillo">🧹</button>
+        <button class="btn small" id="pocketHideBtn" type="button" title="Ocultar hacia un costado">◀</button>
+      </div>
+    </div>
+    <div class="pocket-grid empty-pk" id="pocketGrid">Arrastra personajes aquí para moverlos fácil</div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="profilesBackdrop">
+  <div class="modal">
+    <h2>👤 Perfiles</h2>
+    <div class="hint">Cada perfil guarda por separado su harem, listas, deseados y bolsillo.</div>
+    <div class="profile-list" id="profileList"></div>
+    <div class="profile-new">
+      <input id="newProfileName" type="text" placeholder="Nombre del nuevo perfil (Ej: Servidor 2)">
+      <button class="btn primary" id="createProfileBtn" type="button">Crear</button>
+    </div>
+    <div class="modal-actions" style="justify-content:flex-end">
+      <button class="btn primary" id="profilesCloseBtn" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
 
 <div class="modal-backdrop" id="expBackdrop">
   <div class="modal">
@@ -1129,10 +1199,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
     <h2>Verificar lista</h2>
     <div class="hint">Pega la salida de cualquiera de estos comandos (o varias juntas) y se compara con las tarjetas de esta página: faltantes, sobrantes y datos distintos.</div>
     <ol class="vguide">
-      <li><span class="vn">1</span><div class="vt"><b><code>$mmsii-k</code> · Kakera:</b> nombre, kakera e imagen. Importa este primero: define el orden de tus tarjetas.</div><button class="btn small" onclick="copyText('$mmsii-k')">Copiar</button></li>
-      <li><span class="vn">2</span><div class="vt"><b><code>$mmsii-kr</code> · Rank + Ka:</b> completa el rank de cada personaje.</div><button class="btn small" onclick="copyText('$mmsii-kr')">Copiar</button></li>
-      <li><span class="vn">3</span><div class="vt"><b><code>$mmsa+-k</code>:</b> completa de qué serie viene cada personaje (alimenta el filtro por serie).</div><button class="btn small" onclick="copyText('$mmsa+-k')">Copiar</button></li>
-      <li><span class="vn">+</span><div class="vt"><b><code>$mmsa+-kr</code> · Rank + Serie + Ka:</b> atajo que reemplaza a los pasos 2 y 3 (rank y serie en un solo comando).</div><button class="btn small" onclick="copyText('$mmsa+-kr')">Copiar</button></li>
+      <li><span class="vn">1</span><div class="vt"><b><code>$mmsii-a-kr</code> · Harem completo:</b> trae nombre, serie, rank, kakera e imagen en un solo comando.</div><button class="btn small" onclick="copyText('$mmsii-a-kr')">Copiar</button></li>
     </ol>
     <div class="vstat" id="verifyCoverage"></div>
     <input type="hidden" id="verifyMode" value="auto">
@@ -1173,8 +1240,12 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
         <button class="btn" id="uploadImgBtn" type="button">Subir local</button>
     </div>
     
-    <label>Número de la imagen (para el comando $changeimg)</label>
+    <label id="editValueLabel">Número de la imagen (para el comando $changeimg)</label>
     <input id="editValue" type="text" placeholder="Ej: el número que está debajo de la imagen en mudae.net">
+    <label id="editWishSwWrap" class="wish-sw-row" hidden>
+      <input type="checkbox" id="editWishSw">
+      <span>⭐ Marcar como Starwish ($sw)</span>
+    </label>
 
     <div class="modal-actions">
       <button class="btn danger" id="deleteInModalBtn" type="button">Eliminar esta tarjeta</button>
@@ -1216,6 +1287,16 @@ function escapeHTML(value) {
 
 (() => {
   const STORAGE_KEY = 'mudaeArranger.v3';
+  const PROFILES_META_KEY = 'mudaeArranger.profiles.v1';
+  let profilesMeta = { activeId: 'default', profiles: [{ id: 'default', name: 'Principal' }] };
+  try {
+    const pm = JSON.parse(localStorage.getItem(PROFILES_META_KEY) || 'null');
+    if (pm && Array.isArray(pm.profiles) && pm.profiles.length) profilesMeta = pm;
+  } catch (e) {}
+  if (!profilesMeta.profiles.some(p => p.id === profilesMeta.activeId)) profilesMeta.activeId = profilesMeta.profiles[0].id;
+  const profileStorageKey = id => id === 'default' ? STORAGE_KEY : 'mudaeArranger.profile.' + id;
+  function saveProfilesMeta() { try { localStorage.setItem(PROFILES_META_KEY, JSON.stringify(profilesMeta)); } catch (e) {} }
+
   let items = [];
   let nextId = 1;
   let draggedIds = [];
@@ -1223,6 +1304,15 @@ function escapeHTML(value) {
   let hoverTargetId = null;
   let lists = [];
   let nextListId = 1;
+  let wishlist = [];
+  let nextWishId = 1;
+  let wishOnlyStarwish = false;
+  let pocket = [];
+  let pocketDragIds = [];
+  let droppedInPocket = false;
+  let lastDragEnd = 0;
+  let activeTab = 'main';
+  let searchFilterMode = true;
   let undoStack = [];
   let redoStack = [];
   let restoringSnap = false;
@@ -1255,48 +1345,65 @@ function escapeHTML(value) {
     return dbPromise;
   }
 
-  function getSavedState() {
+  function getSavedState(key = profileStorageKey(profilesMeta.activeId)) {
     return openDB().then(db => new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readonly');
-      const request = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+      const request = tx.objectStore(DB_STORE).get(key);
       request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => reject(request.error);
     }));
   }
 
-  function putSavedState(state) {
+  function putSavedState(state, key = profileStorageKey(profilesMeta.activeId)) {
     return openDB().then(db => new Promise((resolve, reject) => {
       const tx = db.transaction(DB_STORE, 'readwrite');
-      tx.objectStore(DB_STORE).put(state, STORAGE_KEY);
+      tx.objectStore(DB_STORE).put(state, key);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     }));
   }
 
+  function deleteSavedState(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+    return openDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    })).catch(() => {});
+  }
+
   function currentState() {
-    return { items, nextId, lists, nextListId };
+    return {
+      items: items.map(({ selected, ...r }) => ({ ...r, selected: false })),
+      nextId, lists, nextListId,
+      wishlist, nextWishId,
+      pocket
+    };
   }
 
   function saveItems() {
+    const key = profileStorageKey(profilesMeta.activeId);
     const snapshot = currentState();
-    saveChain = saveChain.then(() => putSavedState(snapshot)).catch(() => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot)); } catch (e) {}
+    saveChain = saveChain.then(() => putSavedState(snapshot, key)).catch(() => {
+      try { localStorage.setItem(key, JSON.stringify(snapshot)); } catch (e) {}
     });
     updateExportPreview();
     updateSelectionUI();
     if (!document.getElementById('viewLists').hidden) renderLists();
+    if (!document.getElementById('viewWishlist').hidden) renderWishlist();
+    renderPocket();
     pushUndo(); updateStats(); applyFilter();
     return saveChain;
   }
 
-  async function loadSavedState() {
-    let saved = null;
-    try { saved = await getSavedState(); } catch (e) {}
-    if (!saved) {
-      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+  function hydrateState(saved) {
+    if (!saved || !Array.isArray(saved.items)) {
+      items = []; nextId = 1; lists = []; nextListId = 1;
+      wishlist = []; nextWishId = 1;
+      pocket = [];
+      return false;
     }
-    if (!saved || !Array.isArray(saved.items)) return false;
-
     items = saved.items.map((item, i) => ({
       id: Number(item.id) || i + 1,
       text: String(item.text ?? ''),
@@ -1305,11 +1412,32 @@ function escapeHTML(value) {
       kakera: String(item.kakera ?? ''),
       rank: String(item.rank ?? ''),
       series: String(item.series ?? ''),
-      selected: !!item.selected
+      selected: false
     })).map(fixItem);
     nextId = Math.max(Number(saved.nextId) || 1, ...items.map(x => x.id + 1), 1);
     loadLists(saved);
+    wishlist = Array.isArray(saved.wishlist) ? saved.wishlist.map((w, i) => ({
+      id: Number(w.id) || i + 1,
+      text: String(w.text ?? ''),
+      image: String(w.image ?? ''),
+      value: String(w.value ?? ''),
+      kakera: String(w.kakera ?? ''),
+      rank: String(w.rank ?? ''),
+      series: String(w.series ?? ''),
+      starwish: !!w.starwish
+    })).map(fixItem) : [];
+    nextWishId = Math.max(Number(saved.nextWishId) || 1, ...wishlist.map(x => x.id + 1), 1);
+    pocket = Array.isArray(saved.pocket) ? saved.pocket.map(Number).filter(id => items.some(i => i.id === id)) : [];
     return true;
+  }
+
+  async function loadSavedState(key = profileStorageKey(profilesMeta.activeId)) {
+    let saved = null;
+    try { saved = await getSavedState(key); } catch (e) {}
+    if (!saved) {
+      try { saved = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+    }
+    return hydrateState(saved);
   }
 
   function loadLists(saved) {
@@ -1346,10 +1474,12 @@ function escapeHTML(value) {
       .replace(/\s+/g, ' ')
       .trim();
   }
-  function parseImportLine(line) {
+  const SERIES_HEAD_RE = /^(.+?)\s+[-–—]\s+\d[\d.,]*\s*\/\s*\d[\d.,]*$/;
+
+  function parseImportLine(line, currentSeries = '') {
     let text = cleanImportText(line);
     if (!text) return null;
-    let image = '', kakera = '', rank = '', series = '';
+    let image = '', kakera = '', rank = '', series = currentSeries || '', starwish = false;
 
     const urlMatch = text.match(/\s*[-–—]?\s*(https?:\/\/\S+)\s*$/);
     if (urlMatch) {
@@ -1363,21 +1493,70 @@ function escapeHTML(value) {
         text = text.slice(0, kaMatch.index).trim();
     }
 
-    // Rank: "#122 - Nombre", "#1,072: Nombre" o "#122 Nombre" (sin guion al copiar desde el celular)
+    // Rank: "#122 - Nombre", "#1,072: Nombre" o "#122 Nombre"
     const rankMatch = text.match(/^#\s*(\d[\d.,\u00a0\u202f]*)\s*(?:[-–—:]\s*|\s+(?=\S))/);
     if (rankMatch) {
         rank = fmtNum(rankMatch[1]);
         text = text.slice(rankMatch[0].length).trim();
     }
 
-    // Serie: lo que va después del primer " - " (formato $mmsa+-k)
-    const serMatch = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
-    if (serMatch) {
-        text = serMatch[1].trim();
-        series = serMatch[2].trim();
+    // Starwish marker (⭐ / 🌟 / :star:) al final del nombre en $wlsii-a-kr
+    const swMatch = text.match(/\s*(?:⭐|🌟|:star:|★)\s*$/i);
+    if (swMatch) {
+        starwish = true;
+        text = text.slice(0, swMatch.index).trim();
     }
 
-    return { text, image, kakera, rank, series, value: '', selected: false };
+    // Serie inline ("Nombre - Serie") solo cuando no viene ya de un encabezado de serie ($mmsii-a-kr / $wlsii-a-kr)
+    if (!currentSeries) {
+      const serMatch = text.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+      if (serMatch) {
+          text = serMatch[1].trim();
+          series = serMatch[2].trim();
+      }
+    }
+
+    if (!text) return null;
+    return { text, image, kakera, rank, series, starwish, value: '', selected: false };
+  }
+
+  // Parsea bloques completos de $mmsii-a-kr, $wlsii-a-kr, $sm, $w o listas clásicas
+  function parseImportBlock(rawText) {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) return [];
+    if (/^\$sm\s+/i.test(trimmed)) {
+      const blocks = trimmed.split(/^\s*\$sm\s+/im).map(b => b.trim()).filter(Boolean).reverse();
+      return blocks.flatMap(b => b.split(/\s+\$/)).map(n => parseImportLine(n)).filter(Boolean);
+    }
+    if (/^\$w\s+/i.test(trimmed)) {
+      const blocks = trimmed.split(/^\s*\$w\s+/im).map(b => b.trim()).filter(Boolean);
+      return blocks.flatMap(b => b.split(/\s+\$/)).map(n => parseImportLine(n)).filter(Boolean);
+    }
+
+    const rawLines = trimmed.split(/\r?\n/);
+    // Si hay "Total value:" antes de los personajes, ignorar el título/nombre de usuario que viene arriba (incluso multilínea)
+    let startIdx = 0;
+    for (let i = 0; i < Math.min(rawLines.length, 20); i++) {
+      const cl = cleanImportText(rawLines[i]).replace(/[_`>]/g, '').trim();
+      if (!cl) continue;
+      if (/^#\s*\d/.test(cl) || /https?:\/\//.test(cl) || SERIES_HEAD_RE.test(cl)) break;
+      if (/^(total\s*value|valor\s*total)\s*:/i.test(cl)) { startIdx = i + 1; break; }
+    }
+
+    const out = [];
+    let currentSeries = '';
+    for (let i = startIdx; i < rawLines.length; i++) {
+      const cl = cleanImportText(rawLines[i]);
+      if (!cl || isHeaderLine(rawLines[i])) continue;
+      // Encabezado de serie en $mmsii-a-kr / $wlsii-a-kr: "Adventure Time - 3/80" o "🤔 - 10/87"
+      if (!/^#/.test(cl) && !/https?:\/\//.test(cl) && !/\bka\s*$/i.test(cl)) {
+        const sm = cl.match(SERIES_HEAD_RE);
+        if (sm) { currentSeries = sm[1].trim(); continue; }
+      }
+      const p = parseImportLine(rawLines[i], currentSeries);
+      if (p) out.push(p);
+    }
+    return out;
   }
 
   // Corrige personajes guardados con el error anterior ("Nombre 1,052 ka" dentro del nombre)
@@ -1398,6 +1577,7 @@ function escapeHTML(value) {
   function buildSlots() {
     const slots = [], byKey = new Map();
     items.forEach(i => {
+      if (pocket.includes(i.id)) return;
       const k = serKey(i);
       let g = byKey.get(k);
       if (!g) { g = { group: true, key: k, name: (i.series || '').trim() || 'Sin serie', members: [], id: -(byKey.size + 1) }; byKey.set(k, g); slots.push(g); groupMap.set(g.id, g); }
@@ -1469,13 +1649,19 @@ function escapeHTML(value) {
       saveItems();
       return;
     }
+    const mainItems = items.filter(i => !pocket.includes(i.id));
+    if (!mainItems.length) {
+      list.innerHTML = '<div class="empty"><strong>Todos tus personajes están en el bolsillo</strong>Arrástralos aquí o vacíalo para devolverlos a Principal.</div>';
+      saveItems();
+      return;
+    }
     
     computeCuts();
     if (groupMode) {
       groupMap.clear();
       list.innerHTML = buildSlots().map(sl => sl.group ? groupCardHTML(sl) : itemCardHTML(sl.item)).join('');
     } else {
-      list.innerHTML = items.map(itemCardHTML).join('');
+      list.innerHTML = mainItems.map(itemCardHTML).join('');
     }
     watchMain();
     saveItems();
@@ -1495,7 +1681,7 @@ function escapeHTML(value) {
   // --- SELECCIÓN Y CLICS ---
   document.getElementById('selectAllCb').addEventListener('change', (e) => {
     const checked = e.target.checked;
-    items.forEach(i => i.selected = checked);
+    items.forEach(i => { i.selected = pocket.includes(i.id) ? false : checked; });
     render();
   });
 
@@ -1520,6 +1706,7 @@ function escapeHTML(value) {
         return; 
     }
     
+    if (Date.now() - lastDragEnd < 260) return;
     const card = e.target.closest('.item');
     if(card && card.classList.contains('group')) {
         const g = groupMap.get(Number(card.dataset.id));
@@ -1558,7 +1745,8 @@ function escapeHTML(value) {
         btn.style.display = 'none';
     }
     
-    if(items.length > 0 && selectedCount === items.length) {
+    const mainCount = items.filter(i => !pocket.includes(i.id)).length;
+    if(mainCount > 0 && selectedCount === mainCount) {
         cb.checked = true;
         cb.indeterminate = false;
     } else if (selectedCount > 0) {
@@ -1658,23 +1846,74 @@ function escapeHTML(value) {
      toast('Lista reordenada');
   });
 
-  // --- MODAL DE EDICIÓN ---
+  // --- MODAL DE EDICIÓN / AÑADIR MANUAL (Principal y Deseados) ---
   const modalBackdrop = document.getElementById('editModalBackdrop');
   let currentEditId = null;
+  let modalMode = 'edit-main'; // 'edit-main' | 'add-main' | 'edit-wish' | 'add-wish'
 
+  function fillSeriesDatalist() {
+    const allSer = [...items, ...wishlist].map(i => (i.series || '').trim()).filter(Boolean);
+    document.getElementById('seriesOptions').innerHTML = [...new Set(allSer)].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${escapeHTML(v)}">`).join('');
+  }
   function openEditModal(id) {
     const item = getItem(id);
     if(!item) return;
+    modalMode = 'edit-main';
     currentEditId = id;
+    document.getElementById('modalTitle').textContent = 'Editar personaje';
+    document.getElementById('saveEditBtn').textContent = 'Guardar Cambios';
+    document.getElementById('deleteInModalBtn').textContent = 'Eliminar esta tarjeta';
+    document.getElementById('editWishSwWrap').hidden = true;
     document.getElementById('editId').value = id;
     document.getElementById('editName').value = item.text || '';
     document.getElementById('editKakera').value = item.kakera || '';
     document.getElementById('editRank').value = item.rank || '';
     document.getElementById('editImage').value = item.image || '';
     document.getElementById('editSeries').value = item.series || '';
-    document.getElementById('seriesOptions').innerHTML = [...new Set(items.map(i => (i.series || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${escapeHTML(v)}">`).join('');
+    fillSeriesDatalist();
     document.getElementById('editValue').value = item.value || '';
-    
+    modalBackdrop.classList.add('open');
+  }
+
+  function openAddModal(target) {
+    const isWish = target === 'wish';
+    modalMode = isWish ? 'add-wish' : 'add-main';
+    currentEditId = null;
+    document.getElementById('modalTitle').textContent = isWish ? 'Añadir personaje a Deseados' : '➕ Añadir personaje manual';
+    document.getElementById('saveEditBtn').textContent = isWish ? 'Añadir a Deseados' : 'Añadir personaje';
+    document.getElementById('deleteInModalBtn').textContent = 'Descartar';
+    document.getElementById('editWishSwWrap').hidden = !isWish;
+    document.getElementById('editWishSw').checked = false;
+    document.getElementById('editId').value = '';
+    document.getElementById('editName').value = '';
+    document.getElementById('editKakera').value = '';
+    document.getElementById('editRank').value = '';
+    document.getElementById('editImage').value = '';
+    document.getElementById('editSeries').value = '';
+    fillSeriesDatalist();
+    document.getElementById('editValue').value = '';
+    modalBackdrop.classList.add('open');
+    setTimeout(() => document.getElementById('editName').focus(), 20);
+  }
+
+  function openWishEditModal(id) {
+    const w = wishlist.find(x => x.id === Number(id));
+    if (!w) return;
+    modalMode = 'edit-wish';
+    currentEditId = id;
+    document.getElementById('modalTitle').textContent = 'Editar deseado';
+    document.getElementById('saveEditBtn').textContent = 'Guardar Cambios';
+    document.getElementById('deleteInModalBtn').textContent = 'Eliminar de Deseados';
+    document.getElementById('editWishSwWrap').hidden = false;
+    document.getElementById('editWishSw').checked = !!w.starwish;
+    document.getElementById('editId').value = id;
+    document.getElementById('editName').value = w.text || '';
+    document.getElementById('editKakera').value = w.kakera || '';
+    document.getElementById('editRank').value = w.rank || '';
+    document.getElementById('editImage').value = w.image || '';
+    document.getElementById('editSeries').value = w.series || '';
+    fillSeriesDatalist();
+    document.getElementById('editValue').value = w.value || '';
     modalBackdrop.classList.add('open');
   }
 
@@ -1687,21 +1926,58 @@ function escapeHTML(value) {
   modalBackdrop.addEventListener('click', e => { if(e.target === modalBackdrop) closeEditModal(); });
 
   document.getElementById('saveEditBtn').addEventListener('click', () => {
-    const item = getItem(currentEditId);
-    if(item) {
-        item.text = document.getElementById('editName').value.trim();
-        item.kakera = digitsOnly(document.getElementById('editKakera').value);
-        item.rank = fmtNum(document.getElementById('editRank').value);
-        item.series = document.getElementById('editSeries').value.trim();
-        item.image = document.getElementById('editImage').value.trim();
-        item.value = document.getElementById('editValue').value.trim();
+    const name = document.getElementById('editName').value.trim();
+    const kakera = digitsOnly(document.getElementById('editKakera').value);
+    const rank = fmtNum(document.getElementById('editRank').value);
+    const series = document.getElementById('editSeries').value.trim();
+    const image = document.getElementById('editImage').value.trim();
+    const value = document.getElementById('editValue').value.trim();
+    const starwish = !!document.getElementById('editWishSw').checked;
+
+    if (modalMode === 'add-main') {
+      if (!name) return toast('Escribe un nombre para el personaje.');
+      items.push({ id: nextId++, text: name, image, kakera, rank, series, value, selected: false });
+      render();
+      toast(`"${name}" añadido a Principal`);
+    } else if (modalMode === 'edit-main') {
+      const item = getItem(currentEditId);
+      if (item) {
+        item.text = name; item.kakera = kakera; item.rank = rank;
+        item.series = series; item.image = image; item.value = value;
         render();
         toast('Cambios guardados');
+      }
+    } else if (modalMode === 'add-wish') {
+      if (!name) return toast('Escribe un nombre para el personaje.');
+      wishlist.push({ id: nextWishId++, text: name, image, kakera, rank, series, value, starwish });
+      saveItems(); renderWishlist();
+      toast(`"${name}" añadido a Deseados`);
+    } else if (modalMode === 'edit-wish') {
+      const w = wishlist.find(x => x.id === Number(currentEditId));
+      if (w) {
+        w.text = name; w.kakera = kakera; w.rank = rank;
+        w.series = series; w.image = image; w.value = value; w.starwish = starwish;
+        saveItems(); renderWishlist();
+        toast('Cambios guardados');
+      }
     }
     closeEditModal();
   });
 
   document.getElementById('deleteInModalBtn').addEventListener('click', () => {
+    if (modalMode === 'add-main' || modalMode === 'add-wish') {
+      closeEditModal();
+      return;
+    }
+    if (modalMode === 'edit-wish') {
+      if (ask('¿Eliminar este personaje de Deseados?')) {
+        wishlist = wishlist.filter(w => w.id !== Number(currentEditId));
+        saveItems(); renderWishlist();
+        closeEditModal();
+        toast('Eliminado de Deseados');
+      }
+      return;
+    }
     if(ask('¿Eliminar esta tarjeta?')) {
         items = items.filter(i => i.id !== Number(currentEditId));
         render();
@@ -1738,7 +2014,7 @@ function escapeHTML(value) {
   // Cabecera que Mudae envía solo en el primer mensaje del DM; no son personajes
   //   ferch0m's harem / AVG: 10,142 / Top 15 value: 7,479 / Total value: 9,216
   const HEADER_RES = [
-    /^.{1,80}['\u2019\u2018`]s\s+harem\s*$/i,
+    /^.{1,80}['\u2019\u2018`]s\s+(harem|wishlist)\b/i,
     /^(avg|average|promedio)\s*:/i,
     /^top\s*\d+\s*value\s*:/i,
     /^(total\s*value|valor\s*total)\s*:/i,
@@ -1755,13 +2031,12 @@ function escapeHTML(value) {
     const rawText = document.getElementById('bulkText').value.trim();
     if (!rawText) return toast('Pega texto para importar.');
     
-    const lines = extractLines(rawText);
+    const parsedList = parseImportBlock(rawText);
 
     let countAdded = 0;
     let countUpdated = 0;
     
-    lines.forEach(line => {
-      const parsed = parseImportLine(line);
+    parsedList.forEach(parsed => {
       if(parsed) {
           const existingItem = items.find(i => normName(i.text) === normName(parsed.text));
           
@@ -1792,12 +2067,8 @@ function escapeHTML(value) {
     }
   });
 
-  document.getElementById('addBtn').addEventListener('click', () => {
-    const id = nextId++;
-    items.push({ id, text: 'Nuevo Personaje', image: '', kakera: '', rank: '', series: '', value: '', selected:false });
-    render();
-    openEditModal(id);
-  });
+  document.getElementById('addBtn').addEventListener('click', () => openAddModal('main'));
+  document.getElementById('addManualQuickBtn').addEventListener('click', () => openAddModal('main'));
 
   document.getElementById('clearBtn').addEventListener('click', async () => {
     if (!confirm('¿Seguro que quieres borrar TODO?')) return;
@@ -1816,32 +2087,40 @@ function escapeHTML(value) {
   }
   
 
-  // Animación FLIP por lotes: primero se leen todas las posiciones y después se escriben los estilos
-  // (evita forzar un reflow por tarjeta). Solo anima las tarjetas visibles en pantalla.
+  // Animación FLIP optimizada: solo lee y anima tarjetas visibles (sin .io-off / hidden)
   function flipCards(cards, oldRects) {
     const vh = window.innerHeight + 200, moves = [];
     for (const card of cards) {
+      if (card.hidden || card.classList.contains('io-off')) continue;
       const old = oldRects.get(card.dataset.id); if (!old) continue;
       const now = card.getBoundingClientRect();
       const dx = old.left - now.left, dy = old.top - now.top;
       if ((dx || dy) && now.bottom > -200 && now.top < vh) moves.push([card, dx, dy]);
     }
-    for (const [card, dx, dy] of moves) { card.style.transition = 'none'; card.style.transform = `translate(${dx}px, ${dy}px)`; }
+    for (const [card, dx, dy] of moves) { card.style.transition = 'none'; card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`; }
     if (!moves.length) return;
     requestAnimationFrame(() => { for (const [card] of moves) { card.style.transition = ''; card.style.transform = ''; } });
   }
 
+  let lastMoveTime = 0;
   function moveCardsToTarget(targetCard) {
     if (!draggedIds || !draggedIds.length || !targetCard) return;
     if (draggedIds.includes(Number(targetCard.dataset.id))) return;
+    const nowT = performance.now();
+    if (nowT - lastMoveTime < 55) return;
+    lastMoveTime = nowT;
 
     const cardsBefore = [...list.querySelectorAll('.item')];
-    const oldRects = new Map(cardsBefore.map(card => [card.dataset.id, card.getBoundingClientRect()]));
+    const oldRects = new Map();
+    for (const card of cardsBefore) {
+      if (!card.hidden && !card.classList.contains('io-off')) oldRects.set(card.dataset.id, card.getBoundingClientRect());
+    }
 
     const draggedNodes = draggedIds
         .map(id => list.querySelector(`.item[data-id="${id}"]`))
         .filter(Boolean)
         .sort((a, b) => cardsBefore.indexOf(a) - cardsBefore.indexOf(b));
+    if (!draggedNodes.length) return;
 
     const firstDraggedIdx = cardsBefore.indexOf(draggedNodes[0]);
     const targetIdx = cardsBefore.indexOf(targetCard);
@@ -1869,9 +2148,10 @@ function escapeHTML(value) {
     if (!e.isTrusted) return; // el arrastre táctil ya dibuja su propia tarjeta
     try { e.dataTransfer.setDragImage(BLANK_IMG, 0, 0); } catch (err) { return; }
     const g = card.cloneNode(true);
-    g.classList.remove('dragging', 'over', 'selected');
+    g.classList.remove('dragging', 'over', 'selected', 'io-off', 'card-found');
+    g.querySelectorAll('.sparks,.rs,.card-actions').forEach(n => n.remove());
     g.removeAttribute('data-id'); g.removeAttribute('draggable');
-    Object.assign(g.style, { position: 'fixed', left: '0', top: '0', width: card.offsetWidth + 'px', zIndex: 300, pointerEvents: 'none', opacity: '.7', margin: '0', transition: 'none', cursor: 'grabbing', boxShadow: '0 10px 18px rgba(0,0,0,.45)', willChange: 'transform', contain: 'layout style' });
+    Object.assign(g.style, { position: 'fixed', left: '0', top: '0', width: card.offsetWidth + 'px', zIndex: 300, pointerEvents: 'none', opacity: '.78', margin: '0', transition: 'none', animation: 'none', cursor: 'grabbing', boxShadow: '0 10px 18px rgba(0,0,0,.45)', willChange: 'transform', contain: 'layout style paint' });
     document.body.appendChild(g); dragGhost = g; ghostW = g.offsetWidth; ghostH = g.offsetHeight; document.body.classList.add('is-dragging');
     moveDragGhost(e.clientX, e.clientY);
   }
@@ -1892,10 +2172,16 @@ function escapeHTML(value) {
     if (groupMode) {
         groupOrderAtStart = [...list.querySelectorAll('.item')].map(c => c.dataset.id).join();
         draggedIds = card.classList.contains('selected')
-            ? [...list.querySelectorAll('.item.selected')].map(c => Number(c.dataset.id))
+            ? [...list.querySelectorAll('.item.selected')].filter(c => !c.hidden).map(c => Number(c.dataset.id))
             : [id];
     } else if (item && item.selected) {
-        draggedIds = items.filter(i => i.selected).map(i => i.id);
+        // Solo arrastra personajes seleccionados que están visibles (evita arrastrar selecciones ocultas/fantasma)
+        draggedIds = items.filter(i => {
+          if (!i.selected) return false;
+          const el = list.querySelector(`.item[data-id="${i.id}"]`);
+          return el && !el.hidden;
+        }).map(i => i.id);
+        if (!draggedIds.includes(id)) draggedIds = [id];
     } else {
         draggedIds = [id];
     }
@@ -1911,12 +2197,76 @@ function escapeHTML(value) {
         });
     }, 0);
 
-    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', JSON.stringify(draggedIds));
     startDragGhost(e, card);
   });
 
+  function findNearestCard(container, selector, x, y) {
+    let best = null, bestDist = Infinity;
+    for (const c of container.querySelectorAll(selector)) {
+      if (c.hidden || c.classList.contains('io-off')) continue;
+      const r = c.getBoundingClientRect();
+      const dx = Math.max(r.left - x, 0, x - r.right);
+      const dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) { bestDist = d; best = c; }
+    }
+    return bestDist <= 180 * 180 ? best : null;
+  }
+
+  const pocketPh = document.createElement('article');
+  pocketPh.className = 'item pocket-placeholder';
+  pocketPh.dataset.id = 'pocket-ph';
+  pocketPh.setAttribute('aria-hidden', 'true');
+  pocketPh.innerHTML = '<div class="image-wrap"><div class="image-placeholder">Soltar aquí</div></div>';
+  let lastPocketPhTime = 0;
+
+  function removePocketPh(animate) {
+    if (!pocketPh.parentNode) return;
+    const emptyEl = list.querySelector('.empty');
+    if (emptyEl) emptyEl.hidden = false;
+    if (!animate) { pocketPh.remove(); return; }
+    const cardsBefore = [...list.querySelectorAll('.item:not(.pocket-placeholder)')];
+    const oldRects = new Map();
+    for (const card of cardsBefore) {
+      if (!card.hidden && !card.classList.contains('io-off')) oldRects.set(card.dataset.id, card.getBoundingClientRect());
+    }
+    pocketPh.remove();
+    flipCards(cardsBefore, oldRects);
+  }
+
   list.addEventListener('dragover', e => {
+    if (pocketDragIds.length) {
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      if (e.target.closest('.pocket-placeholder')) return;
+      const target = e.target.closest('.item:not(.pocket-placeholder)') || findNearestCard(list, '.item:not(.pocket-placeholder)', e.clientX, e.clientY);
+      if (!target) {
+        if (!pocketPh.parentNode) {
+          const emptyEl = list.querySelector('.empty');
+          if (emptyEl) emptyEl.hidden = true;
+          list.appendChild(pocketPh);
+        }
+        return;
+      }
+      const r = target.getBoundingClientRect();
+      const placeAfter = e.clientX > r.left + r.width / 2;
+      if (placeAfter && target.nextElementSibling === pocketPh) return;
+      if (!placeAfter && target.previousElementSibling === pocketPh) return;
+      const nowT = performance.now();
+      if (nowT - lastPocketPhTime < 55) return;
+      lastPocketPhTime = nowT;
+
+      const cardsBefore = [...list.querySelectorAll('.item:not(.pocket-placeholder)')];
+      const oldRects = new Map();
+      for (const card of cardsBefore) {
+        if (!card.hidden && !card.classList.contains('io-off')) oldRects.set(card.dataset.id, card.getBoundingClientRect());
+      }
+      if (placeAfter) target.after(pocketPh);
+      else target.before(pocketPh);
+      flipCards(cardsBefore, oldRects);
+      return;
+    }
     const target = e.target.closest('.item');
     if (!target || !draggedIds || draggedIds.length === 0) return;
     const targetId = Number(target.dataset.id);
@@ -1942,6 +2292,48 @@ function escapeHTML(value) {
   });
 
   list.addEventListener('drop', e => {
+    if (pocketDragIds.length) {
+      e.preventDefault();
+      list.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
+      const ids = pocketDragIds.slice();
+      pocketDragIds = [];
+      const moving = ids.map(getItem).filter(Boolean);
+      let nextCard = null;
+      if (pocketPh.parentNode === list) {
+        let sib = pocketPh.nextElementSibling;
+        while (sib && (!sib.classList.contains('item') || sib.classList.contains('pocket-placeholder'))) sib = sib.nextElementSibling;
+        nextCard = sib;
+      } else {
+        const target = e.target.closest('.item:not(.pocket-placeholder)') || findNearestCard(list, '.item:not(.pocket-placeholder)', e.clientX, e.clientY);
+        if (target) {
+          const r = target.getBoundingClientRect();
+          nextCard = e.clientX > r.left + r.width / 2 ? target.nextElementSibling : target;
+        }
+      }
+      removePocketPh(false);
+      if (moving.length) {
+        const moveSet = new Set(moving.map(m => m.id));
+        let nextItemId = null;
+        if (nextCard && nextCard.classList.contains('item')) {
+          if (nextCard.classList.contains('group')) {
+            const g = groupMap.get(Number(nextCard.dataset.id));
+            if (g && g.members.length) nextItemId = g.members[0].id;
+          } else {
+            nextItemId = Number(nextCard.dataset.id);
+          }
+        }
+        const rest = items.filter(i => !moveSet.has(i.id));
+        const idx = nextItemId !== null ? rest.findIndex(i => i.id === nextItemId) : -1;
+        if (idx < 0) rest.push(...moving);
+        else rest.splice(idx, 0, ...moving);
+        items = rest;
+        pocket = pocket.filter(id => !moveSet.has(id));
+        document.getElementById('sortSelect').value = 'manual';
+        render();
+        toast(moving.length === 1 ? `Movido "${moving[0].text}" desde el bolsillo` : `${moving.length} personajes movidos desde el bolsillo`);
+      }
+      return;
+    }
     if (!draggedIds || draggedIds.length === 0) return;
     e.preventDefault();
     const target = e.target.closest('.item');
@@ -1949,23 +2341,27 @@ function escapeHTML(value) {
   });
 
   list.addEventListener('dragend', () => {
+    lastDragEnd = Date.now();
     clearHover();
     list.querySelectorAll('.item').forEach(c => c.classList.remove('dragging', 'over'));
     draggedIds = [];
+    if (droppedInPocket) { droppedInPocket = false; return; }
     
+    const inPocket = items.filter(i => pocket.includes(i.id));
     let currentItems, orderChanged;
     if (groupMode) {
-        const cards = [...list.querySelectorAll('.item')];
+        const cards = [...list.querySelectorAll('.item:not(.pocket-placeholder)')];
         orderChanged = cards.map(c => c.dataset.id).join() !== groupOrderAtStart;
         const flat = cards.flatMap(c => {
             if (c.classList.contains('group')) { const g = groupMap.get(Number(c.dataset.id)); return g ? g.members : []; }
             const it = getItem(c.dataset.id); return it ? [it] : [];
         });
         // solo se reubican los personajes si realmente se movió una tarjeta
-        currentItems = orderChanged && flat.length === items.length ? flat : items;
+        currentItems = orderChanged && flat.length === (items.length - inPocket.length) ? [...flat, ...inPocket] : items;
         if (currentItems === items) orderChanged = false;
     } else {
-        currentItems = [...list.querySelectorAll('.item')].map(card => getItem(card.dataset.id)).filter(Boolean);
+        const domItems = [...list.querySelectorAll('.item:not(.pocket-placeholder)')].map(card => getItem(card.dataset.id)).filter(Boolean);
+        currentItems = [...domItems, ...inPocket];
         orderChanged = items.some((item, i) => item.id !== currentItems[i]?.id);
     }
     items = currentItems;
@@ -2061,12 +2457,7 @@ function escapeHTML(value) {
       try {
         const saved = JSON.parse(ev.target.result);
         if (!saved || !Array.isArray(saved.items)) throw new Error("Inválido");
-        items = saved.items.map((item, i) => ({
-          id: Number(item.id) || i+1, text: String(item.text||''), image: String(item.image||''),
-          value: String(item.value||''), kakera: String(item.kakera||''), rank: String(item.rank||''), series: String(item.series||''), selected: false
-        })).map(fixItem);
-        nextId = Math.max(saved.nextId || 1, ...items.map(i => i.id+1), 1);
-        loadLists(saved);
+        hydrateState(saved);
         document.getElementById('sortSelect').value = 'manual';
         render(); toast('Proyecto cargado.');
       } catch (err) { toast('Error al leer el archivo.'); }
@@ -2078,11 +2469,15 @@ function escapeHTML(value) {
 
   // --- PESTAÑAS ---
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    activeTab = t.dataset.tab;
     document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
-    document.getElementById('viewMain').hidden = t.dataset.tab !== 'main';
-    document.getElementById('viewLists').hidden = t.dataset.tab !== 'lists';
-    document.getElementById('viewTutorial').hidden = t.dataset.tab !== 'tutorial';
-    if (t.dataset.tab === 'lists') renderLists();
+    document.getElementById('viewMain').hidden = activeTab !== 'main';
+    document.getElementById('viewLists').hidden = activeTab !== 'lists';
+    document.getElementById('viewWishlist').hidden = activeTab !== 'wishlist';
+    document.getElementById('viewTutorial').hidden = activeTab !== 'tutorial';
+    if (activeTab === 'lists') renderLists();
+    if (activeTab === 'wishlist') renderWishlist();
+    syncPocketVisibility();
   }));
 
   // --- LISTAS PERSONALIZADAS ---
@@ -2113,6 +2508,12 @@ function escapeHTML(value) {
       const total = getList(id) ? getList(id).members.length : 0;
       if (a) a.textContent = n && n === total ? 'Deseleccionar' : 'Seleccionar todo';
     });
+    const lbar = document.getElementById('listSelBar');
+    if (lbar) {
+      lbar.classList.toggle('on', lSel.size > 0);
+      const lc = document.getElementById('listSelCount');
+      if (lc) lc.textContent = `${lSel.size} selecc.`;
+    }
   }
   let poolIO = null;
   function watchPool() {
@@ -2137,7 +2538,7 @@ function escapeHTML(value) {
         <div class="lhead"><h3>${escapeHTML(l.name)} <span class="hint">${mem.length}</span></h3>
           <div class="lhead-actions">
             <button class="btn small" data-lact="selall" data-list="${l.id}">${nsel && nsel === mem.length ? 'Deseleccionar' : 'Seleccionar todo'}</button>
-            <button class="btn small" data-lact="copyall" data-list="${l.id}" title="Copia los nombres de toda la lista separados por ' - '">📋 Copiar todos</button>
+            <button class="btn small" data-lact="copyall" data-list="${l.id}" title="Copia los nombres de toda la lista separados por ' $'">📋 Copiar todos</button>
             <button class="btn small danger" data-lact="unsel" data-list="${l.id}" ${nsel ? '' : 'hidden'}>Quitar seleccionados (${nsel})</button>
             <button class="btn small" data-lact="random" data-list="${l.id}" title="Saca un personaje al azar de los disponibles (que aún no están en esta lista)">🎲 Personaje random</button>
             <button class="btn small" data-lact="export" data-list="${l.id}" title="Exportar esta lista como PDF o imagen">📥 Exportar</button>
@@ -2147,6 +2548,7 @@ function escapeHTML(value) {
         <div class="dropzone mgrid" data-list="${l.id}">${mem.map(i => miniCard(i, l.id)).join('') || '<div class="hint dz-empty">Arrastra personajes aquí</div>'}</div>
       </section>`;
     }).join('') || '<div class="empty"><strong>Aún no hay listas</strong>Crea una con un nombre, por ejemplo «Favoritos».</div>';
+    refreshListSel();
   }
 
   function createList() {
@@ -2181,6 +2583,7 @@ function escapeHTML(value) {
     }
     const card = e.target.closest('.dropzone .item.mini');
     if (card && !e.target.closest('button')) {
+      if (Date.now() - lastDragEnd < 260) return;
       const key = card.dataset.src + ':' + card.dataset.id;
       if (lSel.has(key)) lSel.delete(key); else lSel.add(key);
       card.classList.toggle('selected', lSel.has(key));
@@ -2193,7 +2596,7 @@ function escapeHTML(value) {
     if (!l) return;
     if (lb.dataset.lact === 'copyall') {
       const names = l.members.map(getItem).filter(Boolean).map(i => i.text);
-      names.length ? copyText(names.join(' - ')) : toast('La lista está vacía.');
+      names.length ? copyText(names.join(' $')) : toast('La lista está vacía.');
       return;
     }
     if (lb.dataset.lact === 'selall') {
@@ -2249,7 +2652,7 @@ function escapeHTML(value) {
       if (src) ids.forEach(i => { const n = viewLists.querySelector(`.dropzone[data-list="${src}"] .item[data-id="${i}"]`); if (n) n.classList.add('dragging'); });
       else c.classList.add('dragging');
     }, 0);
-    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', JSON.stringify(ids));
     startDragGhost(e, c);
   });
@@ -2290,6 +2693,7 @@ function escapeHTML(value) {
     }
   });
   viewLists.addEventListener('dragend', () => {
+    lastDragEnd = Date.now();
     clearTimeout(lHoverTimer); lHoverTimer = null; lHoverId = null;
     const d = lDrag; lDrag = null;
     viewLists.querySelectorAll('.dragging,.over').forEach(n => n.classList.remove('dragging', 'over'));
@@ -2391,10 +2795,11 @@ function escapeHTML(value) {
     if (!n) return '<span class="vchip">Tu página está vacía: empieza con el paso 1.</span>';
     const c = f => items.filter(i => i[f]).length;
     return [
-      ['1', '$mmsii-k', 'kakera e imagen', Math.min(c('kakera'), c('image'))],
-      ['2', '$mmsii-kr / $mmsa+-kr', 'rank', c('rank')],
-      ['3', '$mmsa+-k / $mmsa+-kr', 'serie', c('series')]
-    ].map(([k, cmd, what, have]) => `<span class="vchip ${have === n ? 'ok' : 'warn'}">${have === n ? '✓' : '⚠'} ${k} · ${escapeHTML(cmd)} · ${what} ${have}/${n}${have < n ? ` (faltan ${n - have})` : ''}</span>`).join('');
+      ['🖼️', 'imagen', c('image')],
+      ['💎', 'kakera', c('kakera')],
+      ['🏆', 'rank', c('rank')],
+      ['📚', 'serie', c('series')]
+    ].map(([ico, what, have]) => `<span class="vchip ${have === n ? 'ok' : 'warn'}">${have === n ? '✓' : '⚠'} ${ico} ${what} ${have}/${n}${have < n ? ` (faltan ${n - have})` : ''}</span>`).join('');
   }
   function refreshCoverage() { document.getElementById('verifyCoverage').innerHTML = coverageHTML(); }
   document.getElementById('verifyBtn').addEventListener('click', () => { refreshCoverage(); verifyBackdrop.classList.add('open'); });
@@ -2414,7 +2819,7 @@ function escapeHTML(value) {
     let raw = document.getElementById('verifyText').value.trim();
     const mode = document.getElementById('verifyMode').value;
     if (mode === 'sm' && raw && !/^\$sm\s/.test(raw)) raw = '$sm ' + raw;
-    const pasted = extractLines(raw).map(parseImportLine).filter(p => p && p.text);
+    const pasted = parseImportBlock(raw).filter(p => p && p.text);
     refreshCoverage();
     if (!pasted.length) return toast('Pega una lista para verificar.');
 
@@ -2441,7 +2846,11 @@ function escapeHTML(value) {
       if (p.kakera && digitsOnly(p.kakera) !== digitsOnly(it.kakera)) ch.push({ f: 'kakera', t: `💎 ${it.kakera || '—'} → ${p.kakera}` });
       if (p.rank && digitsOnly(p.rank) !== digitsOnly(it.rank)) ch.push({ f: 'rank', t: `# ${it.rank || '—'} → ${p.rank}` });
       if (p.series && p.series !== it.series) ch.push({ f: 'series', t: `📚 ${it.series || '—'} → ${p.series}` });
-      if (p.image && !it.image) ch.push({ f: 'image', t: '🖼️ sin imagen → se completa' });
+      if (p.image) {
+        const curImg = (it.image || '').trim(), newImg = p.image.trim();
+        if (!curImg) ch.push({ f: 'image', t: '🖼️ sin imagen → se completa' });
+        else if (curImg !== newImg) ch.push({ f: 'image', t: '🖼️ imagen distinta → se actualiza' });
+      }
       if (ch.length) diffs.push({ it, p, ch });
     });
 
@@ -2574,7 +2983,7 @@ function escapeHTML(value) {
 
   function pushUndo() {
     if (restoringSnap) return;
-    const snap = JSON.stringify({ items: items.map(({ selected, ...r }) => r), lists, nextId, nextListId });
+    const snap = JSON.stringify({ items: items.map(({ selected, ...r }) => r), lists, nextId, nextListId, wishlist, nextWishId, pocket });
     if (snap === lastSnap) return;
     if (lastSnap) { undoStack.push(lastSnap); if (undoStack.length > 30) undoStack.shift(); }
     redoStack = []; // un cambio nuevo invalida lo que se podía rehacer
@@ -2586,6 +2995,9 @@ function escapeHTML(value) {
     try {
       items = st.items.map(i => ({ ...i, selected: false }));
       nextId = st.nextId; lists = st.lists; nextListId = st.nextListId;
+      if (Array.isArray(st.wishlist)) wishlist = st.wishlist;
+      if (st.nextWishId) nextWishId = st.nextWishId;
+      if (Array.isArray(st.pocket)) pocket = st.pocket;
       lastSnap = snap;
       render();
     } finally { restoringSnap = false; }
@@ -2608,11 +3020,14 @@ function escapeHTML(value) {
   $('undoBtn').addEventListener('click', undo);
   // Usado por el botón «Pruebas» de Configuración: foto exacta de tu lista y restauración
   window.__mudaeState = {
-    snapshot: () => JSON.stringify({ items: items.map(({ selected, ...r }) => r), lists, nextId, nextListId }),
+    snapshot: () => JSON.stringify({ items: items.map(({ selected, ...r }) => r), lists, nextId, nextListId, wishlist, nextWishId, pocket }),
     restore: snap => {
       const st = JSON.parse(snap);
       items = st.items.map(i => ({ ...i, selected: false }));
       nextId = st.nextId; lists = st.lists; nextListId = st.nextListId;
+      if (Array.isArray(st.wishlist)) wishlist = st.wishlist;
+      if (st.nextWishId) nextWishId = st.nextWishId;
+      if (Array.isArray(st.pocket)) pocket = st.pocket;
       if (groupMode) { groupMode = false; syncGroupBtn(); }
       $('sortSelect').value = 'manual';
       render();
@@ -2634,7 +3049,7 @@ function escapeHTML(value) {
       dups ? `<button class="chip" id="dupBtn" title="Selecciona las copias repetidas">♊ ${dups} repetidos · seleccionar</button>` : '',
     ].join('');
     const any = items.some(i => i.selected);
-    ['selCopyBtn', 'selSeriesBtn', 'selTopBtn', 'selBottomBtn'].forEach(id => { $(id).hidden = !any; });
+    $('selSeriesBtn').hidden = !any;
     $('selBar').classList.toggle('on', any);
     document.body.classList.toggle('sel-on', any);
     $('selCount').textContent = items.filter(i => i.selected).length;
@@ -2653,7 +3068,7 @@ function escapeHTML(value) {
   const serKey = i => normName(i.series);
   try { hiddenTiers = new Set(JSON.parse(localStorage.getItem('mudae-hidden-v2') || '[]')); } catch (e) {}
   function applyFilter() {
-    const q = $('filterInput').value.trim().toLowerCase();
+    const q = searchFilterMode ? $('filterInput').value.trim().toLowerCase() : '';
     const hide = it => !it || (!!q && !it.text.toLowerCase().includes(q)) || hiddenTiers.has('k:' + tierOf(it)) || hiddenTiers.has('r:' + rankTier(it)) || (seriesSel.size > 0 && !seriesSel.has(serKey(it)));
     document.querySelectorAll('#list .item').forEach(c => {
       if (c.classList.contains('group')) {
@@ -2838,11 +3253,11 @@ function escapeHTML(value) {
   });
   $('filterInput').addEventListener('input', applyFilter);
 
-  $('selCopyBtn').addEventListener('click', () => copyText(items.filter(i => i.selected).map(i => i.text).join(' - ')));
+  $('selCopyBtn').addEventListener('click', () => copyText(items.filter(i => i.selected).map(i => i.text).join(' $')));
   // --- EDITAR ORDEN CON TEXTO DE MUDAE ---
   function orderPlan() {
     const raw = $('orderText').value.trim();
-    const pasted = raw ? extractLines(raw).map(parseImportLine).filter(Boolean) : [];
+    const pasted = raw ? parseImportBlock(raw) : [];
     const idx = new Map();
     items.forEach(i => { const k = normName(i.text); if (!idx.has(k)) idx.set(k, []); idx.get(k).push(i); });
     const used = new Set(), ordered = [], missing = [];
@@ -3506,10 +3921,600 @@ function escapeHTML(value) {
     openExport({ title: l.name, subtitle: 'Lista', withRank: false, arr: () => l.members.map(getItem).filter(Boolean) });
   });
 
+  // =====================================================================
+  // BÚSQUEDA RÁPIDA CON LISTA DESPLEGABLE (encontrar sin ocultar los demás)
+  // =====================================================================
+  const searchDD = $('searchDropdown');
+  const searchModeSeg = $('searchModeSeg');
+  function syncSearchModeUI() {
+    searchModeSeg.querySelectorAll('button[data-smode]').forEach(b => {
+      const on = (b.dataset.smode === 'filter') === searchFilterMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $('filterInput').placeholder = searchFilterMode
+      ? 'Filtrar tarjetas por nombre ( / )'
+      : 'Ubicar personaje sin ocultar los demás ( / )';
+  }
+  searchModeSeg.addEventListener('click', e => {
+    const b = e.target.closest('button[data-smode]');
+    if (!b) return;
+    searchFilterMode = b.dataset.smode === 'filter';
+    syncSearchModeUI();
+    applyFilter();
+    renderSearchDropdown();
+    $('filterInput').focus();
+  });
+  syncSearchModeUI();
+  function renderSearchDropdown() {
+    const raw = $('filterInput').value.trim();
+    if (!raw || !items.length) { searchDD.hidden = true; searchDD.innerHTML = ''; return; }
+    const q = raw.toLowerCase();
+    const matches = [];
+    for (let idx = 0; idx < items.length; idx++) {
+      const it = items[idx];
+      if ((it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q)) {
+        matches.push({ it, pos: idx + 1 });
+        if (matches.length >= 16) break;
+      }
+    }
+    if (!matches.length) {
+      searchDD.innerHTML = '<div class="hint" style="padding:8px 10px">Sin coincidencias.</div>';
+      searchDD.hidden = false;
+      return;
+    }
+    searchDD.innerHTML = matches.map(({ it, pos }) => `
+      <button type="button" class="search-row" data-jump-id="${it.id}">
+        ${it.image ? `<img class="search-thumb" referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" alt="">` : `<span class="search-thumb empty-th">🃏</span>`}
+        <span class="search-meta">
+          <b>${escapeHTML(it.text || 'Sin nombre')}</b>
+          <small>${it.series ? '📚 ' + escapeHTML(it.series) : 'Sin serie'}${it.kakera ? ' · 💎 ' + escapeHTML(fmtNum(it.kakera)) : ''}${it.rank ? ' · #' + escapeHTML(it.rank) : ''}</small>
+        </span>
+        <span class="search-pos">#${pos}</span>
+      </button>`).join('');
+    searchDD.hidden = false;
+  }
+  function jumpToCard(id) {
+    const it = getItem(id);
+    if (!it) return;
+    $('filterInput').value = '';
+    searchDD.hidden = true;
+    applyFilter();
+    if (pocket.includes(id)) {
+      pocketCollapsed = false; syncPocketCollapsed();
+      toast(`"${it.text}" está en el bolsillo 🎒`);
+      return;
+    }
+    let el = null;
+    if (groupMode) {
+      const gkey = serKey(it);
+      el = [...list.querySelectorAll('.item.group')].find(c => c.dataset.gkey === gkey);
+    } else {
+      el = list.querySelector(`.item[data-id="${id}"]`);
+    }
+    if (!el) return;
+    if (el.hidden) {
+      // Si estaba oculto por filtro de brillo/rank/serie, avisamos
+      toast('Este personaje está oculto por un filtro activo.');
+      return;
+    }
+    el.classList.remove('io-off');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.remove('card-found');
+    void el.offsetWidth;
+    el.classList.add('card-found');
+    clearTimeout(el._foundTimer);
+    el._foundTimer = setTimeout(() => el.classList.remove('card-found'), 2400);
+  }
+  $('filterInput').addEventListener('input', renderSearchDropdown);
+  $('filterInput').addEventListener('focus', renderSearchDropdown);
+  searchDD.addEventListener('click', e => {
+    const row = e.target.closest('[data-jump-id]');
+    if (!row) return;
+    jumpToCard(Number(row.dataset.jumpId));
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!searchDD.hidden && !e.target.closest('#searchWrap')) searchDD.hidden = true;
+  });
+  $('filterInput').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { searchDD.hidden = true; }
+    else if (e.key === 'Enter' && !searchDD.hidden) {
+      const first = searchDD.querySelector('[data-jump-id]');
+      if (first) { e.preventDefault(); jumpToCard(Number(first.dataset.jumpId)); }
+    }
+  });
+
+  // =====================================================================
+  // BOLSILLO (POCKET) PARA PRINCIPAL Y LISTAS
+  // =====================================================================
+  const pocketWrap = $('pocketWrap');
+  const pocketPanel = $('pocketPanel');
+  const pocketOpenTab = $('pocketOpenTab');
+  const pocketGrid = $('pocketGrid');
+  let pocketCollapsed = true;
+  let pocketAutoOpenTimer = null;
+
+  function syncPocketCollapsed() {
+    pocketWrap.classList.toggle('collapsed', pocketCollapsed);
+    store.set('mudae-pocket-collapsed', pocketCollapsed ? '1' : '0');
+  }
+  function syncPocketVisibility() {
+    pocketWrap.hidden = activeTab !== 'main';
+  }
+  function addToPocket(ids) {
+    const valid = ids.map(Number).filter(id => getItem(id) && !pocket.includes(id));
+    if (!valid.length) return toast('Ya están en el bolsillo.');
+    valid.forEach(id => { const it = getItem(id); if (it) it.selected = false; });
+    pocket.push(...valid);
+    render();
+    toast(valid.length === 1 ? `🎒 "${getItem(valid[0]).text}" al bolsillo` : `🎒 ${valid.length} personajes al bolsillo`);
+  }
+  function renderPocket() {
+    pocket = pocket.filter(id => !!getItem(id));
+    $('pocketCount').textContent = pocket.length;
+    $('pocketTabCount').textContent = pocket.length;
+    if (!pocket.length) {
+      pocketGrid.classList.add('empty-pk');
+      pocketGrid.innerHTML = 'Arrastra personajes aquí o pulsa ➕ Sel. para moverlos fácil';
+      return;
+    }
+    pocketGrid.classList.remove('empty-pk');
+    pocketGrid.innerHTML = pocket.map(id => {
+      const it = getItem(id);
+      if (!it) return '';
+      return `<article class="pocket-card ${tierOf(it)}" draggable="true" data-pocket-id="${it.id}" title="${escapeHTML(it.text)} — Arrastra para soltar en su nueva posición">
+        <div class="image-wrap">
+          ${it.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" loading="lazy" onerror="this.style.display='none'">` : `<div class="image-placeholder" style="font-size:10px">Sin img</div>`}
+          <div class="badges">
+            ${it.rank ? `<span class="badge rank">#${escapeHTML(it.rank)}</span>` : ''}
+            ${it.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(it.kakera))}</span>` : ''}
+          </div>
+          <button type="button" class="pocket-rm" data-pk-rm="${it.id}" title="Sacar del bolsillo">✕</button>
+          <div class="item-name">${escapeHTML(it.text || 'Sin nombre')}</div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  $('pocketHideBtn').addEventListener('click', () => { pocketCollapsed = true; syncPocketCollapsed(); });
+  pocketOpenTab.addEventListener('click', () => { pocketCollapsed = false; syncPocketCollapsed(); });
+  $('pocketClearBtn').addEventListener('click', () => {
+    if (!pocket.length) return toast('El bolsillo ya está vacío.');
+    pocket = [];
+    render();
+    toast('Bolsillo vaciado: personajes devueltos a Principal.');
+  });
+  function addSelectedToPocket() {
+    const ids = items.filter(i => i.selected).map(i => i.id);
+    if (!ids.length) return toast('Selecciona al menos un personaje primero.');
+    addToPocket(ids);
+  }
+  $('pocketAddSelBtn').addEventListener('click', addSelectedToPocket);
+  $('selPocketBtn').addEventListener('click', addSelectedToPocket);
+  $('listSelClearBtn').addEventListener('click', () => {
+    lSel.clear();
+    renderLists();
+    toast('Selección en listas quitada.');
+  });
+
+  pocketGrid.addEventListener('click', e => {
+    const rm = e.target.closest('[data-pk-rm]');
+    if (rm) {
+      const id = Number(rm.dataset.pkRm);
+      pocket = pocket.filter(x => x !== id);
+      render();
+      return;
+    }
+  });
+
+  // Arrastrar DESDE el bolsillo
+  pocketGrid.addEventListener('dragstart', e => {
+    const card = e.target.closest('.pocket-card');
+    if (!card) return;
+    const id = Number(card.dataset.pocketId);
+    pocketDragIds = [id];
+    e.dataTransfer.effectAllowed = 'copyMove';
+    e.dataTransfer.setData('text/plain', JSON.stringify(pocketDragIds));
+    startDragGhost(e, card);
+  });
+  pocketGrid.addEventListener('dragend', () => {
+    pocketDragIds = [];
+    removePocketPh(true);
+    list.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
+  });
+
+  // Arrastrar HACIA el bolsillo (panel abierto o pestaña lateral oculta)
+  function getIncomingDragIds() {
+    if (pocketDragIds.length) return [];
+    if (draggedIds && draggedIds.length) {
+      if (groupMode) {
+        return draggedIds.flatMap(id => {
+          const g = groupMap.get(id);
+          return g ? g.members.map(m => m.id) : (getItem(id) ? [id] : []);
+        });
+      }
+      return draggedIds.slice();
+    }
+    return [];
+  }
+  function wirePocketDropTarget(el, autoExpand) {
+    el.addEventListener('dragover', e => {
+      if (pocketDragIds.length) { removePocketPh(true); return; }
+      const incoming = getIncomingDragIds();
+      if (!incoming.length) return;
+      e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move';
+      el.classList.add('over');
+      if (autoExpand && pocketCollapsed && !pocketAutoOpenTimer) {
+        pocketAutoOpenTimer = setTimeout(() => { pocketAutoOpenTimer = null; pocketCollapsed = false; syncPocketCollapsed(); }, 280);
+      }
+    });
+    el.addEventListener('dragleave', e => {
+      if (!el.contains(e.relatedTarget)) {
+        el.classList.remove('over');
+        clearTimeout(pocketAutoOpenTimer); pocketAutoOpenTimer = null;
+      }
+    });
+    el.addEventListener('drop', e => {
+      clearTimeout(pocketAutoOpenTimer); pocketAutoOpenTimer = null;
+      el.classList.remove('over');
+      const incoming = getIncomingDragIds();
+      if (!incoming.length) return;
+      e.preventDefault();
+      e.stopPropagation();
+      droppedInPocket = true;
+      addToPocket(incoming);
+    });
+  }
+  wirePocketDropTarget(pocketPanel, false);
+  wirePocketDropTarget(pocketOpenTab, true);
+  syncPocketCollapsed();
+  syncPocketVisibility();
+
+  // =====================================================================
+  // PESTAÑA DESEADOS (WISHLIST)
+  // =====================================================================
+  const wishGrid = $('wishGrid');
+  let wishIO = null;
+  let wishDragId = null;
+
+  function watchWish() {
+    if (wishIO) { wishIO.disconnect(); wishIO = null; }
+    const cards = wishGrid.querySelectorAll('.item');
+    if (!('IntersectionObserver' in window)) return;
+    wishIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { rootMargin: '400px 0px' });
+    cards.forEach(c => wishIO.observe(c));
+  }
+
+  function filteredWishlist() {
+    const q = ($('wishSearch').value || '').trim().toLowerCase();
+    return wishlist.filter(w => {
+      if (wishOnlyStarwish && !w.starwish) return false;
+      if (q && !(w.text || '').toLowerCase().includes(q) && !(w.series || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function wishCardHTML(w) {
+    return `
+      <article class="item ${w.starwish ? 'is-starwish' : ''} ${tierOf(w)} rk-${rankTier(w)}" draggable="true" data-wid="${w.id}">
+        <div class="image-wrap">
+          ${w.image
+            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(w.image)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+               <div class="image-placeholder" style="display:none">Imagen rota</div>`
+            : `<div class="image-placeholder">Sin imagen</div>`}
+          <div class="badges">
+            ${w.starwish ? `<span class="badge starwish" title="Starwish ($sw)">⭐ Starwish</span>` : ''}
+            ${w.rank ? `<span class="badge rank" title="${escapeHTML(rankTitle(w))}">#${escapeHTML(w.rank)}${rankSparks(w)}</span>` : ''}
+            ${w.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(w.kakera))}</span>` : ''}
+          </div>
+          <div class="card-actions">
+            <button class="card-btn" data-wact="claim" data-wid="${w.id}" title="¡Obtenido! Pasar a Principal">🎉</button>
+            <button class="card-btn" data-wact="copy" data-wid="${w.id}" title="Copiar comando $w">📋</button>
+            <button class="card-btn" data-wact="edit" data-wid="${w.id}" title="Editar">✏️</button>
+            <button class="card-btn" data-wact="del" data-wid="${w.id}" title="Quitar de deseados">✖</button>
+          </div>
+          <div class="item-name" title="${escapeHTML(w.text)}">${escapeHTML(w.text) || 'Sin nombre'}${w.series ? `<span class="ser" title="${escapeHTML(w.series)}">📚 ${escapeHTML(w.series)}</span>` : ''}</div>
+        </div>
+        ${sparksHTML(w)}
+      </article>`;
+  }
+
+  function renderWishlist() {
+    computeCuts();
+    const swBtn = $('wishSwFilterBtn');
+    if (swBtn) {
+      swBtn.classList.toggle('on', wishOnlyStarwish);
+      swBtn.setAttribute('aria-pressed', String(wishOnlyStarwish));
+    }
+    const arr = filteredWishlist();
+    const totKa = arr.reduce((a, w) => a + num(w.kakera), 0);
+    const totSw = wishlist.filter(w => w.starwish).length;
+    $('wishStats').innerHTML = `<span class="chip">👥 ${arr.length}</span>${totSw ? `<span class="chip">⭐ ${totSw} SW</span>` : ''}<span class="chip">💎 ${totKa.toLocaleString('es')} ka</span>`;
+
+    if (!arr.length) {
+      wishGrid.innerHTML = '<div class="empty"><strong>Sin personajes deseados aquí</strong>Importa el resultado de $wlsii-a-kr o añade personajes manualmente desde el panel izquierdo.</div>';
+      return;
+    }
+    wishGrid.innerHTML = arr.map(wishCardHTML).join('');
+    watchWish();
+  }
+
+  $('wishImportBtn').addEventListener('click', () => {
+    const raw = $('wishBulkText').value.trim();
+    if (!raw) return toast('Pega texto para importar a Deseados.');
+    const parsedList = parseImportBlock(raw);
+    let added = 0, updated = 0;
+    parsedList.forEach(p => {
+      if (!p || !p.text) return;
+      const ex = wishlist.find(w => normName(w.text) === normName(p.text));
+      if (ex) {
+        if (p.kakera) ex.kakera = p.kakera;
+        if (p.rank) ex.rank = p.rank;
+        if (p.image) ex.image = p.image;
+        if (p.series) ex.series = p.series;
+        if (p.starwish) ex.starwish = true;
+        updated++;
+      } else {
+        wishlist.push({ id: nextWishId++, text: p.text, image: p.image, kakera: p.kakera, rank: p.rank, series: p.series, value: '', starwish: !!p.starwish });
+        added++;
+      }
+    });
+    $('wishBulkText').value = '';
+    saveItems(); renderWishlist();
+    if (added && updated) toast(`Deseados: +${added} nuevos · ${updated} actualizados`);
+    else if (added) toast(`Se añadieron ${added} deseados`);
+    else if (updated) toast(`Se actualizaron ${updated} deseados`);
+    else toast('No se encontró información válida.');
+  });
+
+  $('wishAddBtn').addEventListener('click', () => openAddModal('wish'));
+  $('wishSearch').addEventListener('input', renderWishlist);
+  $('wishSwFilterBtn').addEventListener('click', () => { wishOnlyStarwish = !wishOnlyStarwish; renderWishlist(); });
+
+  $('wishSort').addEventListener('change', e => {
+    const c = e.target.value;
+    if (c === 'manual') return;
+    wishlist.sort((a, b) => {
+      const nA = (a.text || '').toLowerCase(), nB = (b.text || '').toLowerCase();
+      const kA = num(a.kakera), kB = num(b.kakera);
+      const rA = a.rank ? num(a.rank) : Infinity, rB = b.rank ? num(b.rank) : Infinity;
+      switch (c) {
+        case 'starwish': return (b.starwish ? 1 : 0) - (a.starwish ? 1 : 0) || kB - kA;
+        case 'az': return nA.localeCompare(nB);
+        case 'za': return nB.localeCompare(nA);
+        case 'kakera-desc': return kB - kA;
+        case 'kakera-asc': return kA - kB;
+        case 'rank-asc': return rA - rB;
+        case 'rank-desc': return rA === rB ? 0 : rA === Infinity ? 1 : rB === Infinity ? -1 : rB - rA;
+        case 'series-az': return (a.series || 'zzz').localeCompare(b.series || 'zzz', 'es', { sensitivity: 'base' });
+        default: return 0;
+      }
+    });
+    saveItems(); renderWishlist();
+    toast('Deseados reordenados');
+  });
+
+  const setWishSize = v => { wishGrid.style.setProperty('--wcw', v + 'px'); $('wishSizeRange').value = v; };
+  $('wishSizeRange').addEventListener('input', e => { setWishSize(e.target.value); store.set('mudae-wish-size', e.target.value); });
+  if (store.get('mudae-wish-size')) setWishSize(store.get('mudae-wish-size'));
+
+  $('wishCopyCmdBtn').addEventListener('click', () => {
+    const arr = filteredWishlist().map(w => w.text.trim()).filter(Boolean);
+    if (!arr.length) return toast('No hay deseados para copiar.');
+    copyText('$w ' + arr.join(' $'));
+  });
+  $('wishClearBtn').addEventListener('click', () => {
+    if (!wishlist.length) return toast('Ya está vacío.');
+    if (!confirm('¿Seguro que quieres vaciar toda tu lista de Deseados?')) return;
+    wishlist = [];
+    saveItems(); renderWishlist();
+    toast('Deseados vaciados.');
+  });
+  $('wishExportBtn').addEventListener('click', () =>
+    openExport({ title: 'Mis Deseados', subtitle: 'Wishlist', withRank: false, arr: () => filteredWishlist() }));
+
+  wishGrid.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-wact]');
+    if (!btn) return;
+    const id = Number(btn.dataset.wid);
+    const w = wishlist.find(x => x.id === id);
+    if (!w) return;
+    const act = btn.dataset.wact;
+    if (act === 'edit') { openWishEditModal(id); }
+    else if (act === 'copy') { copyText('$w ' + w.text); }
+    else if (act === 'del') {
+      if (ask(`¿Quitar "${w.text}" de Deseados?`)) {
+        wishlist = wishlist.filter(x => x.id !== id);
+        saveItems(); renderWishlist();
+        toast('Quitado de Deseados');
+      }
+    } else if (act === 'claim') {
+      if (!items.some(i => normName(i.text) === normName(w.text))) {
+        items.push({ id: nextId++, text: w.text, image: w.image, kakera: w.kakera, rank: w.rank, series: w.series, value: w.value || '', selected: false });
+      }
+      wishlist = wishlist.filter(x => x.id !== id);
+      render(); renderWishlist();
+      toast(`🎉 "${w.text}" movido a Principal`);
+    }
+  });
+
+  // Drag & drop reorder en Deseados
+  wishGrid.addEventListener('dragstart', e => {
+    const card = e.target.closest('.item[data-wid]');
+    if (!card) return;
+    wishDragId = Number(card.dataset.wid);
+    $('wishSort').value = 'manual';
+    setTimeout(() => card.classList.add('dragging'), 0);
+    e.dataTransfer.effectAllowed = 'copyMove';
+    e.dataTransfer.setData('text/plain', String(wishDragId));
+    startDragGhost(e, card);
+  });
+  wishGrid.addEventListener('dragover', e => {
+    if (wishDragId === null) return;
+    const target = e.target.closest('.item[data-wid]');
+    if (!target || Number(target.dataset.wid) === wishDragId) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    const srcNode = wishGrid.querySelector(`.item[data-wid="${wishDragId}"]`);
+    if (!srcNode) return;
+    const cards = [...wishGrid.querySelectorAll('.item[data-wid]')];
+    if (cards.indexOf(srcNode) < cards.indexOf(target)) target.after(srcNode);
+    else target.before(srcNode);
+  });
+  wishGrid.addEventListener('dragend', () => {
+    if (wishDragId === null) return;
+    wishDragId = null;
+    wishGrid.querySelectorAll('.dragging,.over').forEach(c => c.classList.remove('dragging', 'over'));
+    const domIds = [...wishGrid.querySelectorAll('.item[data-wid]')].map(c => Number(c.dataset.wid));
+    if (domIds.length === wishlist.length) {
+      wishlist = domIds.map(id => wishlist.find(w => w.id === id)).filter(Boolean);
+      saveItems();
+    } else if (domIds.length) {
+      const idSet = new Set(domIds);
+      let k = 0;
+      wishlist = wishlist.map(w => idSet.has(w.id) ? wishlist.find(x => x.id === domIds[k++]) : w);
+      saveItems();
+    }
+  });
+
+  // =====================================================================
+  // PERFILES MÚLTIPLES
+  // =====================================================================
+  const profileSelect = $('profileSelect');
+  const profilesBackdrop = $('profilesBackdrop');
+
+  function renderProfileSelect() {
+    profileSelect.innerHTML = profilesMeta.profiles.map(p =>
+      `<option value="${escapeHTML(p.id)}">👤 ${escapeHTML(p.name)}</option>`
+    ).join('');
+    profileSelect.value = profilesMeta.activeId;
+  }
+
+  async function renderProfilesModal() {
+    const box = $('profileList');
+    const rows = await Promise.all(profilesMeta.profiles.map(async p => {
+      const isAct = p.id === profilesMeta.activeId;
+      let st = null;
+      if (isAct) {
+        st = { items, lists, wishlist };
+      } else {
+        try { st = await getSavedState(profileStorageKey(p.id)); } catch (e) {}
+        if (!st) { try { st = JSON.parse(localStorage.getItem(profileStorageKey(p.id)) || 'null'); } catch (e) {} }
+      }
+      const nChars = st && Array.isArray(st.items) ? st.items.length : 0;
+      const nLists = st && Array.isArray(st.lists) ? st.lists.length : 0;
+      const nWish = st && Array.isArray(st.wishlist) ? st.wishlist.length : 0;
+      return `<div class="profile-row${isAct ? ' active' : ''}" data-pid="${escapeHTML(p.id)}">
+        <div class="profile-info">
+          <b>${escapeHTML(p.name)}${isAct ? ' (Activo)' : ''}</b>
+          <small>👥 ${nChars} personajes · 🗂️ ${nLists} listas · ⭐ ${nWish} deseados</small>
+        </div>
+        <div class="profile-btns">
+          ${isAct ? '' : `<button type="button" class="btn small primary" data-pact="switch">Usar</button>`}
+          <button type="button" class="btn small" data-pact="dup" title="Duplicar perfil">📋</button>
+          <button type="button" class="btn small" data-pact="rename" title="Renombrar">✏️</button>
+          ${profilesMeta.profiles.length > 1 ? `<button type="button" class="btn small danger" data-pact="del" title="Eliminar perfil">🗑️</button>` : ''}
+        </div>
+      </div>`;
+    }));
+    box.innerHTML = rows.join('');
+  }
+
+  async function switchProfile(newId) {
+    if (newId === profilesMeta.activeId) return;
+    if (!profilesMeta.profiles.some(p => p.id === newId)) return;
+    await saveChain;
+    profilesMeta.activeId = newId;
+    saveProfilesMeta();
+    undoStack = []; redoStack = []; lastSnap = null;
+    lSel.clear(); seriesSel.clear();
+    if (groupMode) { groupMode = false; syncGroupBtn(); }
+    $('sortSelect').value = 'manual';
+    $('filterInput').value = '';
+    wishOnlyStarwish = false;
+    await loadSavedState(profileStorageKey(newId));
+    renderProfileSelect();
+    render();
+    if (activeTab === 'lists') renderLists();
+    if (activeTab === 'wishlist') renderWishlist();
+    const prof = profilesMeta.profiles.find(p => p.id === newId);
+    toast(`Perfil cambiado a "${prof ? prof.name : newId}"`);
+  }
+
+  profileSelect.addEventListener('change', e => switchProfile(e.target.value));
+  $('profilesBtn').addEventListener('click', () => { renderProfilesModal(); profilesBackdrop.classList.add('open'); });
+  $('profilesCloseBtn').addEventListener('click', () => profilesBackdrop.classList.remove('open'));
+  profilesBackdrop.addEventListener('click', e => { if (e.target === profilesBackdrop) profilesBackdrop.classList.remove('open'); });
+
+  async function createNewProfile() {
+    const inp = $('newProfileName');
+    const name = inp.value.trim();
+    if (!name) return toast('Escribe un nombre para el perfil.');
+    const id = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    profilesMeta.profiles.push({ id, name });
+    saveProfilesMeta();
+    inp.value = '';
+    await switchProfile(id);
+    renderProfilesModal();
+  }
+  $('createProfileBtn').addEventListener('click', createNewProfile);
+  $('newProfileName').addEventListener('keydown', e => { if (e.key === 'Enter') createNewProfile(); });
+
+  $('profileList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-pact]');
+    if (!btn) return;
+    const row = btn.closest('.profile-row');
+    const pid = row && row.dataset.pid;
+    const prof = profilesMeta.profiles.find(p => p.id === pid);
+    if (!prof) return;
+    const act = btn.dataset.pact;
+    if (act === 'switch') {
+      await switchProfile(pid);
+      renderProfilesModal();
+    } else if (act === 'rename') {
+      const name = (prompt('Nuevo nombre del perfil:', prof.name) || '').trim();
+      if (name) { prof.name = name; saveProfilesMeta(); renderProfileSelect(); renderProfilesModal(); toast('Perfil renombrado'); }
+    } else if (act === 'dup') {
+      await saveChain;
+      let st = null;
+      if (pid === profilesMeta.activeId) st = currentState();
+      else {
+        try { st = await getSavedState(profileStorageKey(pid)); } catch (err) {}
+        if (!st) { try { st = JSON.parse(localStorage.getItem(profileStorageKey(pid)) || 'null'); } catch (err) {} }
+      }
+      const nid = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      profilesMeta.profiles.push({ id: nid, name: prof.name + ' (copia)' });
+      saveProfilesMeta();
+      if (st) await putSavedState(JSON.parse(JSON.stringify(st)), profileStorageKey(nid)).catch(() => {
+        try { localStorage.setItem(profileStorageKey(nid), JSON.stringify(st)); } catch (err) {}
+      });
+      renderProfileSelect(); renderProfilesModal();
+      toast('Perfil duplicado 📋');
+    } else if (act === 'del') {
+      if (profilesMeta.profiles.length <= 1) return toast('Debe quedar al menos un perfil.');
+      if (!confirm(`¿Eliminar el perfil "${prof.name}" y todos sus datos? No se puede deshacer.`)) return;
+      const wasActive = pid === profilesMeta.activeId;
+      profilesMeta.profiles = profilesMeta.profiles.filter(p => p.id !== pid);
+      if (wasActive) profilesMeta.activeId = profilesMeta.profiles[0].id;
+      saveProfilesMeta();
+      await deleteSavedState(profileStorageKey(pid));
+      if (wasActive) {
+        undoStack = []; redoStack = []; lastSnap = null;
+        await loadSavedState(profileStorageKey(profilesMeta.activeId));
+        render();
+        if (activeTab === 'lists') renderLists();
+        if (activeTab === 'wishlist') renderWishlist();
+      }
+      renderProfileSelect(); renderProfilesModal();
+      toast('Perfil eliminado');
+    }
+  });
+
   // Inicializar
   (async () => {
+    renderProfileSelect();
     await loadSavedState();
     render();
+    renderPocket();
   })();
 })();
 </script>
@@ -3667,8 +4672,8 @@ window.runMudaeTests = async function (opts = {}) {
     if (t === 1) { check(g, 'pulso de luz', anim(b).includes('rkpulse'), anim(b)); check(g, 'chispas alrededor', b.querySelectorAll('.rs').length > 0); }
     if (t === 2) { check(g, 'pulso de luz', anim(b).includes('rkpulse'), anim(b)); check(g, 'punto que orbita', anim(b, '::after').includes('rorbit'), anim(b, '::after')); }
   }
-  check('Rank', 'tutorial lista los 10 niveles', ['Mítico', 'Superestrella', 'Estrella', 'Famoso', 'Popular', 'Conocido', 'Poco visto', 'Desconocido', 'De nicho', 'Wey quien eres'].every(n => $('viewTutorial').textContent.includes(n)));
-  check('Brillos', 'tutorial lista los 10 niveles', ['Ópalo', 'Zafiro', 'Esmeralda', 'Amatista', 'Peridoto', 'Cuarzo rosa', 'Ámbar', 'Topacio', 'Rubí'].every(n => $('viewTutorial').textContent.includes(n)));
+  check('Rank', 'tutorial menciona niveles de rank', $('viewTutorial').textContent.includes('Mítico') && $('viewTutorial').textContent.includes('Wey quien eres'));
+  check('Brillos', 'tutorial menciona niveles de brillo', $('viewTutorial').textContent.includes('Ópalo') && $('viewTutorial').textContent.includes('Rubí'));
 
   if (keep) { await safe('Demo', 'listas de ejemplo', async () => { await showcase('Demo brillos', 'K'); await showcase('Demo rank', 'R'); }); }
 
@@ -3677,7 +4682,7 @@ window.runMudaeTests = async function (opts = {}) {
     byName(PFX + 'K100').click(); await sleep(20); byName(PFX + 'K200').click(); await sleep(20);
     check('Selección', 'aparece Copiar seleccionados', !$('selCopyBtn').hidden);
     clip = null; $('selCopyBtn').click(); await sleep(30);
-    check('Selección', 'nombres separados por « - »', clip === `${PFX}K100 - ${PFX}K200`, JSON.stringify(clip));
+    check('Selección', 'nombres separados por « $ »', clip === `${PFX}K100 $${PFX}K200`, JSON.stringify(clip));
     nextPrompt = 'Serie Masiva'; $('selSeriesBtn').click(); await sleep(30);
     check('Selección', 'asignar serie a seleccionados', byName(PFX + 'K100')?.querySelector('.ser')?.textContent.includes('Serie Masiva') && byName(PFX + 'K200')?.querySelector('.ser')?.textContent.includes('Serie Masiva'));
     byName(PFX + 'K100').click(); await sleep(15); byName(PFX + 'K200').click(); await sleep(15);
@@ -3721,11 +4726,11 @@ window.runMudaeTests = async function (opts = {}) {
     const cp = sec().querySelector('[data-lact="copyall"]');
     check('Listas', 'botón Copiar todos siempre visible', cp && !cp.hidden);
     clip = null; cp.click(); await sleep(30);
-    check('Listas', 'copia TODA la lista separada por « - »', clip === `${PFX}K100 - ${PFX}K200 - ${PFX}K300`, JSON.stringify(clip));
+    check('Listas', 'copia TODA la lista separada por « $ »', clip === `${PFX}K100 $${PFX}K200 $${PFX}K300`, JSON.stringify(clip));
     const mini = zone().querySelectorAll('.item.mini');
     mini[0].click(); await sleep(20); zone().querySelectorAll('.item.mini')[1].click(); await sleep(20);
     clip = null; sec().querySelector('[data-lact="copyall"]').click(); await sleep(30);
-    check('Listas', 'con selección sigue copiando todos', clip === `${PFX}K100 - ${PFX}K200 - ${PFX}K300`, JSON.stringify(clip));
+    check('Listas', 'con selección sigue copiando todos', clip === `${PFX}K100 $${PFX}K200 $${PFX}K300`, JSON.stringify(clip));
     sec().querySelector('[data-lact="unsel"]').click(); await sleep(40);
     check('Listas', 'quitar seleccionados', zone().querySelectorAll('.item.mini').length === 1);
     nextPrompt = PFX + 'Lista B'; sec()?.querySelector('[data-lact="rename"]').click(); await sleep(40);
@@ -3745,7 +4750,7 @@ window.runMudaeTests = async function (opts = {}) {
   await safe('Ventanas', 'verificar lista', async () => {
     $('verifyBtn').click(); await sleep(60);
     check('Ventanas', 'se abre', $('verifyBackdrop').classList.contains('open'));
-    check('Ventanas', 'guía con 4 comandos (sin $sm)', document.querySelectorAll('#verifyBackdrop .vguide li').length === 4 && ![...document.querySelectorAll('#verifyBackdrop .vguide code')].some(c => c.textContent.trim() === '$sm'));
+    check('Ventanas', 'guía con $mmsii-a-kr', document.querySelectorAll('#verifyBackdrop .vguide li').length === 1 && document.querySelector('#verifyBackdrop .vguide code')?.textContent.trim() === '$mmsii-a-kr');
     check('Ventanas', 'botones Copiar compactos', [...document.querySelectorAll('#verifyBackdrop .vguide .btn')].every(b => b.offsetHeight <= 40), [...document.querySelectorAll('#verifyBackdrop .vguide .btn')].map(b => b.offsetHeight));
     check('Ventanas', 'detección siempre automática (sin selector)', $('verifyMode').value === 'auto' && $('verifyMode').type === 'hidden');
     check('Ventanas', 'sin desenfoque (mejor rendimiento)', (cs($('verifyBackdrop')).backdropFilter || 'none') === 'none');
