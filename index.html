@@ -497,12 +497,10 @@ select option,select optgroup{background:var(--panel2);color:var(--ink)}
 body.modal-open :is(#list,#viewLists,#viewWishlist),body.modal-open :is(#list,#viewLists,#viewWishlist) *,body.modal-open :is(#list,#viewLists,#viewWishlist) *::before,body.modal-open :is(#list,#viewLists,#viewWishlist) *::after,body.modal-open #list::before{animation-play-state:paused!important}
 body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!important}
 /* Panel Personajes: las tarjetas lejos de la vista no animan ni se dibujan (se reactivan al acercarse) */
-#poolGrid .item.io-off,#poolGrid .item.io-off *,#poolGrid .item.io-off::before,#poolGrid .item.io-off::after,#poolGrid .item.io-off *::before,#poolGrid .item.io-off *::after{animation:none!important}
-#poolGrid .item.io-off .sparks{display:none}
-#poolGrid .item.io-off{visibility:hidden}
-#list .item.io-off,#list .item.io-off *,#list .item.io-off::before,#list .item.io-off::after,#list .item.io-off *::before,#list .item.io-off *::after{animation:none!important}
-#list .item.io-off .sparks{display:none}
-#list .item.io-off{visibility:hidden}
+:is(#list,#poolGrid,#wishGrid) .item .image-wrap{contain:layout style paint}
+.item.io-off{box-shadow:none!important;animation:none!important}
+.item.io-off::before,.item.io-off .image-wrap::before,.item.io-off .image-wrap::after,.item.io-off .sparks,.item.io-off .badge.rank::after,.item.io-off .badge.rank .rs{display:none!important}
+.item.io-off .badge.kakera,.item.io-off .badge.rank{animation:none!important;box-shadow:none!important;text-shadow:none!important}
 
 /* ===== Rediseño de botones y distribución ===== */
 .toolbar{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:stretch;margin-bottom:18px}
@@ -520,16 +518,19 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 @media(max-width:860px){.pgrid{grid-template-columns:repeat(3,1fr)}.pgrid .btn{justify-content:center}}
 @media(max-width:520px){.pgrid{grid-template-columns:1fr 1fr}}
 
-/* Rendimiento durante el arrastre: pausa animaciones pesadas y hover para 60fps */
+/* Rendimiento durante el arrastre: pausa animaciones pesadas y omite tarjetas fuera de vista */
 .item{contain:layout style}
+#list .item{aspect-ratio:9/14}
+body.is-dragging #list .item.io-off{content-visibility:hidden!important}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .item:not(.dragging):hover{transform:none}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .card-actions{opacity:0!important;transition:none!important}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .item,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item *,
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .item::before,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item::after,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item *::before,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item *::after{animation-play-state:paused!important}
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item .image-wrap::before,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .item .image-wrap::after,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .badge,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .badge::after,
+body.is-dragging :is(#list,#viewLists,#viewWishlist) .badge.rank .rs{animation-play-state:paused!important}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .sparks{display:none!important}
 #viewMain{padding-bottom:290px}
 
@@ -650,9 +651,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 .wish-topbar input[type=search]{flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--inset);color:var(--ink)}
 .wish-topbar input[type=range]{width:95px;accent-color:var(--accent)}
 #wishGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--wcw,140px),1fr));gap:14px;align-items:start}
-#wishGrid .item.io-off,#wishGrid .item.io-off *,#wishGrid .item.io-off::before,#wishGrid .item.io-off::after,#wishGrid .item.io-off *::before,#wishGrid .item.io-off *::after{animation:none!important}
-#wishGrid .item.io-off .sparks{display:none}
-#wishGrid .item.io-off{visibility:hidden}
+
 .badge.starwish{background:linear-gradient(110deg,#ffd24d,#fff0a0);color:#2a1c00;font-weight:900;box-shadow:0 0 10px #ffd24d99}
 .item.is-starwish{box-shadow:0 0 0 1.5px #ffd24d,0 0 16px #ffd24d55}
 .wish-sw-row{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);cursor:pointer;font-weight:800;font-size:13px;color:var(--ink)}
@@ -1588,7 +1587,7 @@ function escapeHTML(value) {
   function groupCardHTML(g) {
     const imgs = g.members.filter(m => m.image).slice(0, 4);
     const cover = imgs.length
-      ? `<div class="gcover n${imgs.length}">${imgs.map(m => `<img referrerpolicy="no-referrer" src="${escapeHTML(m.image)}" loading="lazy" onerror="this.style.visibility='hidden'">`).join('')}</div>`
+      ? `<div class="gcover n${imgs.length}">${imgs.map(m => `<img referrerpolicy="no-referrer" src="${escapeHTML(m.image)}" decoding="async" onerror="this.style.visibility='hidden'">`).join('')}</div>`
       : `<div class="image-placeholder">Sin imagen</div>`;
     const ka = g.members.reduce((a, m) => a + num(m.kakera), 0);
     const all = g.members.every(m => m.selected);
@@ -1607,10 +1606,10 @@ function escapeHTML(value) {
   function itemCardHTML(item) {
     return `
 
-      <article class="item ${item.selected ? 'selected' : ''} ${tierOf(item)} rk-${rankTier(item)}" draggable="true" data-id="${item.id}">
+      <article class="item io-off ${item.selected ? 'selected' : ''} ${tierOf(item)} rk-${rankTier(item)}" draggable="true" data-id="${item.id}">
         <div class="image-wrap">
           ${item.image
-            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                <div class="image-placeholder" style="display:none">Imagen rota</div>`
             : `<div class="image-placeholder">Sin imagen</div>`}
           <div class="badges">
@@ -1670,11 +1669,20 @@ function escapeHTML(value) {
   // Solo las tarjetas cercanas a la pantalla animan sus efectos y se dibujan (el resto queda en pausa).
   // Así el arrastre no depende de cuántas tarjetas tengas: con 154 solo trabajan ~las visibles.
   let mainIO = null;
+  const mainVisible = new Set();
   function watchMain() {
     if (mainIO) { mainIO.disconnect(); mainIO = null; }
+    mainVisible.clear();
     const cards = list.querySelectorAll('.item');
-    if (!('IntersectionObserver' in window)) return;
-    mainIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { rootMargin: '400px 0px' });
+    if (!('IntersectionObserver' in window)) { cards.forEach(c => { c.classList.remove('io-off'); mainVisible.add(c); }); return; }
+    mainIO = new IntersectionObserver(es => {
+      for (const en of es) {
+        const el = en.target;
+        el.classList.toggle('io-off', !en.isIntersecting);
+        if (en.isIntersecting) mainVisible.add(el);
+        else mainVisible.delete(el);
+      }
+    }, { rootMargin: '450px 0px' });
     cards.forEach(c => mainIO.observe(c));
   }
 
@@ -1715,7 +1723,6 @@ function escapeHTML(value) {
             g.members.forEach(m => { m.selected = on; });
             card.classList.toggle('selected', on);
             updateSelectionUI();
-            saveItems();
         }
         return;
     }
@@ -1727,7 +1734,6 @@ function escapeHTML(value) {
             if(item.selected) card.classList.add('selected');
             else card.classList.remove('selected');
             updateSelectionUI();
-            saveItems();
         }
     }
   });
@@ -1756,6 +1762,11 @@ function escapeHTML(value) {
         cb.checked = false;
         cb.indeterminate = false;
     }
+    const any = selectedCount > 0;
+    const ssb = document.getElementById('selSeriesBtn'); if (ssb) ssb.hidden = !any;
+    const sb = document.getElementById('selBar'); if (sb) sb.classList.toggle('on', any);
+    document.body.classList.toggle('sel-on', any);
+    const sc = document.getElementById('selCount'); if (sc) sc.textContent = selectedCount;
   }
 
   document.getElementById('deselectBtn').addEventListener('click', () => {
@@ -2081,25 +2092,65 @@ function escapeHTML(value) {
 
 
   // --- ARRASTRAR Y SOLTAR MÚLTIPLE ---
+  let hoverTargetEl = null;
+  let draggedNodesCache = [];
   function clearHover() {
     clearTimeout(hoverTimer); hoverTimer = null; hoverTargetId = null;
-    list.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
+    if (hoverTargetEl) { hoverTargetEl.classList.remove('over'); hoverTargetEl = null; }
   }
-  
+  function getVisibleMainCards() {
+    const out = [];
+    for (const c of mainVisible) {
+      if (c.isConnected && !c.hidden && !c.classList.contains('pocket-placeholder')) out.push(c);
+    }
+    return out;
+  }
 
-  // Animación FLIP optimizada: solo lee y anima tarjetas visibles (sin .io-off / hidden)
+  // Animación FLIP robusta y rápida (O(visibles)): cancela rAF previo, limpia transform previo y fuerza reflow
+  let flipRaf = 0;
+  let flipPendingCards = [];
   function flipCards(cards, oldRects) {
-    const vh = window.innerHeight + 200, moves = [];
+    if (flipRaf) {
+      cancelAnimationFrame(flipRaf);
+      flipRaf = 0;
+      for (const c of flipPendingCards) { c.style.transition = ''; c.style.transform = ''; }
+      flipPendingCards = [];
+    }
+    const vh = window.innerHeight + 250, active = [];
     for (const card of cards) {
-      if (card.hidden || card.classList.contains('io-off')) continue;
-      const old = oldRects.get(card.dataset.id); if (!old) continue;
+      if (card.hidden || card.classList.contains('io-off') || !oldRects.has(card.dataset.id)) continue;
+      card.style.transition = 'none';
+      card.style.transform = '';
+      active.push(card);
+    }
+    if (!active.length) return;
+    const moves = [];
+    for (const card of active) {
+      const old = oldRects.get(card.dataset.id);
       const now = card.getBoundingClientRect();
       const dx = old.left - now.left, dy = old.top - now.top;
-      if ((dx || dy) && now.bottom > -200 && now.top < vh) moves.push([card, dx, dy]);
+      if ((Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) && now.bottom > -250 && now.top < vh) {
+        moves.push([card, dx, dy]);
+      } else {
+        card.style.transition = '';
+      }
     }
-    for (const [card, dx, dy] of moves) { card.style.transition = 'none'; card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`; }
     if (!moves.length) return;
-    requestAnimationFrame(() => { for (const [card] of moves) { card.style.transition = ''; card.style.transform = ''; } });
+    for (const [card, dx, dy] of moves) {
+      card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    }
+    // Forzar 1 reflow para que el navegador registre la posición invertida antes de animar a 0
+    void moves[0][0].offsetWidth;
+    flipPendingCards = moves.map(m => m[0]);
+    flipRaf = requestAnimationFrame(() => {
+      flipRaf = 0;
+      const done = flipPendingCards;
+      flipPendingCards = [];
+      for (const card of done) {
+        card.style.transition = '';
+        card.style.transform = '';
+      }
+    });
   }
 
   let lastMoveTime = 0;
@@ -2107,31 +2158,32 @@ function escapeHTML(value) {
     if (!draggedIds || !draggedIds.length || !targetCard) return;
     if (draggedIds.includes(Number(targetCard.dataset.id))) return;
     const nowT = performance.now();
-    if (nowT - lastMoveTime < 55) return;
+    const wait = 55 - (nowT - lastMoveTime);
+    if (wait > 0) {
+      clearTimeout(hoverTimer);
+      hoverTimer = setTimeout(() => { moveCardsToTarget(targetCard); }, wait + 2);
+      return;
+    }
     lastMoveTime = nowT;
 
-    const cardsBefore = [...list.querySelectorAll('.item')];
-    const oldRects = new Map();
-    for (const card of cardsBefore) {
-      if (!card.hidden && !card.classList.contains('io-off')) oldRects.set(card.dataset.id, card.getBoundingClientRect());
+    const vis = getVisibleMainCards();
+    if (!vis.includes(targetCard) && !targetCard.hidden) {
+      targetCard.classList.remove('io-off');
+      vis.push(targetCard);
     }
+    const oldRects = new Map();
+    for (const card of vis) oldRects.set(card.dataset.id, card.getBoundingClientRect());
 
-    const draggedNodes = draggedIds
-        .map(id => list.querySelector(`.item[data-id="${id}"]`))
-        .filter(Boolean)
-        .sort((a, b) => cardsBefore.indexOf(a) - cardsBefore.indexOf(b));
+    const draggedNodes = draggedNodesCache.length
+      ? draggedNodesCache
+      : draggedIds.map(id => list.querySelector(`.item[data-id="${id}"]`)).filter(Boolean);
     if (!draggedNodes.length) return;
 
-    const firstDraggedIdx = cardsBefore.indexOf(draggedNodes[0]);
-    const targetIdx = cardsBefore.indexOf(targetCard);
+    const beforeTarget = !!(draggedNodes[0].compareDocumentPosition(targetCard) & Node.DOCUMENT_POSITION_FOLLOWING);
+    if (beforeTarget) targetCard.after(...draggedNodes);
+    else targetCard.before(...draggedNodes);
 
-    if (firstDraggedIdx < targetIdx) {
-        targetCard.after(...draggedNodes);
-    } else {
-        targetCard.before(...draggedNodes);
-    }
-
-    flipCards(list.querySelectorAll('.item'), oldRects);
+    flipCards(vis, oldRects);
     targetCard.classList.remove('over');
   }
 
@@ -2186,15 +2238,19 @@ function escapeHTML(value) {
         draggedIds = [id];
     }
 
+    // Cachear nodos arrastrados en orden DOM (evita buscarlos en cada movimiento)
+    const idSet = new Set(draggedIds);
+    draggedNodesCache = [];
+    for (const c of list.children) {
+      if (c.classList.contains('item') && idSet.has(Number(c.dataset.id))) draggedNodesCache.push(c);
+    }
+
     // La clase .dragging se aplica después de que el navegador captura la imagen del arrastre;
     // así la imagen que sigue al cursor siempre se ve opaca, sin importar el tamaño de la tarjeta.
-    const dragNow = draggedIds.slice();
+    const dragNow = draggedNodesCache.slice();
     setTimeout(() => {
         if (!draggedIds.length) return;
-        dragNow.forEach(dId => {
-            const c = list.querySelector(`.item[data-id="${dId}"]`);
-            if (c) c.classList.add('dragging');
-        });
+        for (const c of dragNow) c.classList.add('dragging');
     }, 0);
 
     e.dataTransfer.effectAllowed = 'copyMove';
@@ -2204,7 +2260,8 @@ function escapeHTML(value) {
 
   function findNearestCard(container, selector, x, y) {
     let best = null, bestDist = Infinity;
-    for (const c of container.querySelectorAll(selector)) {
+    const pool = container === list ? getVisibleMainCards() : container.querySelectorAll(selector);
+    for (const c of pool) {
       if (c.hidden || c.classList.contains('io-off')) continue;
       const r = c.getBoundingClientRect();
       const dx = Math.max(r.left - x, 0, x - r.right);
@@ -2227,13 +2284,11 @@ function escapeHTML(value) {
     const emptyEl = list.querySelector('.empty');
     if (emptyEl) emptyEl.hidden = false;
     if (!animate) { pocketPh.remove(); return; }
-    const cardsBefore = [...list.querySelectorAll('.item:not(.pocket-placeholder)')];
+    const vis = getVisibleMainCards();
     const oldRects = new Map();
-    for (const card of cardsBefore) {
-      if (!card.hidden && !card.classList.contains('io-off')) oldRects.set(card.dataset.id, card.getBoundingClientRect());
-    }
+    for (const card of vis) oldRects.set(card.dataset.id, card.getBoundingClientRect());
     pocketPh.remove();
-    flipCards(cardsBefore, oldRects);
+    flipCards(vis, oldRects);
   }
 
   list.addEventListener('dragover', e => {
@@ -2257,14 +2312,16 @@ function escapeHTML(value) {
       if (nowT - lastPocketPhTime < 55) return;
       lastPocketPhTime = nowT;
 
-      const cardsBefore = [...list.querySelectorAll('.item:not(.pocket-placeholder)')];
-      const oldRects = new Map();
-      for (const card of cardsBefore) {
-        if (!card.hidden && !card.classList.contains('io-off')) oldRects.set(card.dataset.id, card.getBoundingClientRect());
+      const vis = getVisibleMainCards();
+      if (!vis.includes(target) && !target.hidden) {
+        target.classList.remove('io-off');
+        vis.push(target);
       }
+      const oldRects = new Map();
+      for (const card of vis) oldRects.set(card.dataset.id, card.getBoundingClientRect());
       if (placeAfter) target.after(pocketPh);
       else target.before(pocketPh);
-      flipCards(cardsBefore, oldRects);
+      flipCards(vis, oldRects);
       return;
     }
     const target = e.target.closest('.item');
@@ -2275,7 +2332,7 @@ function escapeHTML(value) {
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';
     
     if (hoverTargetId === targetId) return;
-    clearHover(); hoverTargetId = targetId;
+    clearHover(); hoverTargetId = targetId; hoverTargetEl = target;
     target.classList.add('over');
 
     const fastMove = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 12;
@@ -2345,6 +2402,7 @@ function escapeHTML(value) {
     clearHover();
     list.querySelectorAll('.item').forEach(c => c.classList.remove('dragging', 'over'));
     draggedIds = [];
+    draggedNodesCache = [];
     if (droppedInPocket) { droppedInPocket = false; return; }
     
     const inPocket = items.filter(i => pocket.includes(i.id));
@@ -2485,7 +2543,7 @@ function escapeHTML(value) {
   function miniCard(item, listId) {
     return `<article class="item mini ${tierOf(item)} rk-${rankTier(item)}${listId && lSel.has(listId + ':' + item.id) ? ' selected' : ''}${listId ? '' : ' io-off'}" draggable="true" data-id="${item.id}" data-src="${listId}">
       <div class="image-wrap">
-        ${item.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" loading="lazy" onerror="this.style.display='none'">` : `<div class="image-placeholder">Sin imagen</div>`}
+        ${item.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" decoding="async" onerror="this.style.display='none'">` : `<div class="image-placeholder">Sin imagen</div>`}
         <div class="badges">${item.rank ? `<span class="badge rank" title="${escapeHTML(rankTitle(item))}">#${escapeHTML(item.rank)}${rankSparks(item)}</span>` : ''}${item.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(item.kakera))}</span>` : ''}</div>
         <div class="card-actions">
           <button class="card-btn" data-act="copy" data-id="${item.id}" title="Copiar nombre">📋</button>
@@ -2520,7 +2578,7 @@ function escapeHTML(value) {
     const cards = document.querySelectorAll('#poolGrid .item.mini');
     if (!('IntersectionObserver' in window)) { cards.forEach(c => c.classList.remove('io-off')); return; }
     if (poolIO) poolIO.disconnect();
-    poolIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { root: document.getElementById('poolDrop'), rootMargin: '300px 0px' });
+    poolIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { root: document.getElementById('poolDrop'), rootMargin: '160px 0px' });
     cards.forEach(c => poolIO.observe(c));
   }
   function renderLists() {
@@ -2528,8 +2586,8 @@ function escapeHTML(value) {
     const tl = document.getElementById('targetList'), prev = tl.value;
     tl.innerHTML = lists.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('') || '<option value="">Crea una lista primero</option>';
     if (prev && getList(prev)) tl.value = prev;
-    const q = document.getElementById('poolSearch').value.trim().toLowerCase();
-    document.getElementById('poolGrid').innerHTML = items.filter(i => i.text.toLowerCase().includes(q)).map(i => miniCard(i, 0)).join('') || '<div class="hint">Sin personajes.</div>';
+    document.getElementById('poolGrid').innerHTML = items.map(i => miniCard(i, 0)).join('') + '<div class="hint" id="poolEmpty" style="grid-column:1/-1" hidden>Sin personajes.</div>';
+    filterPool();
     watchPool();
     document.getElementById('listsBox').innerHTML = lists.map(l => {
       const mem = l.members.map(getItem).filter(Boolean);
@@ -2561,7 +2619,19 @@ function escapeHTML(value) {
   }
   document.getElementById('newListBtn').addEventListener('click', createList);
   document.getElementById('newListName').addEventListener('keydown', e => { if (e.key === 'Enter') createList(); });
-  document.getElementById('poolSearch').addEventListener('input', renderLists);
+  function filterPool() {
+    const q = document.getElementById('poolSearch').value.trim().toLowerCase();
+    let vis = 0;
+    document.querySelectorAll('#poolGrid .item.mini').forEach(c => {
+      const it = getItem(c.dataset.id);
+      const show = !!it && (!q || (it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q));
+      c.hidden = !show;
+      if (show) vis++;
+    });
+    const emp = document.getElementById('poolEmpty');
+    if (emp) emp.hidden = vis > 0;
+  }
+  document.getElementById('poolSearch').addEventListener('input', filterPool);
 
   const viewLists = document.getElementById('viewLists');
   viewLists.addEventListener('click', e => {
@@ -4008,10 +4078,25 @@ function escapeHTML(value) {
   }
   $('filterInput').addEventListener('input', renderSearchDropdown);
   $('filterInput').addEventListener('focus', renderSearchDropdown);
+  function selectSearchOption(id) {
+    const it = getItem(id);
+    if (!it) return;
+    if (searchFilterMode) {
+      $('filterInput').value = it.text || '';
+      searchDD.hidden = true;
+      applyFilter();
+      if (pocket.includes(id)) {
+        pocketCollapsed = false; syncPocketCollapsed();
+        toast(`"${it.text}" está en el bolsillo 🎒`);
+      }
+      return;
+    }
+    jumpToCard(id);
+  }
   searchDD.addEventListener('click', e => {
     const row = e.target.closest('[data-jump-id]');
     if (!row) return;
-    jumpToCard(Number(row.dataset.jumpId));
+    selectSearchOption(Number(row.dataset.jumpId));
   });
   document.addEventListener('pointerdown', e => {
     if (!searchDD.hidden && !e.target.closest('#searchWrap')) searchDD.hidden = true;
@@ -4020,7 +4105,7 @@ function escapeHTML(value) {
     if (e.key === 'Escape') { searchDD.hidden = true; }
     else if (e.key === 'Enter' && !searchDD.hidden) {
       const first = searchDD.querySelector('[data-jump-id]');
-      if (first) { e.preventDefault(); jumpToCard(Number(first.dataset.jumpId)); }
+      if (first) { e.preventDefault(); selectSearchOption(Number(first.dataset.jumpId)); }
     }
   });
 
@@ -4064,7 +4149,7 @@ function escapeHTML(value) {
       if (!it) return '';
       return `<article class="pocket-card ${tierOf(it)}" draggable="true" data-pocket-id="${it.id}" title="${escapeHTML(it.text)} — Arrastra para soltar en su nueva posición">
         <div class="image-wrap">
-          ${it.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" loading="lazy" onerror="this.style.display='none'">` : `<div class="image-placeholder" style="font-size:10px">Sin img</div>`}
+          ${it.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" decoding="async" onerror="this.style.display='none'">` : `<div class="image-placeholder" style="font-size:10px">Sin img</div>`}
           <div class="badges">
             ${it.rank ? `<span class="badge rank">#${escapeHTML(it.rank)}</span>` : ''}
             ${it.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(it.kakera))}</span>` : ''}
@@ -4180,8 +4265,8 @@ function escapeHTML(value) {
   function watchWish() {
     if (wishIO) { wishIO.disconnect(); wishIO = null; }
     const cards = wishGrid.querySelectorAll('.item');
-    if (!('IntersectionObserver' in window)) return;
-    wishIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { rootMargin: '400px 0px' });
+    if (!('IntersectionObserver' in window)) { cards.forEach(c => c.classList.remove('io-off')); return; }
+    wishIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { rootMargin: '200px 0px' });
     cards.forEach(c => wishIO.observe(c));
   }
 
@@ -4196,10 +4281,10 @@ function escapeHTML(value) {
 
   function wishCardHTML(w) {
     return `
-      <article class="item ${w.starwish ? 'is-starwish' : ''} ${tierOf(w)} rk-${rankTier(w)}" draggable="true" data-wid="${w.id}">
+      <article class="item io-off ${w.starwish ? 'is-starwish' : ''} ${tierOf(w)} rk-${rankTier(w)}" draggable="true" data-wid="${w.id}">
         <div class="image-wrap">
           ${w.image
-            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(w.image)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(w.image)}" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                <div class="image-placeholder" style="display:none">Imagen rota</div>`
             : `<div class="image-placeholder">Sin imagen</div>`}
           <div class="badges">
