@@ -659,6 +659,124 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 @media(max-width:860px){.wish-layout{grid-template-columns:1fr}.wish-side{position:static;max-height:none}}
 @media(max-width:700px){#wishGrid{--wcw:108px;gap:9px}}
 
+/* ===== Etiquetas personalizadas ===== */
+.tag-editor{display:flex;flex-direction:column;gap:8px}
+.tag-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;padding:6px;border:1px dashed var(--line);border-radius:10px;background:var(--inset)}
+.tag-chip{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--accent) 16%,var(--panel2));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--ink);border-radius:999px;padding:3px 5px 3px 9px;font-size:12px;font-weight:800;max-width:100%}
+.tag-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag-chip button{border:0;background:none;color:var(--muted);font-size:15px;line-height:1;padding:0 3px;border-radius:50%}
+.tag-chip button:hover{color:var(--danger)}
+.tag-add-row{display:flex;gap:8px}
+.tag-add-row input{flex:1;min-width:0}
+.tag-row{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px;pointer-events:none}
+.tag-row .tg{font-size:9px;font-weight:800;line-height:1.25;background:#ffffff1c;border:1px solid #ffffff2e;border-radius:999px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.item.selected .tag-row .tg{background:#0000001c;border-color:#00000024;color:var(--accent-ink)}
+.mini .tag-row .tg,.pocket-card .tag-row .tg{font-size:8px;padding:0 4px}
+body.hide-tags .tag-row{display:none}
+body.hide-series .item-name .ser{display:none}
+
+/* ===== Filtros avanzados ===== */
+.tagfilter{display:flex;flex-wrap:wrap;gap:6px}
+.tfchip{--tc:var(--accent);border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800;min-height:32px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.tfchip:hover{border-color:var(--tc)}
+.tfchip.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,var(--panel2))}
+.tfchip .n{font-size:10.5px;background:var(--chipbg);border-radius:999px;padding:0 6px;color:var(--muted)}
+.tfchip.on .n{color:var(--ink)}
+.adv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.adv-row .sort-select{flex:1 1 220px;min-width:0}
+.adv-empty{padding:8px 2px}
+
+/* ===== Listas: cabecera, búsqueda y orden ===== */
+.lists-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 12px}
+.lcard{padding:14px}
+.lcard .lhead{margin-bottom:10px}
+.lcard .lhead h3{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 220px}
+.lname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(56vw,460px)}
+.lcount{background:var(--chipbg);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900;color:var(--muted);flex:none}
+.lsort{font-size:12px;padding:7px 9px;min-height:34px;max-width:190px}
+.lsearch{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--inset);color:var(--ink);font-size:12.5px}
+.lcard.collapsed .dropzone,.lcard.collapsed .lsearch{display:none}
+.lcard .lhead-actions{align-items:center}
+.lcard .lhead-actions .btn{font-size:11.5px}
+.dropzone .item.mini:hover{transform:translateY(-2px)}
+#poolGrid .item.mini{border-radius:11px}
+#poolGrid .item.mini .item-name{font-size:10.5px}
+.pool-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pool-count{background:var(--chipbg);border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:11.5px;font-weight:900;color:var(--muted)}
+.pool-tools{display:flex;gap:6px;align-items:center;margin:6px 0 10px}
+.pool-tools .sort-select{flex:1;min-width:0}
+@media(pointer:coarse){.tfchip{min-height:38px}.lsort{min-height:40px}}
+
+/* ===== Rendimiento al arrastrar ===== */
+body.is-dragging #list .item:not(.dragging){box-shadow:none!important;border-color:var(--line)!important}
+body.is-dragging #list .item:not(.dragging) .image-wrap::before,body.is-dragging #list .item:not(.dragging) .image-wrap::after{display:none!important}
+body.no-flip .item{transition:none!important}
+
+/* ===== Móvil: navegación fija, controles grandes y sin desbordes ===== */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+button,.btn,.tab,.tfchip,.fl,.card-btn{touch-action:manipulation}
+@media(max-width:700px){
+  .app{padding:10px 10px calc(96px + env(safe-area-inset-bottom,0px))}
+  header{gap:10px;margin-bottom:12px}
+  h1{font-size:26px}
+  .sub{font-size:12.5px;line-height:1.4}
+  .header-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .profile-select{grid-column:1/-1;max-width:none;width:100%;min-height:42px}
+  .tabs{position:sticky;top:0;z-index:36;margin:0 -10px 12px;padding:0 10px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);box-shadow:none}
+  .tab{flex:1 1 0;padding:12px 6px;font-size:13px;text-align:center}
+  .toolbar{gap:10px}
+  .panel,.export-editor{border-radius:14px;padding:12px}
+  .actions-grid .btn{flex:1 1 calc(50% - 6px)}
+  .pgrid{grid-template-columns:1fr 1fr}
+  .pgrid .btn{font-size:12px;padding:10px 8px;min-height:42px}
+  .list-head{gap:8px}
+  .list-head-actions{width:100%}
+  .list-controls{padding:8px;border-radius:10px}
+  .lc-group{gap:6px}
+  .lc-group .sort-select{flex:1 1 100%;min-height:40px}
+  .lc-group .btn{flex:1 1 calc(50% - 6px);font-size:11.5px;padding:8px 6px}
+  .toolrow .btn{flex:1 1 calc(50% - 6px)}
+  .toolrow label{flex:1 1 100%}
+  .item{border-radius:12px}
+  .card-btn{padding:8px;font-size:14px}
+  .pocket-wrap{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+  .pocket-panel{width:min(330px,calc(100vw - 16px));height:min(42vh,300px);padding:9px;border-radius:14px}
+  .pocket-grid{gap:6px;padding:6px}
+  .pocket-tab{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  .sm-fab{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:12px 15px}
+  .export-editor{right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));width:calc(100vw - 20px);max-height:min(72vh,620px)}
+  .modal{width:100%;max-height:calc(100dvh - 24px);padding:16px;border-radius:16px}
+  .modal-backdrop{padding:10px}
+  .vcols{grid-template-columns:1fr}
+  .vlist{max-height:190px}
+  .lcard{padding:11px}
+  .lhead{align-items:flex-start;gap:8px}
+  .lhead h3{width:100%;font-size:16px}
+  .lhead-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+  .lhead-actions .btn,.lhead-actions .lsort{width:100%;font-size:11.5px;min-height:38px;max-width:none}
+  .lhead-actions .lsort{grid-column:1/-1}
+  .mgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:7px}
+  .dropzone{min-height:110px;padding:7px}
+  .pool{max-height:none;position:static}
+  .wish-side{max-height:none}
+  .wish-topbar{gap:6px;padding:9px}
+  .wish-topbar .sort-select{flex:1 1 100%}
+  .wish-topbar .btn{flex:1 1 calc(50% - 6px)}
+  .tut summary{font-size:14px;padding:12px}
+  .tut .tbody{padding:12px}
+  #viewLists,#viewWishlist{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+  .selbar{width:calc(100% - 16px);max-width:none}
+}
+@media(max-width:420px){
+  .tabs .tab{font-size:12px;padding:11px 4px}
+  .header-actions{grid-template-columns:1fr}
+  .actions-grid .btn{flex:1 1 100%}
+  .pgrid{grid-template-columns:1fr}
+  .tgrid{grid-template-columns:1fr}
+  .lc-group .btn{flex:1 1 100%}
+}
+
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: http:; img-src 'self' data: blob: https: http:;">
 </head>
@@ -742,6 +860,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   <div class="stats" id="stats"></div>
   <div class="tierbar" id="tierBar"></div>
   <div class="sbar" id="seriesBar"></div>
+  <div class="sbar" id="advBar"></div>
   <div class="hint touch-only">Mantén presionada una tarjeta para arrastrarla.</div>
   <div class="toolrow">
     <div class="search-wrap" id="searchWrap">
@@ -756,6 +875,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
     <button class="btn small" id="redoBtn" title="Ctrl+Y (o Ctrl+Shift+Z)">↪️ Rehacer</button>
     <button class="btn small" id="shuffleBtn">🔀 Mezclar</button>
     <button class="btn small" id="selSeriesBtn" hidden>📚 Asignar serie</button>
+    <button class="btn small" id="clearFiltersBtn" title="Quitar búsqueda, brillo, rank, serie y etiquetas">🧹 Limpiar filtros</button>
     <label class="hint">Tamaño <input type="range" id="sizeRange" min="100" max="260" value="140"></label>
   </div>
 
@@ -809,8 +929,21 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
   <div id="viewLists" hidden>
     <div class="lists-layout">
       <aside class="panel pool" id="poolDrop">
-        <div class="section-title">Personajes</div>
-        <input id="poolSearch" type="search" placeholder="Buscar personaje...">
+        <div class="pool-head"><div class="section-title" style="margin:0">Personajes</div><span class="pool-count" id="poolCount">0</span></div>
+        <input id="poolSearch" type="search" placeholder="Buscar por nombre, serie o etiqueta...">
+        <div class="pool-tools">
+          <select id="poolSort" class="sort-select" aria-label="Ordenar el panel de personajes">
+            <option value="manual">↕️ Orden actual</option>
+            <option value="az">🔤 A - Z</option>
+            <option value="za">🔤 Z - A</option>
+            <option value="kakera-desc">💎 Kakera (mayor)</option>
+            <option value="kakera-asc">💎 Kakera (menor)</option>
+            <option value="rank-asc">🏆 Rank (mejor)</option>
+            <option value="rank-desc">🏆 Rank (peor)</option>
+            <option value="series-az">📚 Serie (A - Z)</option>
+            <option value="series-za">📚 Serie (Z - A)</option>
+          </select>
+        </div>
         <label class="hint" for="targetList" style="display:block;margin-bottom:4px;font-weight:800">Lista destino del botón ➕</label>
         <select id="targetList" class="sort-select" style="width:100%;margin-bottom:8px"></select>
         <div class="hint" style="margin-bottom:10px">Arrastra una tarjeta a una lista, o toca ➕ para añadirla a la lista elegida arriba. Suéltala aquí para quitarla de una lista.</div>
@@ -823,6 +956,10 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
           <button class="btn" id="saveListsBtn">💾 Guardar listas</button>
           <button class="btn" id="loadListsBtn">📂 Cargar listas</button>
           <input type="file" id="listsInput" accept=".json,application/json" hidden>
+        </div>
+        <div class="lists-tools">
+          <span class="hint">Cada lista se puede ordenar y plegar por separado.</span>
+          <button class="btn small" id="toggleAllListsBtn" type="button">📂 Plegar todas</button>
         </div>
         <div id="listsBox"></div>
       </section>
@@ -849,6 +986,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
         </div>
         <div style="border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px">
           <div class="stats" id="wishStats" style="margin:0"></div>
+          <button class="btn small" id="wishVerifyBtn" type="button" title="Compara $wlsii-a-kr con tus deseados">🔍 Verificar deseados</button>
           <button class="btn small" id="wishSwFilterBtn" type="button" aria-pressed="false" title="Mostrar solo personajes marcados como Starwish">⭐ Solo Starwish</button>
           <button class="btn small" id="wishCopyCmdBtn" type="button" title="Copia todos los deseados mostrados en formato $w Nombre1 $Nombre2">📋 Copiar comando $w</button>
           <button class="btn small danger" id="wishClearBtn" type="button">🗑️ Vaciar deseados</button>
@@ -860,6 +998,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
           <select id="wishSort" class="sort-select" aria-label="Ordenar deseados">
             <option value="manual">↕️ Orden manual</option>
             <option value="starwish">⭐ Starwish primero</option>
+            <option value="starwish-last">⭐ Starwish al final</option>
             <option value="az">🔤 A - Z</option>
             <option value="za">🔤 Z - A</option>
             <option value="kakera-desc">💎 Kakera (mayor a menor)</option>
@@ -867,6 +1006,9 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
             <option value="rank-asc">🏆 Rank (mejor a peor)</option>
             <option value="rank-desc">🏆 Rank (peor a mejor)</option>
             <option value="series-az">📚 Serie (A - Z)</option>
+            <option value="series-za">📚 Serie (Z - A)</option>
+            <option value="series-desc">📚 Serie (más personajes primero)</option>
+            <option value="series-asc">📚 Serie (menos personajes primero)</option>
           </select>
           <label class="hint" style="display:inline-flex;align-items:center;gap:6px">Tamaño <input type="range" id="wishSizeRange" min="100" max="240" value="140"></label>
           <button class="btn small primary" id="wishExportBtn" type="button">📥 Exportar</button>
@@ -1120,7 +1262,17 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
       <label class="set-row"><span><b>Mostrar siempre el nombre</b><small>Apagado: aparece solo al pasar el cursor (en pantallas táctiles siempre se ve)</small></span><input type="checkbox" class="sw" data-opt="names"></label>
       <label class="set-row"><span><b>Mostrar insignia de rank</b><small>El número # en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="rank"></label>
       <label class="set-row"><span><b>Mostrar insignia de kakera</b><small>El valor 💎 en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="ka"></label>
+      <label class="set-row"><span><b>Mostrar serie en las tarjetas</b><small>El nombre de la serie debajo del personaje</small></span><input type="checkbox" class="sw" data-opt="series"></label>
+      <label class="set-row"><span><b>Mostrar etiquetas en las tarjetas</b><small>Tus etiquetas personalizadas (favorito, trade, waifu...)</small></span><input type="checkbox" class="sw" data-opt="tags"></label>
       <label class="set-row"><span><b>Botones ✏️ y 🎭 siempre visibles</b><small>Apagado: aparecen al pasar el cursor</small></span><input type="checkbox" class="sw" data-opt="actions"></label>
+    </div>
+
+    <div class="set-group">
+      <h3>📱 Móvil y arrastre</h3>
+      <div class="hint">Ajustes pensados para pantallas táctiles y listas muy grandes.</div>
+      <label class="set-row"><span><b>Reacomodo animado al arrastrar</b><small>Desactívalo si notas lag al mover tarjetas</small></span><input type="checkbox" class="sw" data-opt="smooth"></label>
+      <label class="set-row"><span><b>Abrir el bolsillo al arrastrar encima</b><small>Se despliega solo cuando acercas una tarjeta</small></span><input type="checkbox" class="sw" data-opt="pocketAuto"></label>
+      <label class="set-row"><span><b>Recordar la última pestaña</b><small>Vuelve a Principal, Deseados o Listas al recargar</small></span><input type="checkbox" class="sw" data-opt="rememberTab"></label>
     </div>
 
     <div class="set-group">
@@ -1195,9 +1347,9 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 
 <div class="modal-backdrop" id="verifyBackdrop">
   <div class="modal wide">
-    <h2>Verificar lista</h2>
-    <div class="hint">Pega la salida de cualquiera de estos comandos (o varias juntas) y se compara con las tarjetas de esta página: faltantes, sobrantes y datos distintos.</div>
-    <ol class="vguide">
+    <h2 id="verifyTitle">Verificar lista</h2>
+    <div class="hint" id="verifyHint">Pega la salida de cualquiera de estos comandos (o varias juntas) y se compara con las tarjetas de esta página: faltantes, sobrantes y datos distintos.</div>
+    <ol class="vguide" id="verifyGuide">
       <li><span class="vn">1</span><div class="vt"><b><code>$mmsii-a-kr</code> · Harem completo:</b> trae nombre, serie, rank, kakera e imagen en un solo comando.</div><button class="btn small" onclick="copyText('$mmsii-a-kr')">Copiar</button></li>
     </ol>
     <div class="vstat" id="verifyCoverage"></div>
@@ -1232,6 +1384,17 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 
     <label>Serie</label>
     <input id="editSeries" type="text" list="seriesOptions" autocomplete="off" placeholder="Ej: Adventure Time"><datalist id="seriesOptions"></datalist>
+
+    <label>Etiquetas personalizadas</label>
+    <div class="tag-editor">
+      <div class="tag-chips" id="editTags"></div>
+      <div class="tag-add-row">
+        <input id="editTagInput" type="text" list="tagOptions" autocomplete="off" placeholder="Ej: favorito, trade, waifu...">
+        <button class="btn small" id="editTagAddBtn" type="button">➕ Añadir</button>
+      </div>
+      <datalist id="tagOptions"></datalist>
+      <div class="hint" style="margin:0">Sirven para filtrar en Principal y para organizar tus listas.</div>
+    </div>
 
     <label>URL de la Imagen</label>
     <div class="url-row-modal">
@@ -1317,6 +1480,7 @@ function escapeHTML(value) {
   let restoringSnap = false;
   let lastSnap = null;
   let spotId = null;
+  let smoothDrag = true;
 
   const list = document.getElementById('list');
   const ask = msg => (typeof opts === 'undefined' || opts.confirm) ? confirm(msg) : true;
@@ -1381,7 +1545,7 @@ function escapeHTML(value) {
     };
   }
 
-  function saveItems() {
+  function saveItems(opts = {}) {
     const key = profileStorageKey(profilesMeta.activeId);
     const snapshot = currentState();
     saveChain = saveChain.then(() => putSavedState(snapshot, key)).catch(() => {
@@ -1389,8 +1553,10 @@ function escapeHTML(value) {
     });
     updateExportPreview();
     updateSelectionUI();
-    if (!document.getElementById('viewLists').hidden) renderLists();
-    if (!document.getElementById('viewWishlist').hidden) renderWishlist();
+    if (opts.views !== false) {
+      if (!document.getElementById('viewLists').hidden) renderLists();
+      if (!document.getElementById('viewWishlist').hidden) renderWishlist();
+    }
     renderPocket();
     pushUndo(); updateStats(); applyFilter();
     return saveChain;
@@ -1411,6 +1577,7 @@ function escapeHTML(value) {
       kakera: String(item.kakera ?? ''),
       rank: String(item.rank ?? ''),
       series: String(item.series ?? ''),
+      tags: Array.isArray(item.tags) ? item.tags.map(cleanTag).filter(Boolean) : [],
       selected: false
     })).map(fixItem);
     nextId = Math.max(Number(saved.nextId) || 1, ...items.map(x => x.id + 1), 1);
@@ -1423,6 +1590,7 @@ function escapeHTML(value) {
       kakera: String(w.kakera ?? ''),
       rank: String(w.rank ?? ''),
       series: String(w.series ?? ''),
+      tags: Array.isArray(w.tags) ? w.tags.map(cleanTag).filter(Boolean) : [],
       starwish: !!w.starwish
     })).map(fixItem) : [];
     nextWishId = Math.max(Number(saved.nextWishId) || 1, ...wishlist.map(x => x.id + 1), 1);
@@ -1454,6 +1622,21 @@ function escapeHTML(value) {
   const fmtNum = v => { const d = digitsOnly(v); return d ? Number(d).toLocaleString('en-US') : ''; };
   // Comparación solo por nombre: sin mayúsculas, espacios dobles ni caracteres invisibles
   const normName = t => String(t ?? '').normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const normTag = t => String(t ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
+  const cleanTag = t => String(t ?? '').replace(/^#+\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+  function ensureTags(obj) {
+    if (!obj) return [];
+    if (!Array.isArray(obj.tags)) obj.tags = [];
+    obj.tags = [...new Set(obj.tags.map(cleanTag).filter(Boolean))];
+    return obj.tags;
+  }
+  function tagsHTML(obj, max = 3) {
+    const tags = Array.isArray(obj && obj.tags) ? obj.tags : [];
+    if (!tags.length) return '';
+    const shown = tags.slice(0, max).map(t => `<span class="tg" title="${escapeHTML(t)}">#${escapeHTML(t)}</span>`).join('');
+    const rest = tags.length > max ? `<span class="tg">+${tags.length - max}</span>` : '';
+    return `<span class="tag-row">${shown}${rest}</span>`;
+  }
 
   // PARSER DE LÍNEAS: soporta rank, kakera con separador de miles, imagen y serie
   //   #1,072 - Nombre 1,268 ka - https://...      ($mmsii-kr)
@@ -1563,6 +1746,7 @@ function escapeHTML(value) {
     const m = String(it.text).match(/^(.*\S)\s+(\d[\d.,]*)\s*ka$/i);
     if (m) { it.text = m[1].trim(); if (!it.kakera) it.kakera = digitsOnly(m[2]); }
     it.kakera = digitsOnly(it.kakera);
+    ensureTags(it);
     return it;
   }
 
@@ -1620,7 +1804,7 @@ function escapeHTML(value) {
             <button class="card-btn" data-action="copy-changeimg" data-id="${item.id}" title="Copiar comando $changeimg individual">🎭</button>
             <button class="card-btn" data-action="open-edit" data-id="${item.id}" title="Editar">✏️</button>
           </div>
-          <div class="item-name" title="${escapeHTML(item.text)}">${escapeHTML(item.text) || 'Sin nombre'}${item.series ? `<span class="ser" title="${escapeHTML(item.series)}">📚 ${escapeHTML(item.series)}</span>` : ''}</div>
+          <div class="item-name" title="${escapeHTML(item.text)}">${escapeHTML(item.text) || 'Sin nombre'}${item.series ? `<span class="ser" title="${escapeHTML(item.series)}">📚 ${escapeHTML(item.series)}</span>` : ''}${tagsHTML(item)}</div>
         </div>
         ${sparksHTML(item)}
       </article>`;
@@ -1663,7 +1847,64 @@ function escapeHTML(value) {
       list.innerHTML = mainItems.map(itemCardHTML).join('');
     }
     watchMain();
+    renderAdvBar();
     saveItems();
+  }
+
+  // --- Actualizaciones incrementales del DOM (sin recargar todas las tarjetas) ---
+  function cardNode(item) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = itemCardHTML(item).trim();
+    return tpl.content.firstElementChild;
+  }
+  function mainEmptyHTML() {
+    return items.length
+      ? '<div class="empty"><strong>Todos tus personajes están en el bolsillo</strong>Arrástralos aquí o vacíalo para devolverlos a Principal.</div>'
+      : '<div class="empty"><strong>Tu lista está vacía</strong>Importa la lista de Mudae para empezar.</div>';
+  }
+  function syncMainEmpty() {
+    const mainCount = items.filter(i => !pocket.includes(i.id)).length;
+    const empty = list.querySelector('.empty');
+    if (!mainCount) {
+      if (!empty) list.innerHTML = mainEmptyHTML();
+    } else if (empty) empty.remove();
+  }
+  function observeMainCard(node) {
+    if (!node) return;
+    if (mainIO) mainIO.observe(node);
+    else if (!('IntersectionObserver' in window)) { node.classList.remove('io-off'); mainVisible.add(node); }
+  }
+  function removeMainCard(id) {
+    const el = list.querySelector(`.item[data-id="${id}"]`);
+    if (el) el.remove();
+  }
+  function restorePocketToMain(ids) {
+    const set = new Set(ids.map(Number));
+    if (!set.size) return [];
+    list.querySelector('.empty')?.remove();
+    const nodes = [];
+    items.forEach((item, idx) => {
+      if (!set.has(item.id)) return;
+      const old = list.querySelector(`.item[data-id="${item.id}"]`);
+      if (old) old.remove();
+      let ref = null;
+      for (let j = idx + 1; j < items.length; j++) {
+        const nx = items[j];
+        if (set.has(nx.id) || pocket.includes(nx.id)) continue;
+        const el = list.querySelector(`.item[data-id="${nx.id}"]`);
+        if (el) { ref = el; break; }
+      }
+      const node = cardNode(item);
+      if (ref) ref.before(node); else list.appendChild(node);
+      observeMainCard(node);
+      nodes.push(node);
+    });
+    syncMainEmpty();
+    return nodes;
+  }
+  function removeMainCardsToPocket(ids) {
+    ids.forEach(removeMainCard);
+    syncMainEmpty();
   }
 
   // Solo las tarjetas cercanas a la pantalla animan sus efectos y se dibujan (el resto queda en pausa).
@@ -1861,11 +2102,51 @@ function escapeHTML(value) {
   const modalBackdrop = document.getElementById('editModalBackdrop');
   let currentEditId = null;
   let modalMode = 'edit-main'; // 'edit-main' | 'add-main' | 'edit-wish' | 'add-wish'
+  let modalTags = [];
 
   function fillSeriesDatalist() {
     const allSer = [...items, ...wishlist].map(i => (i.series || '').trim()).filter(Boolean);
     document.getElementById('seriesOptions').innerHTML = [...new Set(allSer)].sort((a, b) => a.localeCompare(b)).map(v => `<option value="${escapeHTML(v)}">`).join('');
   }
+  function allTags() {
+    const m = new Map();
+    [...items, ...wishlist].forEach(it => (it.tags || []).forEach(t => m.set(t, (m.get(t) || 0) + 1)));
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es', { sensitivity: 'base' }));
+  }
+  function fillTagDatalist() {
+    const dl = document.getElementById('tagOptions');
+    if (dl) dl.innerHTML = allTags().map(([t]) => `<option value="${escapeHTML(t)}">`).join('');
+  }
+  function renderModalTags() {
+    const box = document.getElementById('editTags');
+    if (!box) return;
+    box.innerHTML = modalTags.length
+      ? modalTags.map((t, i) => `<span class="tag-chip"><span>#${escapeHTML(t)}</span><button type="button" data-tag-del="${i}" title="Quitar etiqueta" aria-label="Quitar etiqueta ${escapeHTML(t)}">✕</button></span>`).join('')
+      : '<span class="hint" style="margin:0">Sin etiquetas. Añade las que quieras abajo.</span>';
+    fillTagDatalist();
+  }
+  function setModalTags(list) {
+    modalTags = [...new Set((list || []).map(cleanTag).filter(Boolean))];
+    renderModalTags();
+  }
+  function addModalTag() {
+    const input = document.getElementById('editTagInput');
+    const raw = (input.value || '').split(',').map(cleanTag).filter(Boolean);
+    if (!raw.length) return;
+    raw.forEach(t => { if (!modalTags.includes(t)) modalTags.push(t); });
+    input.value = '';
+    renderModalTags();
+  }
+  document.getElementById('editTagAddBtn').addEventListener('click', addModalTag);
+  document.getElementById('editTagInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addModalTag(); }
+  });
+  document.getElementById('editTags').addEventListener('click', e => {
+    const b = e.target.closest('[data-tag-del]');
+    if (!b) return;
+    modalTags.splice(Number(b.dataset.tagDel), 1);
+    renderModalTags();
+  });
   function openEditModal(id) {
     const item = getItem(id);
     if(!item) return;
@@ -1882,6 +2163,7 @@ function escapeHTML(value) {
     document.getElementById('editImage').value = item.image || '';
     document.getElementById('editSeries').value = item.series || '';
     fillSeriesDatalist();
+    setModalTags(item.tags);
     document.getElementById('editValue').value = item.value || '';
     modalBackdrop.classList.add('open');
   }
@@ -1902,6 +2184,7 @@ function escapeHTML(value) {
     document.getElementById('editImage').value = '';
     document.getElementById('editSeries').value = '';
     fillSeriesDatalist();
+    setModalTags([]);
     document.getElementById('editValue').value = '';
     modalBackdrop.classList.add('open');
     setTimeout(() => document.getElementById('editName').focus(), 20);
@@ -1924,6 +2207,7 @@ function escapeHTML(value) {
     document.getElementById('editImage').value = w.image || '';
     document.getElementById('editSeries').value = w.series || '';
     fillSeriesDatalist();
+    setModalTags(w.tags);
     document.getElementById('editValue').value = w.value || '';
     modalBackdrop.classList.add('open');
   }
@@ -1944,30 +2228,31 @@ function escapeHTML(value) {
     const image = document.getElementById('editImage').value.trim();
     const value = document.getElementById('editValue').value.trim();
     const starwish = !!document.getElementById('editWishSw').checked;
+    const tags = [...new Set(modalTags.map(cleanTag).filter(Boolean))];
 
     if (modalMode === 'add-main') {
       if (!name) return toast('Escribe un nombre para el personaje.');
-      items.push({ id: nextId++, text: name, image, kakera, rank, series, value, selected: false });
+      items.push({ id: nextId++, text: name, image, kakera, rank, series, tags, value, selected: false });
       render();
       toast(`"${name}" añadido a Principal`);
     } else if (modalMode === 'edit-main') {
       const item = getItem(currentEditId);
       if (item) {
         item.text = name; item.kakera = kakera; item.rank = rank;
-        item.series = series; item.image = image; item.value = value;
+        item.series = series; item.image = image; item.value = value; item.tags = tags;
         render();
         toast('Cambios guardados');
       }
     } else if (modalMode === 'add-wish') {
       if (!name) return toast('Escribe un nombre para el personaje.');
-      wishlist.push({ id: nextWishId++, text: name, image, kakera, rank, series, value, starwish });
+      wishlist.push({ id: nextWishId++, text: name, image, kakera, rank, series, tags, value, starwish });
       saveItems(); renderWishlist();
       toast(`"${name}" añadido a Deseados`);
     } else if (modalMode === 'edit-wish') {
       const w = wishlist.find(x => x.id === Number(currentEditId));
       if (w) {
         w.text = name; w.kakera = kakera; w.rank = rank;
-        w.series = series; w.image = image; w.value = value; w.starwish = starwish;
+        w.series = series; w.image = image; w.value = value; w.starwish = starwish; w.tags = tags;
         saveItems(); renderWishlist();
         toast('Cambios guardados');
       }
@@ -2110,6 +2395,7 @@ function escapeHTML(value) {
   let flipRaf = 0;
   let flipPendingCards = [];
   function flipCards(cards, oldRects) {
+    if (!smoothDrag) return;
     if (flipRaf) {
       cancelAnimationFrame(flipRaf);
       flipRaf = 0;
@@ -2159,7 +2445,7 @@ function escapeHTML(value) {
     if (!draggedIds || !draggedIds.length || !targetCard) return;
     if (draggedIds.includes(Number(targetCard.dataset.id))) return;
     const nowT = performance.now();
-    const wait = 55 - (nowT - lastMoveTime);
+    const wait = 70 - (nowT - lastMoveTime);
     if (wait > 0) {
       clearTimeout(hoverTimer);
       hoverTimer = setTimeout(() => { moveCardsToTarget(targetCard); }, wait + 2);
@@ -2458,8 +2744,10 @@ function escapeHTML(value) {
         orderChanged = items.some((item, i) => item.id !== currentItems[i]?.id);
     }
     items = currentItems;
-    render(); 
-    if (orderChanged) toast('Orden actualizado y guardado.');
+    if (orderChanged) {
+      saveItems({ views: false });
+      toast('Orden actualizado y guardado.');
+    }
   });
 
   // --- EXPORTACIÓN ($SM) EN PARTES DE MÁX. 1900 CARACTERES ---
@@ -2561,17 +2849,20 @@ function escapeHTML(value) {
 
 
   // --- PESTAÑAS ---
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-    activeTab = t.dataset.tab;
-    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
-    document.getElementById('viewMain').hidden = activeTab !== 'main';
-    document.getElementById('viewLists').hidden = activeTab !== 'lists';
-    document.getElementById('viewWishlist').hidden = activeTab !== 'wishlist';
-    document.getElementById('viewTutorial').hidden = activeTab !== 'tutorial';
-    if (activeTab === 'lists') renderLists();
-    if (activeTab === 'wishlist') renderWishlist();
+  function switchTab(name, remember = true) {
+    if (!['main', 'lists', 'wishlist', 'tutorial'].includes(name)) name = 'main';
+    activeTab = name;
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+    document.getElementById('viewMain').hidden = name !== 'main';
+    document.getElementById('viewLists').hidden = name !== 'lists';
+    document.getElementById('viewWishlist').hidden = name !== 'wishlist';
+    document.getElementById('viewTutorial').hidden = name !== 'tutorial';
+    if (name === 'lists') renderLists();
+    if (name === 'wishlist') renderWishlist();
+    if (remember) { try { localStorage.setItem('mudae-last-tab', name); } catch (e) {} }
     syncPocketVisibility();
-  }));
+  }
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
 
   // --- LISTAS PERSONALIZADAS ---
   const lSel = new Set(); // selección dentro de listas: 'idLista:idPersonaje'
@@ -2585,7 +2876,7 @@ function escapeHTML(value) {
           ${listId ? '' : `<button class="card-btn" data-act="add" data-id="${item.id}" title="Añadir a la lista elegida">➕</button>`}
           ${listId ? `<button class="card-btn" data-act="remove" data-id="${item.id}" data-list="${listId}" title="Quitar de la lista">✖</button>` : ''}
         </div>
-        <div class="item-name">${escapeHTML(item.text) || 'Sin nombre'}</div>
+        <div class="item-name">${escapeHTML(item.text) || 'Sin nombre'}${tagsHTML(item, 2)}</div>
       </div>${sparksHTML(item, true)}</article>`;
   }
 
@@ -2616,32 +2907,118 @@ function escapeHTML(value) {
     poolIO = new IntersectionObserver(es => es.forEach(en => en.target.classList.toggle('io-off', !en.isIntersecting)), { root: document.getElementById('poolDrop'), rootMargin: '160px 0px' });
     cards.forEach(c => poolIO.observe(c));
   }
+  const LIST_SORTS = {
+    manual: '↕️ Orden manual',
+    az: '🔤 A - Z',
+    za: '🔤 Z - A',
+    'kakera-desc': '💎 Kakera (mayor)',
+    'kakera-asc': '💎 Kakera (menor)',
+    'rank-asc': '🏆 Rank (mejor)',
+    'rank-desc': '🏆 Rank (peor)',
+    'series-az': '📚 Serie (A - Z)',
+    'series-za': '📚 Serie (Z - A)',
+    'series-desc': '📚 Serie (más primero)',
+    'series-asc': '📚 Serie (menos primero)'
+  };
+  let listSorts = {};
+  try { listSorts = JSON.parse(localStorage.getItem('mudae-list-sorts') || '{}') || {}; } catch (e) { listSorts = {}; }
+  let listCollapsed = new Set();
+  try { listCollapsed = new Set(JSON.parse(localStorage.getItem('mudae-list-collapsed') || '[]') || []); } catch (e) {}
+  const listQueries = {};
+  let poolSortMode = store0.get('mudae-pool-sort') || 'manual';
+  if (!LIST_SORTS[poolSortMode]) poolSortMode = 'manual';
+  function sortMembers(arr, mode) {
+    const out = arr.slice();
+    if (!mode || mode === 'manual') return out;
+    const kk = i => num(i.kakera), rk = i => i.rank ? num(i.rank) : Infinity;
+    const nm = i => (i.text || '').toLowerCase();
+    if (mode.startsWith('series-')) {
+      const sc = new Map(); out.forEach(i => { const k = serKey(i); sc.set(k, (sc.get(k) || 0) + 1); });
+      const byName = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
+      out.sort((a, b) => {
+        const ka = serKey(a), kb = serKey(b);
+        if (ka === kb) return nm(a).localeCompare(nm(b), 'es', { sensitivity: 'base' });
+        if (!ka) return 1; if (!kb) return -1;
+        if (mode === 'series-az') return byName(ka, kb);
+        if (mode === 'series-za') return byName(kb, ka);
+        if (mode === 'series-desc') return (sc.get(kb) - sc.get(ka)) || byName(ka, kb);
+        return (sc.get(ka) - sc.get(kb)) || byName(ka, kb);
+      });
+      return out;
+    }
+    out.sort((a, b) => {
+      switch (mode) {
+        case 'az': return nm(a).localeCompare(nm(b), 'es', { sensitivity: 'base' });
+        case 'za': return nm(b).localeCompare(nm(a), 'es', { sensitivity: 'base' });
+        case 'kakera-desc': return kk(b) - kk(a);
+        case 'kakera-asc': return kk(a) - kk(b);
+        case 'rank-asc': return rk(a) - rk(b);
+        case 'rank-desc': { const x = rk(a), y = rk(b); return x === y ? 0 : x === Infinity ? 1 : y === Infinity ? -1 : y - x; }
+        default: return 0;
+      }
+    });
+    return out;
+  }
   function renderLists() {
     computeCuts(); pruneSel();
     const tl = document.getElementById('targetList'), prev = tl.value;
     tl.innerHTML = lists.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('') || '<option value="">Crea una lista primero</option>';
     if (prev && getList(prev)) tl.value = prev;
-    document.getElementById('poolGrid').innerHTML = items.map(i => miniCard(i, 0)).join('') + '<div class="hint" id="poolEmpty" style="grid-column:1/-1" hidden>Sin personajes.</div>';
+    const poolArr = sortMembers(items, poolSortMode);
+    document.getElementById('poolGrid').innerHTML = poolArr.map(i => miniCard(i, 0)).join('') + '<div class="hint" id="poolEmpty" style="grid-column:1/-1" hidden>Sin personajes.</div>';
+    const pc = document.getElementById('poolCount'); if (pc) pc.textContent = items.length;
+    const ps = document.getElementById('poolSort'); if (ps) ps.value = poolSortMode;
     filterPool();
     watchPool();
     document.getElementById('listsBox').innerHTML = lists.map(l => {
-      const mem = l.members.map(getItem).filter(Boolean);
+      const allMem = l.members.map(getItem).filter(Boolean);
+      const mode = LIST_SORTS[listSorts[l.id]] ? listSorts[l.id] : 'manual';
+      const mem = sortMembers(allMem, mode);
       const nsel = selCountOf(l.id);
-      return `<section class="panel lcard" data-list="${l.id}">
-        <div class="lhead"><h3>${escapeHTML(l.name)} <span class="hint">${mem.length}</span></h3>
+      const collapsed = listCollapsed.has(l.id);
+      return `<section class="panel lcard${collapsed ? ' collapsed' : ''}" data-list="${l.id}">
+        <div class="lhead"><h3><button class="btn small lfold" data-lact="collapse" data-list="${l.id}" aria-expanded="${!collapsed}" title="${collapsed ? 'Desplegar' : 'Plegar'} lista">${collapsed ? '▸' : '▾'}</button><span class="lname">${escapeHTML(l.name)}</span> <span class="lcount" title="Personajes en la lista">${mem.length}</span></h3>
           <div class="lhead-actions">
+            <select class="sort-select lsort" data-lsort="${l.id}" aria-label="Ordenar la lista ${escapeHTML(l.name)}" title="Ordenar solo esta lista (no cambia el orden guardado)">
+              ${Object.entries(LIST_SORTS).map(([k, n]) => `<option value="${k}"${k === mode ? ' selected' : ''}>${n}</option>`).join('')}
+            </select>
             <button class="btn small" data-lact="selall" data-list="${l.id}">${nsel && nsel === mem.length ? 'Deseleccionar' : 'Seleccionar todo'}</button>
             <button class="btn small" data-lact="copyall" data-list="${l.id}" title="Copia los nombres de toda la lista separados por ' $'">📋 Copiar todos</button>
             <button class="btn small danger" data-lact="unsel" data-list="${l.id}" ${nsel ? '' : 'hidden'}>Quitar seleccionados (${nsel})</button>
-            <button class="btn small" data-lact="random" data-list="${l.id}" title="Saca un personaje al azar de los disponibles (que aún no están en esta lista)">🎲 Personaje random</button>
+            <button class="btn small" data-lact="random" data-list="${l.id}" title="Saca un personaje al azar de los disponibles (que aún no están en esta lista)">🎲 Random</button>
             <button class="btn small" data-lact="export" data-list="${l.id}" title="Exportar esta lista como PDF o imagen">📥 Exportar</button>
             <button class="btn small" data-lact="rename" data-list="${l.id}">Renombrar</button>
-            <button class="btn small danger" data-lact="delete" data-list="${l.id}">Eliminar lista</button>
+            <button class="btn small danger" data-lact="delete" data-list="${l.id}">Eliminar</button>
           </div></div>
+        <input type="search" class="lsearch" data-lsearch="${l.id}" placeholder="Buscar en esta lista..." value="${escapeHTML(listQueries[l.id] || '')}">
         <div class="dropzone mgrid" data-list="${l.id}">${mem.map(i => miniCard(i, l.id)).join('') || '<div class="hint dz-empty">Arrastra personajes aquí</div>'}</div>
       </section>`;
     }).join('') || '<div class="empty"><strong>Aún no hay listas</strong>Crea una con un nombre, por ejemplo «Favoritos».</div>';
+    Object.keys(listQueries).forEach(id => filterListCards(id));
     refreshListSel();
+    const tab = document.getElementById('toggleAllListsBtn');
+    if (tab) tab.textContent = lists.length && lists.every(l => listCollapsed.has(l.id)) ? '📂 Desplegar todas' : '📂 Plegar todas';
+  }
+  function filterListCards(listId) {
+    const q = (listQueries[listId] || '').trim().toLowerCase();
+    const zone = document.querySelector(`.dropzone[data-list="${listId}"]`);
+    if (!zone) return;
+    let vis = 0;
+    zone.querySelectorAll('.item.mini').forEach(c => {
+      const it = getItem(c.dataset.id);
+      const show = !!it && (!q || (it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q) || (it.tags || []).some(t => t.toLowerCase().includes(q)));
+      c.hidden = !show;
+      if (show) vis++;
+    });
+    const empty = zone.querySelector('.dz-empty');
+    if (empty) empty.hidden = vis > 0;
+    const total = zone.querySelectorAll('.item.mini').length;
+    const allHidden = total > 0 && vis === 0 && !!q;
+    if (allHidden && !zone.querySelector('.dz-nomatch')) {
+      zone.insertAdjacentHTML('beforeend', '<div class="hint dz-nomatch" style="grid-column:1/-1">Sin coincidencias en esta lista.</div>');
+    } else if (!allHidden) {
+      zone.querySelector('.dz-nomatch')?.remove();
+    }
   }
 
   function createList() {
@@ -2659,7 +3036,7 @@ function escapeHTML(value) {
     let vis = 0;
     document.querySelectorAll('#poolGrid .item.mini').forEach(c => {
       const it = getItem(c.dataset.id);
-      const show = !!it && (!q || (it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q));
+      const show = !!it && (!q || (it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q) || (it.tags || []).some(t => t.toLowerCase().includes(q)));
       c.hidden = !show;
       if (show) vis++;
     });
@@ -2667,6 +3044,34 @@ function escapeHTML(value) {
     if (emp) emp.hidden = vis > 0;
   }
   document.getElementById('poolSearch').addEventListener('input', filterPool);
+  document.getElementById('poolSort').addEventListener('change', e => {
+    poolSortMode = LIST_SORTS[e.target.value] ? e.target.value : 'manual';
+    store0.set('mudae-pool-sort', poolSortMode);
+    renderLists();
+  });
+  document.getElementById('listsBox').addEventListener('input', e => {
+    const inp = e.target.closest('[data-lsearch]');
+    if (!inp) return;
+    listQueries[inp.dataset.lsearch] = inp.value;
+    filterListCards(inp.dataset.lsearch);
+  });
+  document.getElementById('listsBox').addEventListener('change', e => {
+    const sel = e.target.closest('[data-lsort]');
+    if (!sel) return;
+    const id = sel.dataset.lsort;
+    listSorts[id] = LIST_SORTS[sel.value] ? sel.value : 'manual';
+    try { localStorage.setItem('mudae-list-sorts', JSON.stringify(listSorts)); } catch (err) {}
+    renderLists();
+    toast('Lista reordenada (solo se muestra así; el orden guardado no cambia).');
+  });
+  document.getElementById('toggleAllListsBtn').addEventListener('click', () => {
+    if (!lists.length) return toast('No hay listas todavía.');
+    const anyOpen = lists.some(l => !listCollapsed.has(l.id));
+    lists.forEach(l => { if (anyOpen) listCollapsed.add(l.id); else listCollapsed.delete(l.id); });
+    try { localStorage.setItem('mudae-list-collapsed', JSON.stringify([...listCollapsed])); } catch (err) {}
+    renderLists();
+    document.getElementById('toggleAllListsBtn').textContent = anyOpen ? '📂 Desplegar todas' : '📂 Plegar todas';
+  });
 
   const viewLists = document.getElementById('viewLists');
   viewLists.addEventListener('click', e => {
@@ -2699,6 +3104,19 @@ function escapeHTML(value) {
     if (!lb) return;
     const l = getList(lb.dataset.list);
     if (!l) return;
+    if (lb.dataset.lact === 'collapse') {
+      const sec = lb.closest('.lcard');
+      if (listCollapsed.has(l.id)) listCollapsed.delete(l.id); else listCollapsed.add(l.id);
+      try { localStorage.setItem('mudae-list-collapsed', JSON.stringify([...listCollapsed])); } catch (err) {}
+      if (sec) {
+        const now = listCollapsed.has(l.id);
+        sec.classList.toggle('collapsed', now);
+        lb.textContent = now ? '▸' : '▾';
+        lb.title = now ? 'Desplegar' : 'Plegar';
+        lb.setAttribute('aria-expanded', String(!now));
+      }
+      return;
+    }
     if (lb.dataset.lact === 'copyall') {
       const names = l.members.map(getItem).filter(Boolean).map(i => i.text);
       names.length ? copyText(names.join(' $')) : toast('La lista está vacía.');
@@ -2749,6 +3167,11 @@ function escapeHTML(value) {
     const c = e.target.closest('.item.mini');
     if (!c) return;
     const id = Number(c.dataset.id), src = Number(c.dataset.src);
+    if (src && listSorts[src] && listSorts[src] !== 'manual') {
+      listSorts[src] = 'manual';
+      try { localStorage.setItem('mudae-list-sorts', JSON.stringify(listSorts)); } catch (err) {}
+      const sel = document.querySelector(`[data-lsort="${src}"]`); if (sel) sel.value = 'manual';
+    }
     let ids = [id];
     if (src && lSel.has(src + ':' + id) && getList(src)) ids = getList(src).members.filter(m => lSel.has(src + ':' + m));
     lDrag = { ids, src };
@@ -2895,10 +3318,13 @@ function escapeHTML(value) {
   // --- VERIFICAR LISTA (acepta $mmsii-k, $mmsii-kr, $mmsa+-k, $mmsa+-kr y $sm) ---
   const verifyBackdrop = document.getElementById('verifyBackdrop');
   const norm = normName;
+  let verifyTarget = 'main';
+  const verifyArr = () => verifyTarget === 'wish' ? wishlist : items;
   function coverageHTML() {
-    const n = items.length;
-    if (!n) return '<span class="vchip">Tu página está vacía: empieza con el paso 1.</span>';
-    const c = f => items.filter(i => i[f]).length;
+    const src = verifyArr();
+    const n = src.length;
+    if (!n) return `<span class="vchip">Tu ${verifyTarget === 'wish' ? 'lista de deseados' : 'página'} está vacía: empieza con el paso 1.</span>`;
+    const c = f => src.filter(i => i[f]).length;
     return [
       ['🖼️', 'imagen', c('image')],
       ['💎', 'kakera', c('kakera')],
@@ -2907,7 +3333,25 @@ function escapeHTML(value) {
     ].map(([ico, what, have]) => `<span class="vchip ${have === n ? 'ok' : 'warn'}">${have === n ? '✓' : '⚠'} ${ico} ${what} ${have}/${n}${have < n ? ` (faltan ${n - have})` : ''}</span>`).join('');
   }
   function refreshCoverage() { document.getElementById('verifyCoverage').innerHTML = coverageHTML(); }
-  document.getElementById('verifyBtn').addEventListener('click', () => { refreshCoverage(); verifyBackdrop.classList.add('open'); });
+  function openVerify(target) {
+    verifyTarget = target === 'wish' ? 'wish' : 'main';
+    const isWish = verifyTarget === 'wish';
+    $('verifyTitle').textContent = isWish ? 'Verificar deseados' : 'Verificar lista';
+    $('verifyHint').textContent = isWish
+      ? 'Pega la salida de $wlsii-a-kr (o varios comandos $w) y se compara con tus Deseados: faltantes, sobrantes y datos distintos.'
+      : 'Pega la salida de cualquiera de estos comandos (o varias juntas) y se compara con las tarjetas de esta página: faltantes, sobrantes y datos distintos.';
+    $('verifyGuide').innerHTML = isWish
+      ? '<li><span class="vn">1</span><div class="vt"><b><code>$wlsii-a-kr</code> · Deseados completos:</b> trae nombre, serie, rank, kakera, imagen y Starwish ⭐.</div><button class="btn small" onclick="copyText(\'$wlsii-a-kr\')">Copiar</button></li>'
+      : '<li><span class="vn">1</span><div class="vt"><b><code>$mmsii-a-kr</code> · Harem completo:</b> trae nombre, serie, rank, kakera e imagen en un solo comando.</div><button class="btn small" onclick="copyText(\'$mmsii-a-kr\')">Copiar</button></li>';
+    $('verifyText').placeholder = isWish
+      ? '#382 - Princess Bubblegum ⭐ 284 ka - https://...\no $w Personaje 1 $Personaje 2'
+      : '#1,072 - Ghostface 268 ka - https://...\n#1,072 - Ghostface - Scream 268 ka\no $sm Personaje 1 $Personaje 2';
+    $('verifyResults').innerHTML = '';
+    refreshCoverage();
+    verifyBackdrop.classList.add('open');
+  }
+  document.getElementById('verifyBtn').addEventListener('click', () => openVerify('main'));
+  document.getElementById('wishVerifyBtn').addEventListener('click', () => openVerify('wish'));
   document.getElementById('verifyCloseBtn').addEventListener('click', () => verifyBackdrop.classList.remove('open'));
   verifyBackdrop.addEventListener('click', e => { if (e.target === verifyBackdrop) verifyBackdrop.classList.remove('open'); });
 
@@ -2939,13 +3383,14 @@ function escapeHTML(value) {
     const st = { lines: pasted.length, kakera: 0, rank: 0, series: 0, image: 0 };
     map.forEach(m => ['kakera', 'rank', 'series', 'image'].forEach(f => { if (m[f]) st[f]++; }));
 
-    const inPage = new Set(items.map(i => norm(i.text)));
+    const src = verifyArr();
+    const inPage = new Set(src.map(i => norm(i.text)));
     verifyMissing = order.filter(k => !inPage.has(k)).map(k => map.get(k));
-    const extra = items.filter(i => !map.has(norm(i.text)));
+    const extra = src.filter(i => !map.has(norm(i.text)));
 
     // datos distintos o incompletos
     const diffs = [];
-    items.forEach(it => {
+    src.forEach(it => {
       const p = map.get(norm(it.text)); if (!p) return;
       const ch = [];
       if (p.kakera && digitsOnly(p.kakera) !== digitsOnly(it.kakera)) ch.push({ f: 'kakera', t: `💎 ${it.kakera || '—'} → ${p.kakera}` });
@@ -2960,7 +3405,7 @@ function escapeHTML(value) {
     });
 
     // orden
-    const pageKeys = items.filter(i => map.has(norm(i.text))).map(i => norm(i.text));
+    const pageKeys = src.filter(i => map.has(norm(i.text))).map(i => norm(i.text));
     const pastedKeys = order.filter(k => inPage.has(k));
 
     const box = document.getElementById('verifyResults');
@@ -2973,7 +3418,7 @@ function escapeHTML(value) {
     if (allGood) {
       html += `<div class="vok">✓ La página coincide con lo que pegaste (${pastedKeys.length} personajes)</div>`;
     } else {
-      html += `<div class="hint" style="margin-top:6px">Pegados: ${map.size} · Página: ${items.length}</div>
+      html += `<div class="hint" style="margin-top:6px">Pegados: ${map.size} · Página: ${src.length}</div>
       <div class="vcols">
         <div class="vbox"><h3>Faltan en la página (${verifyMissing.length})</h3>
           <div class="vlist">${verifyMissing.map(p => `<span>${escapeHTML(p.text)}</span>`).join('') || '<span class="hint">Ninguno</span>'}</div>
@@ -2994,15 +3439,25 @@ function escapeHTML(value) {
 
     document.getElementById('vCopyMissing')?.addEventListener('click', () => copyText(verifyMissing.map(p => p.text).join('\n')));
     document.getElementById('vAddMissing')?.addEventListener('click', () => {
-      verifyMissing.forEach(p => items.push({ id: nextId++, ...p }));
-      render(); runVerify(); toast('Personajes añadidos.');
+      if (verifyTarget === 'wish') {
+        verifyMissing.forEach(p => wishlist.push({
+          id: nextWishId++, text: p.text, image: p.image || '', kakera: p.kakera || '', rank: p.rank || '',
+          series: p.series || '', tags: [], value: '', starwish: !!p.starwish
+        }));
+        saveItems(); renderWishlist();
+        runVerify(); toast('Deseados añadidos.');
+      } else {
+        verifyMissing.forEach(p => items.push({ id: nextId++, text: p.text, image: p.image || '', kakera: p.kakera || '', rank: p.rank || '', series: p.series || '', tags: [], value: '', selected: false }));
+        render(); runVerify(); toast('Personajes añadidos.');
+      }
     });
     document.getElementById('vDelExtra')?.addEventListener('click', () => {
       const ids = [...box.querySelectorAll('.vx:checked')].map(c => Number(c.value));
       if (!ids.length) return toast('No hay personajes seleccionados.');
-      if (!ask(`¿Eliminar ${ids.length} personajes de la página?`)) return;
-      items = items.filter(i => !ids.includes(i.id));
-      render(); runVerify(); toast('Personajes eliminados.');
+      if (!ask(`¿Eliminar ${ids.length} personajes de ${verifyTarget === 'wish' ? 'Deseados' : 'la página'}?`)) return;
+      if (verifyTarget === 'wish') { wishlist = wishlist.filter(i => !ids.includes(i.id)); saveItems(); renderWishlist(); }
+      else { items = items.filter(i => !ids.includes(i.id)); render(); }
+      runVerify(); toast('Personajes eliminados.');
     });
     document.getElementById('vApplyDiff')?.addEventListener('click', () => {
       const ids = new Set([...box.querySelectorAll('.vd:checked')].map(c => Number(c.value)));
@@ -3013,7 +3468,9 @@ function escapeHTML(value) {
         n++;
       });
       if (!n) return toast('No hay personajes seleccionados.');
-      render(); runVerify(); toast(`${n} tarjetas actualizadas.`);
+      if (verifyTarget === 'wish') { saveItems(); renderWishlist(); }
+      else render();
+      runVerify(); toast(`${n} tarjetas actualizadas.`);
     });
   }
   document.getElementById('verifyRunBtn').addEventListener('click', runVerify);
@@ -3174,7 +3631,11 @@ function escapeHTML(value) {
   try { hiddenTiers = new Set(JSON.parse(localStorage.getItem('mudae-hidden-v2') || '[]')); } catch (e) {}
   function applyFilter() {
     const q = searchFilterMode ? $('filterInput').value.trim().toLowerCase() : '';
-    const hide = it => !it || (!!q && !it.text.toLowerCase().includes(q)) || hiddenTiers.has('k:' + tierOf(it)) || hiddenTiers.has('r:' + rankTier(it)) || (seriesSel.size > 0 && !seriesSel.has(serKey(it)));
+    const hide = it => !it
+      || (!!q && !(it.text || '').toLowerCase().includes(q) && !(it.series || '').toLowerCase().includes(q))
+      || hiddenTiers.has('k:' + tierOf(it)) || hiddenTiers.has('r:' + rankTier(it))
+      || (seriesSel.size > 0 && !seriesSel.has(serKey(it)))
+      || (tagSel.size > 0 && !(it.tags || []).some(t => tagSel.has(t)));
     document.querySelectorAll('#list .item').forEach(c => {
       if (c.classList.contains('group')) {
         const g = groupMap.get(Number(c.dataset.id));
@@ -3198,7 +3659,7 @@ function escapeHTML(value) {
     const total = items.length;
     const shown = [...document.querySelectorAll('#list .item')].filter(c => !c.hidden).reduce((a, c) => a + (c.classList.contains('group') ? Number(c.dataset.vis || c.dataset.n) : 1), 0);
     const filtered = hiddenTiers.size > 0 || $('filterInput').value.trim();
-    return `<span class="lbl">Mostrando </span><b>${shown}</b> de ${total}${seriesSel.size ? ` · ${seriesSel.size} serie${seriesSel.size > 1 ? 's' : ''}` : ''}${hiddenTiers.size ? ` · ${hiddenTiers.size} oculto${hiddenTiers.size > 1 ? 's' : ''}` : ''}`;
+    return `<span class="lbl">Mostrando </span><b>${shown}</b> de ${total}${seriesSel.size ? ` · ${seriesSel.size} serie${seriesSel.size > 1 ? 's' : ''}` : ''}${tagSel.size ? ` · ${tagSel.size} etiqueta${tagSel.size > 1 ? 's' : ''}` : ''}${hiddenTiers.size ? ` · ${hiddenTiers.size} oculto${hiddenTiers.size > 1 ? 's' : ''}` : ''}`;
   }
   function updateTierSummary() { const el = $('tierSum'); if (el) el.innerHTML = tierSummaryHTML(); }
   function renderTierBar() {
@@ -3313,6 +3774,56 @@ function escapeHTML(value) {
     seriesQuery = e.target.value; renderSeriesList();
   });
   renderSeriesBar();
+
+  // --- FILTRO POR ETIQUETAS (Principal) ---
+  let advOpen = store0.get('mudae-adv-open') === '1';
+  const tagSel = new Set();
+  function tagCounts() {
+    const m = new Map();
+    items.forEach(i => (i.tags || []).forEach(t => m.set(t, (m.get(t) || 0) + 1)));
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es', { sensitivity: 'base' }));
+  }
+  function advSummary() {
+    return tagSel.size ? `<b>${tagSel.size}</b> etiqueta${tagSel.size > 1 ? 's' : ''}` : 'Todas';
+  }
+  function renderAdvBar() {
+    const bar = $('advBar'); if (!bar) return;
+    [...tagSel].forEach(t => { if (!items.some(i => (i.tags || []).includes(t))) tagSel.delete(t); });
+    const tags = tagCounts();
+    bar.innerHTML = `<div class="fpanel${advOpen ? ' open' : ''}" id="advPanel">
+      <button class="fhead" id="advToggle" aria-expanded="${advOpen}">
+        <span>🏷️ Filtrar por etiqueta</span>
+        <span class="fsum" id="advSum">${advSummary()}</span>
+        <span class="chev">▾</span></button>
+      <div class="fbody" ${advOpen ? '' : 'hidden'}>
+        ${tags.length
+          ? `<div class="tagfilter">${tags.map(([t, n]) => `<button class="tfchip${tagSel.has(t) ? ' on' : ''}" data-tag="${escapeHTML(t)}" aria-pressed="${tagSel.has(t)}" title="Mostrar solo personajes con #${escapeHTML(t)}">#${escapeHTML(t)} <span class="n">${n}</span></button>`).join('')}</div>
+             <div class="adv-row" style="margin-top:8px"><button class="fl" id="advClear" ${tagSel.size ? '' : 'hidden'}>Limpiar etiquetas</button><span class="hint">Se muestran los personajes que tengan al menos una etiqueta elegida.</span></div>`
+          : '<div class="adv-empty hint">Aún no hay etiquetas. Añádelas con el botón ✏️ de cada tarjeta.</div>'}
+      </div></div>`;
+  }
+  $('advBar').addEventListener('click', e => {
+    if (e.target.closest('#advToggle')) {
+      advOpen = !advOpen; store0.set('mudae-adv-open', advOpen ? '1' : '0');
+      togglePanel($('advPanel'), advOpen, $('advToggle')); return;
+    }
+    if (e.target.closest('#advClear')) { tagSel.clear(); renderAdvBar(); applyFilter(); return; }
+    const chip = e.target.closest('[data-tag]'); if (!chip) return;
+    const t = chip.dataset.tag;
+    if (tagSel.has(t)) tagSel.delete(t); else tagSel.add(t);
+    renderAdvBar(); applyFilter();
+  });
+  renderAdvBar();
+
+  $('clearFiltersBtn').addEventListener('click', () => {
+    $('filterInput').value = '';
+    hiddenTiers.clear();
+    seriesSel.clear();
+    tagSel.clear();
+    try { localStorage.setItem('mudae-hidden-v2', '[]'); } catch (e) {}
+    renderTierBar(); renderSeriesBar(); renderAdvBar(); applyFilter();
+    toast('Filtros y búsqueda limpiados.');
+  });
 
   // --- ANIMACIONES: abrir/cerrar paneles de filtros y apartados del tutorial ---
   const animOn = () => !document.body.classList.contains('no-ui-anim') && !window.matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -3542,13 +4053,16 @@ function escapeHTML(value) {
   applyFx();
 
   // Opciones generales (tarjetas, animaciones, confirmaciones)
-  const OPT_DEFAULTS = { ui: true, names: true, rank: true, ka: true, actions: false, confirm: true };
+  const OPT_DEFAULTS = { ui: true, names: true, rank: true, ka: true, series: true, tags: true, actions: false, smooth: true, pocketAuto: true, rememberTab: false, confirm: true };
   const opts = { ...OPT_DEFAULTS };
   try { Object.assign(opts, JSON.parse(store.get('mudae-opts') || '{}')); } catch (e) {}
   function applyOpts() {
     const c = document.body.classList;
     c.toggle('no-ui-anim', !opts.ui); c.toggle('hide-names', !opts.names);
-    c.toggle('hide-rank', !opts.rank); c.toggle('hide-ka', !opts.ka); c.toggle('show-actions', !!opts.actions);
+    c.toggle('hide-rank', !opts.rank); c.toggle('hide-ka', !opts.ka);
+    c.toggle('hide-series', !opts.series); c.toggle('hide-tags', !opts.tags);
+    c.toggle('show-actions', !!opts.actions); c.toggle('no-flip', !opts.smooth);
+    smoothDrag = !!opts.smooth;
     document.querySelectorAll('input[data-opt]').forEach(i => { i.checked = !!opts[i.dataset.opt]; });
   }
   document.querySelectorAll('input[data-opt]').forEach(i => i.addEventListener('change', () => {
@@ -3611,9 +4125,9 @@ function escapeHTML(value) {
 
     document.addEventListener('touchstart', e => {
       lastTouch = Date.now();
-      const c = e.touches.length === 1 && e.target.closest('.item[draggable="true"]');
+      const c = e.touches.length === 1 && e.target.closest('.item[draggable="true"], .pocket-card[draggable="true"]');
       if (!c || e.target.closest('button')) return;
-      src = c; box = c.closest('#list, #viewLists, #wishGrid');
+      src = c; box = c.closest('#list, #viewLists, #wishGrid, #pocketGrid') || c.parentElement;
       sx = px = e.touches[0].clientX; sy = py = e.touches[0].clientY;
       timer = setTimeout(begin, 300);
     }, { passive: true });
@@ -4166,7 +4680,8 @@ function escapeHTML(value) {
     if (!valid.length) return toast('Ya están en el bolsillo.');
     valid.forEach(id => { const it = getItem(id); if (it) it.selected = false; });
     pocket.push(...valid);
-    render();
+    if (groupMode) render();
+    else { removeMainCardsToPocket(valid); saveItems({ views: false }); }
     toast(valid.length === 1 ? `🎒 "${getItem(valid[0]).text}" al bolsillo` : `🎒 ${valid.length} personajes al bolsillo`);
   }
   function renderPocket() {
@@ -4200,8 +4715,10 @@ function escapeHTML(value) {
   pocketOpenTab.addEventListener('click', () => { pocketCollapsed = false; syncPocketCollapsed(); });
   $('pocketClearBtn').addEventListener('click', () => {
     if (!pocket.length) return toast('El bolsillo ya está vacío.');
+    const ids = pocket.slice();
     pocket = [];
-    render();
+    if (groupMode) render();
+    else { restorePocketToMain(ids); saveItems({ views: false }); }
     toast('Bolsillo vaciado: personajes devueltos a Principal.');
   });
   function addSelectedToPocket() {
@@ -4222,7 +4739,8 @@ function escapeHTML(value) {
     if (rm) {
       const id = Number(rm.dataset.pkRm);
       pocket = pocket.filter(x => x !== id);
-      render();
+      if (groupMode) render();
+      else { restorePocketToMain([id]); saveItems({ views: false }); }
       return;
     }
   });
@@ -4264,7 +4782,7 @@ function escapeHTML(value) {
       if (!incoming.length) return;
       e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move';
       el.classList.add('over');
-      if (autoExpand && pocketCollapsed && !pocketAutoOpenTimer) {
+      if (autoExpand && opts.pocketAuto && pocketCollapsed && !pocketAutoOpenTimer) {
         pocketAutoOpenTimer = setTimeout(() => { pocketAutoOpenTimer = null; pocketCollapsed = false; syncPocketCollapsed(); }, 280);
       }
     });
@@ -4323,7 +4841,7 @@ function escapeHTML(value) {
     const q = ($('wishSearch').value || '').trim().toLowerCase();
     return wishlist.filter(w => {
       if (wishOnlyStarwish && !w.starwish) return false;
-      if (q && !(w.text || '').toLowerCase().includes(q) && !(w.series || '').toLowerCase().includes(q)) return false;
+      if (q && !(w.text || '').toLowerCase().includes(q) && !(w.series || '').toLowerCase().includes(q) && !(w.tags || []).some(t => t.toLowerCase().includes(q))) return false;
       return true;
     });
   }
@@ -4347,7 +4865,7 @@ function escapeHTML(value) {
             <button class="card-btn" data-wact="edit" data-wid="${w.id}" title="Editar">✏️</button>
             <button class="card-btn" data-wact="del" data-wid="${w.id}" title="Quitar de deseados">✖</button>
           </div>
-          <div class="item-name" title="${escapeHTML(w.text)}">${escapeHTML(w.text) || 'Sin nombre'}${w.series ? `<span class="ser" title="${escapeHTML(w.series)}">📚 ${escapeHTML(w.series)}</span>` : ''}</div>
+          <div class="item-name" title="${escapeHTML(w.text)}">${escapeHTML(w.text) || 'Sin nombre'}${w.series ? `<span class="ser" title="${escapeHTML(w.series)}">📚 ${escapeHTML(w.series)}</span>` : ''}${tagsHTML(w)}</div>
         </div>
         ${sparksHTML(w)}
       </article>`;
@@ -4408,19 +4926,27 @@ function escapeHTML(value) {
   $('wishSort').addEventListener('change', e => {
     const c = e.target.value;
     if (c === 'manual') return;
+    const serCount = new Map();
+    wishlist.forEach(w => { const k = normName(w.series); serCount.set(k, (serCount.get(k) || 0) + 1); });
     wishlist.sort((a, b) => {
       const nA = (a.text || '').toLowerCase(), nB = (b.text || '').toLowerCase();
       const kA = num(a.kakera), kB = num(b.kakera);
       const rA = a.rank ? num(a.rank) : Infinity, rB = b.rank ? num(b.rank) : Infinity;
+      const sA = normName(a.series), sB = normName(b.series);
+      const byName = () => nA.localeCompare(nB, 'es', { sensitivity: 'base' });
       switch (c) {
-        case 'starwish': return (b.starwish ? 1 : 0) - (a.starwish ? 1 : 0) || kB - kA;
-        case 'az': return nA.localeCompare(nB);
-        case 'za': return nB.localeCompare(nA);
-        case 'kakera-desc': return kB - kA;
-        case 'kakera-asc': return kA - kB;
-        case 'rank-asc': return rA - rB;
-        case 'rank-desc': return rA === rB ? 0 : rA === Infinity ? 1 : rB === Infinity ? -1 : rB - rA;
-        case 'series-az': return (a.series || 'zzz').localeCompare(b.series || 'zzz', 'es', { sensitivity: 'base' });
+        case 'starwish': return (b.starwish ? 1 : 0) - (a.starwish ? 1 : 0) || kB - kA || byName();
+        case 'starwish-last': return (a.starwish ? 1 : 0) - (b.starwish ? 1 : 0) || kB - kA || byName();
+        case 'az': return byName();
+        case 'za': return nB.localeCompare(nA, 'es', { sensitivity: 'base' });
+        case 'kakera-desc': return kB - kA || byName();
+        case 'kakera-asc': return kA - kB || byName();
+        case 'rank-asc': return rA - rB || byName();
+        case 'rank-desc': return (rA === rB ? 0 : rA === Infinity ? 1 : rB === Infinity ? -1 : rB - rA) || byName();
+        case 'series-az': return (a.series || 'zzz').localeCompare(b.series || 'zzz', 'es', { sensitivity: 'base' }) || byName();
+        case 'series-za': return (b.series || '').localeCompare(a.series || '', 'es', { sensitivity: 'base' }) || byName();
+        case 'series-desc': return (serCount.get(sB) || 0) - (serCount.get(sA) || 0) || (a.series || 'zzz').localeCompare(b.series || 'zzz', 'es', { sensitivity: 'base' }) || byName();
+        case 'series-asc': return (serCount.get(sA) || 0) - (serCount.get(sB) || 0) || (a.series || 'zzz').localeCompare(b.series || 'zzz', 'es', { sensitivity: 'base' }) || byName();
         default: return 0;
       }
     });
@@ -4464,7 +4990,7 @@ function escapeHTML(value) {
       }
     } else if (act === 'claim') {
       if (!items.some(i => normName(i.text) === normName(w.text))) {
-        items.push({ id: nextId++, text: w.text, image: w.image, kakera: w.kakera, rank: w.rank, series: w.series, value: w.value || '', selected: false });
+        items.push({ id: nextId++, text: w.text, image: w.image, kakera: w.kakera, rank: w.rank, series: w.series, tags: [...(w.tags || [])], value: w.value || '', selected: false });
       }
       wishlist = wishlist.filter(x => x.id !== id);
       render(); renderWishlist();
