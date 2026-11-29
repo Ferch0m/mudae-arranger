@@ -1,0 +1,567 @@
+// ===== Pruebas automáticas (mismo código que mudae-tests.js) =====
+window.runMudaeTests = async function (opts = {}) {
+  const PFX = '🧪TEST ';
+  const $ = id => document.getElementById(id);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const rows = []; let ok = 0, fail = 0, skip = 0;
+  const rec = (g, n, st, info = '') => { rows.push({ grupo: g, prueba: n, estado: st, detalle: info }); if (st === 'OK') ok++; else if (st === 'FALLA') fail++; else skip++; };
+  const check = (g, n, cond, info = '') => rec(g, n, cond ? 'OK' : 'FALLA', cond ? '' : String(info));
+  const skipT = (g, n, why) => rec(g, n, 'OMITIDA', why);
+  const safe = async (g, n, fn) => { try { await fn(); } catch (e) { rec(g, n, 'FALLA', 'Error: ' + (e && e.message || e)); } };
+
+  // --- entorno: respuestas automáticas a confirm/prompt y portapapeles capturado ---
+  const origConfirm = window.confirm, origPrompt = window.prompt;
+  const keep = opts.keep !== undefined ? !!opts.keep : origConfirm.call(window, '¿Quieres CONSERVAR los personajes y listas de prueba al terminar para verlos tú mismo?\n\nAceptar = conservar (página principal y pestaña Listas)\nCancelar = borrarlos al terminar');
+  const clipDesc = Object.getOwnPropertyDescriptor(Navigator.prototype, 'clipboard');
+  let clip = null, nextPrompt = null;
+  window.confirm = () => true;
+  window.prompt = () => nextPrompt;
+  try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { clip = t; } } }); } catch (e) {}
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fxOff = [...document.body.classList].filter(c => c.startsWith('fx-'));
+  const noAnim = reduce || fxOff.length ? (reduce ? 'movimiento reducido activado' : 'efectos desactivados en Configuración (' + fxOff.join(', ') + ')') : '';
+  const cards = () => [...document.querySelectorAll('#list .item')];
+  const byName = n => cards().find(c => c.querySelector('.item-name').title === n);
+  const cs = (el, ps) => getComputedStyle(el, ps || null);
+  const anim = (el, ps) => cs(el, ps).animationName || '';
+  const tab = t => { document.querySelector(`.tab[data-tab="${t}"]`).click(); return sleep(60); };
+  const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+  const TEST_IMG = 'https://picsum.photos/id/237/536/354'; // imagen de las tarjetas de prueba
+  async function addChar(o) {
+    $('addManualQuickBtn').click(); await sleep(25);
+    $('editName').value = o.name; $('editKakera').value = o.kakera ?? ''; $('editRank').value = o.rank ?? '';
+    $('editSeries').value = o.series ?? ''; $('editImage').value = o.image ?? TEST_IMG; $('editValue').value = o.value ?? '';
+    $('saveEditBtn').click(); await sleep(25);
+    return byName(o.name);
+  }
+  async function deleteCard(c) {
+    c.querySelector('[data-action="open-edit"]').click(); await sleep(15);
+    $('deleteInModalBtn').click(); await sleep(15);
+  }
+  async function cleanup() {
+    await tab('lists');
+    for (let g = 0; g < 50; g++) { const b = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX)); if (!b) break; b.querySelector('[data-lact="delete"]').click(); await sleep(20); }
+    await tab('main');
+    for (let g = 0; g < 300; g++) { const c = cards().find(x => x.querySelector('.item-name').title.startsWith(PFX)); if (!c) break; await deleteCard(c); }
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+  }
+
+  async function showcase(name, prefix) {
+    await tab('lists');
+    $('newListName').value = PFX + name; $('newListBtn').click(); await sleep(40);
+    const sec = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX + name));
+    if (!sec) return;
+    $('targetList').value = sec.dataset.list;
+    const ids = cards().filter(c => c.querySelector('.item-name').title.startsWith(PFX + prefix)).map(c => c.dataset.id);
+    for (const id of ids) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(12); } }
+    await tab('main');
+  }
+  window.mudaeLimpiarPruebas = async () => { const c = window.confirm; window.confirm = () => true; try { await cleanup(); console.log('🧹 Personajes y listas de prueba borrados.'); } finally { window.confirm = c; } };
+
+  console.log('%c🧪 Iniciando validaciones…', 'font-weight:bold;font-size:14px');
+  await cleanup(); // restos de ejecuciones anteriores
+  if (cards().some(c => c.hidden)) console.warn('Hay filtros activos: algunas pruebas de filtros se omitirán.');
+
+  // ================= 1. ESTRUCTURA =================
+  const need = ['addManualQuickBtn', 'bulkText', 'importBtn', 'editName', 'editKakera', 'editRank', 'editSeries', 'editImage', 'editValue', 'saveEditBtn', 'deleteInModalBtn',
+    'newListName', 'newListBtn', 'targetList', 'poolGrid', 'listsBox', 'verifyBtn', 'verifyBackdrop', 'sizeRange', 'selCopyBtn', 'selSeriesBtn', 'seriesList', 'tierBar', 'groupBtn', 'runTestsBtn', 'testBackdrop', 'testMode'];
+  need.forEach(id => check('Estructura', '#' + id + ' existe', !!$(id), 'no se encontró'));
+  check('Estructura', 'se quitó el orden global de listas', !$('listOrderSelect'));
+  ['main', 'lists', 'tutorial'].forEach(t => check('Estructura', 'pestaña ' + t, !!document.querySelector(`.tab[data-tab="${t}"]`)));
+
+  await safe('Historial', 'deshacer y rehacer describen la acción', async () => {
+    await tab('main');
+    const name = PFX + 'Historial';
+    const card = await addChar({ name });
+    if (!card) return check('Historial', 'crear personaje de prueba', false, 'no se creó');
+    $('undoBtn').click(); await sleep(30);
+    check('Historial', 'deshacer identifica el personaje añadido',
+      $('toast').textContent === `Deshecho: se añadió «${name}» a Principal.` && !byName(name), $('toast').textContent);
+    $('redoBtn').click(); await sleep(30);
+    check('Historial', 'rehacer identifica el personaje añadido',
+      $('toast').textContent === `Rehecho: se añadió «${name}» a Principal.` && !!byName(name), $('toast').textContent);
+    $('undoBtn').click(); await sleep(30);
+    check('Historial', 'la prueba deja el personaje fuera de Principal', !byName(name));
+  });
+
+  await safe('Selectores', 'menús filtrables de perfil y orden', async () => {
+    const profile = $('profileSelect');
+    const profileUI = profile && profile.parentElement;
+    const profileSearch = profileUI && profileUI.querySelector('.select-search');
+    const profileTrigger = profileUI && profileUI.querySelector('.select-trigger');
+    check('Selectores', 'perfil usa el menú visual', !!profileSearch && !!profileTrigger);
+    if (profileSearch && profileTrigger) {
+      profileTrigger.click();
+      profileSearch.value = profile.options[profile.selectedIndex]?.textContent.trim().split(/\s+/).slice(1).join(' ').toLowerCase() || '';
+      profileSearch.dispatchEvent(new Event('input', { bubbles: true }));
+      check('Selectores', 'perfil permite filtrar opciones', [...profileUI.querySelectorAll('.select-option:not([hidden])')].some(option => option.dataset.value === profile.value));
+      profileTrigger.click();
+    }
+
+    const sort = $('sortSelect');
+    const sortUI = sort && sort.parentElement;
+    const sortSearch = sortUI && sortUI.querySelector('.select-search');
+    const sortTrigger = sortUI && sortUI.querySelector('.select-trigger');
+    check('Selectores', 'orden usa el menú visual', !!sortSearch && !!sortTrigger);
+    if (sortSearch && sortTrigger) {
+      sortTrigger.click();
+      sortSearch.value = 'kakera';
+      sortSearch.dispatchEvent(new Event('input', { bubbles: true }));
+      check('Selectores', 'orden permite filtrar opciones', sortUI.querySelectorAll('.select-option:not([hidden])').length === 2);
+      sortTrigger.click();
+    }
+
+    await tab('wishlist');
+    const wishSort = $('wishSort');
+    const wishUI = wishSort && wishSort.parentElement;
+    const wishSearch = wishUI && wishUI.querySelector('.select-search');
+    const wishTrigger = wishUI && wishUI.querySelector('.select-trigger');
+    check('Selectores', 'orden de Deseados tiene buscador compacto', !!wishSearch && !!wishTrigger);
+    if (wishSearch && wishTrigger) {
+      wishTrigger.click();
+      check('Selectores', 'buscador de orden no se estira verticalmente', wishSearch.getBoundingClientRect().height <= 40, wishSearch.getBoundingClientRect().height);
+      check('Selectores', 'barra de Deseados se eleva solo con el menú abierto', document.querySelector('.wish-topbar').classList.contains('select-layer-open'));
+      wishTrigger.click();
+      check('Selectores', 'barra de Deseados baja al cerrar el menú', !document.querySelector('.wish-topbar').classList.contains('select-layer-open'));
+    }
+    await tab('main');
+  });
+
+  // ================= 2. CREAR / EDITAR PERSONAJES =================
+  await safe('Personajes', 'crear manual', async () => {
+    const c = await addChar({ name: PFX + 'Alfa', kakera: '1,234', rank: '4567', series: 'Serie Uno', image: TEST_IMG, value: '77' });
+    check('Personajes', 'la tarjeta aparece', !!c);
+    check('Personajes', 'kakera con separador de miles', c && c.querySelector('.badge.kakera').textContent.includes('1,234'), c && c.querySelector('.badge.kakera').textContent);
+    check('Personajes', 'rank con #', c && c.querySelector('.badge.rank').textContent.includes('#4,567'), c && c.querySelector('.badge.rank').textContent);
+    check('Personajes', 'la serie se ve en la tarjeta', c && !!c.querySelector('.ser') && c.querySelector('.ser').textContent.includes('Serie Uno'));
+    check('Personajes', 'imagen asignada', c && !!c.querySelector('img'));
+    const imageWrap = c && c.querySelector('.image-wrap');
+    const cardRect = c && c.getBoundingClientRect();
+    const imageRect = imageWrap && imageWrap.getBoundingClientRect();
+    check('Personajes', 'imagen alineada al borde de la tarjeta', !!imageWrap && Math.abs(imageRect.left - cardRect.left) < 1 && Math.abs(imageRect.width - cardRect.width) < 1 && cs(imageWrap).borderRadius === cs(c).borderRadius);
+    c.querySelector('[data-action="open-edit"]').click(); await sleep(15);
+    check('Personajes', 'editar: nombre persiste', $('editName').value === PFX + 'Alfa');
+    check('Personajes', 'editar: serie persiste', $('editSeries').value === 'Serie Uno', $('editSeries').value);
+    check('Personajes', 'editar: número de imagen persiste', $('editValue').value === '77');
+    check('Personajes', 'sugerencias de serie (datalist)', !![...document.querySelectorAll('#seriesOptions option')].find(o => o.value === 'Serie Uno'));
+    $('editSeries').value = 'Serie Dos'; $('saveEditBtn').click(); await sleep(25);
+    const c2 = byName(PFX + 'Alfa');
+    check('Personajes', 'cambiar la serie funciona', c2 && c2.querySelector('.ser').textContent.includes('Serie Dos'));
+    check('Personajes', 'la serie nueva aparece en el filtro de series', $('seriesList').textContent.includes('Serie Dos'));
+    c2.querySelector('[data-action="open-edit"]').click(); await sleep(15);
+    $('editSeries').value = ''; $('saveEditBtn').click(); await sleep(25);
+    check('Personajes', 'quitar la serie funciona', !byName(PFX + 'Alfa').querySelector('.ser'));
+  });
+  await safe('Personajes', 'añadir sin guardar y borrar', async () => {
+    const before = cards().length;
+    $('addManualQuickBtn').click(); await sleep(25);
+    check('Personajes', 'el modal de añadir se abre', $('editModalBackdrop').classList.contains('open'));
+    $('deleteInModalBtn').click(); await sleep(25);
+    check('Personajes', 'eliminar desde el modal', cards().length === before, `antes ${before}, ahora ${cards().length}`);
+  });
+  await safe('Personajes', 'importar texto', async () => {
+    $('bulkText').value = `${PFX}Imp1 - Serie Imp 120 ka\n#2,500 - ${PFX}Imp2 345 ka - ${TEST_IMG}`;
+    $('importBtn').click(); await sleep(60);
+    check('Personajes', 'importa 2 personajes', !!byName(PFX + 'Imp1') && !!byName(PFX + 'Imp2'));
+    const c = byName(PFX + 'Imp2');
+    check('Personajes', 'importa rank y kakera', c && c.querySelector('.badge.rank')?.textContent.includes('2,500') && c.querySelector('.badge.kakera')?.textContent.includes('345'));
+  });
+
+  // ================= 3. BRILLOS (kakera) =================
+  const KT = [[0, 0], [99, 0], [100, 1], [199, 1], [200, 2], [299, 2], [300, 3], [399, 3], [400, 4], [499, 4], [500, 5], [599, 5], [600, 6], [699, 6], [700, 7], [799, 7], [800, 8], [899, 8], [900, 9], [1500, 9]];
+  for (const [k, t] of KT) await addChar({ name: `${PFX}K${k}`, kakera: String(k), rank: '' });
+  KT.forEach(([k, t]) => {
+    const c = byName(`${PFX}K${k}`), m = c && (c.className.match(/tier-(\d)/) || [])[1];
+    check('Brillos', `${k} kakera → nivel ${t}`, c && (Number(m || 0) === t), `clase: ${c && c.className}`);
+  });
+  // La ventana principal solo anima las tarjetas cercanas a la pantalla: hay que acercarlas antes de medir sus efectos
+  const reveal = async c => { if (c && c.scrollIntoView) { c.scrollIntoView({ block: 'center' }); await sleep(120); } };
+  for (let t = 1; t <= 9; t++) {
+    const c = byName(`${PFX}K${t * 100}`); if (!c) continue;
+    await reveal(c);
+    const g = `Efectos nivel ${t}`;
+    check(g, 'borde/halo', cs(c).boxShadow !== 'none');
+    check(g, 'insignia 💎 coloreada', cs(c.querySelector('.badge.kakera')).backgroundColor !== 'rgba(12, 10, 22, 0.769)');
+    if (noAnim) { skipT(g, 'animaciones', noAnim); continue; }
+    if (t >= 2) check(g, 'aura que respira', anim(c, '::before').includes('kbreathe'), anim(c, '::before'));
+    if (t >= 4) check(g, 'destello diagonal', anim(c.querySelector('.image-wrap'), '::after').includes('kstreak'));
+    if (t >= 6) check(g, 'reflejo en la insignia', anim(c.querySelector('.badge.kakera')).includes('kshine'));
+    if (t === 7) check(g, 'chispitas titilando', anim(c.querySelector('.image-wrap'), '::before').includes('ktwinkle'));
+    if (t === 8) check(g, '5 estrellas', c.querySelectorAll('.sparks i.star').length === 5, c.querySelectorAll('.sparks i.star').length);
+    if (t === 9) check(g, '18 brasas', c.querySelectorAll('.sparks i:not(.star)').length === 18, c.querySelectorAll('.sparks i:not(.star)').length);
+    if (t < 8) check(g, 'sin partículas', !c.querySelector('.sparks i'));
+  }
+
+  // ================= 4. RANK =================
+  const RT = [[1, 1], [10, 1], [11, 2], [100, 2], [101, 3], [500, 3], [501, 4], [1000, 4], [1001, 5], [5000, 5], [5001, 6], [15000, 6], [15001, 7], [40000, 7], [40001, 8], [80000, 8], [80001, 9], [120000, 9], [120001, 10], [152836, 10]];
+  for (const [r] of RT) await addChar({ name: `${PFX}R${r}`, rank: String(r), kakera: '' });
+  RT.forEach(([r, t]) => {
+    const c = byName(`${PFX}R${r}`), m = c && (c.className.match(/rk-(\d+)/) || [])[1];
+    check('Rank', `rank ${r.toLocaleString('en')} → nivel ${t}`, c && Number(m) === t, `clase: ${c && c.className}`);
+  });
+  const rankRep = { 1: 1, 2: 11, 3: 101, 4: 501, 5: 1001, 6: 5001, 7: 15001, 8: 40001, 9: 80001, 10: 120001 };
+  for (const t of Object.keys(rankRep).map(Number)) {
+    const c = byName(`${PFX}R${rankRep[t]}`); if (!c) continue;
+    await reveal(c);
+    const b = c.querySelector('.badge.rank'), g = `Efectos rank ${t}`;
+    check(g, 'insignia con tooltip «Top %»', /Top/.test(b.title), b.title);
+    check(g, 'borde fino', parseFloat(cs(b).borderTopWidth) > 0, cs(b).borderTopWidth);
+    if (t === 5) check(g, 'fondo tintado', cs(b).backgroundColor !== 'rgba(12, 10, 22, 0.769)', cs(b).backgroundColor);
+    if (t === 3 || t === 4) check(g, 'resplandor fijo', cs(b).boxShadow !== 'none');
+    if (noAnim) { if (t <= 2) skipT(g, 'animaciones', noAnim); continue; }
+    if (t === 1) { check(g, 'pulso de luz', anim(b).includes('rkpulse'), anim(b)); check(g, 'chispas alrededor', b.querySelectorAll('.rs').length > 0); }
+    if (t === 2) { check(g, 'pulso de luz', anim(b).includes('rkpulse'), anim(b)); check(g, 'punto que orbita', anim(b, '::after').includes('rorbit'), anim(b, '::after')); }
+  }
+  check('Rank', 'tutorial menciona niveles de rank', $('viewTutorial').textContent.includes('Mítico') && $('viewTutorial').textContent.includes('Wey quien eres'));
+  check('Brillos', 'tutorial menciona niveles de brillo', $('viewTutorial').textContent.includes('Ópalo') && $('viewTutorial').textContent.includes('Rubí'));
+
+  if (keep) { await safe('Demo', 'listas de ejemplo', async () => { await showcase('Demo brillos', 'K'); await showcase('Demo rank', 'R'); }); }
+
+  // ================= 5. SELECCIÓN, COPIAR Y SERIE MASIVA =================
+  await safe('Selección', 'copiar con « - »', async () => {
+    byName(PFX + 'K100').click(); await sleep(20); byName(PFX + 'K200').click(); await sleep(20);
+    check('Selección', 'aparece Copiar seleccionados', !$('selCopyBtn').hidden);
+    clip = null; $('selCopyBtn').click(); await sleep(30);
+    check('Selección', 'nombres separados por « $ »', clip === `${PFX}K100 $${PFX}K200`, JSON.stringify(clip));
+    nextPrompt = 'Serie Masiva'; $('selSeriesBtn').click(); await sleep(30);
+    check('Selección', 'asignar serie a seleccionados', byName(PFX + 'K100')?.querySelector('.ser')?.textContent.includes('Serie Masiva') && byName(PFX + 'K200')?.querySelector('.ser')?.textContent.includes('Serie Masiva'));
+    byName(PFX + 'K100').click(); await sleep(15); byName(PFX + 'K200').click(); await sleep(15);
+  });
+
+  // ================= 6. FILTROS =================
+  await safe('Filtros', 'ocultar y mostrar por brillo', async () => {
+    if (cards().some(c => c.hidden)) return skipT('Filtros', 'brillo', 'hay filtros activos');
+    const chip = document.querySelector('#tierBar [data-key="k:tier-3"]');
+    if (!chip) return skipT('Filtros', 'brillo', 'no encontré el botón del filtro');
+    chip.click(); await sleep(40);
+    check('Filtros', 'oculta el nivel 3', cards().filter(c => /tier-3\b/.test(c.className)).every(c => c.hidden) && !byName(PFX + 'K100').hidden);
+    document.querySelector('#tierBar [data-key="k:tier-3"]').click(); await sleep(40);
+    check('Filtros', 'vuelve a mostrarlo', cards().every(c => !c.hidden));
+    const r = document.querySelector('#tierBar [data-key="r:1"]');
+    if (r) { r.click(); await sleep(40); check('Filtros', 'oculta rank 1', cards().filter(c => /rk-1\b/.test(c.className)).every(c => c.hidden)); document.querySelector('#tierBar [data-key="r:1"]').click(); await sleep(40); check('Filtros', 'rank 1 vuelve', cards().every(c => !c.hidden)); }
+  });
+  await safe('Filtros', 'buscador por nombre', async () => {
+    const f = $('filterInput'); f.value = PFX + 'K900'; f.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
+    check('Filtros', 'filtra por nombre', cards().filter(c => !c.hidden).length === 1);
+    f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
+    check('Filtros', 'limpiar muestra todo', cards().every(c => !c.hidden));
+  });
+
+  // ================= 7. LISTAS =================
+  await safe('Listas', 'ciclo completo', async () => {
+    await tab('lists');
+    $('newListName').value = PFX + 'Lista A'; $('newListBtn').click(); await sleep(50);
+    const sec = () => [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX + 'Lista A'));
+    check('Listas', 'se crea la lista', !!sec());
+    $('newListName').value = ''; $('newListBtn').click(); await sleep(20);
+    const n0 = document.querySelectorAll('#listsBox .lcard').length;
+    check('Listas', 'nombre vacío no crea lista', document.querySelectorAll('#listsBox .lcard').length === n0);
+    const lid = sec().dataset.list; $('targetList').value = lid;
+    const ids = ['K100', 'K200', 'K300'].map(k => { const c = byName(PFX + k); return c && c.dataset.id; });
+    for (const id of ids) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(30); } }
+    const zone = () => sec().querySelector('.dropzone');
+    check('Listas', 'agregar con ➕ (3 personajes)', zone().querySelectorAll('.item.mini').length === 3, zone().querySelectorAll('.item.mini').length);
+    document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[0]}"]`).click(); await sleep(30);
+    check('Listas', 'no duplica personajes', zone().querySelectorAll('.item.mini').length === 3);
+    const cp = sec().querySelector('[data-lact="copyall"]');
+    check('Listas', 'botón Copiar todos siempre visible', cp && !cp.hidden);
+    clip = null; cp.click(); await sleep(30);
+    check('Listas', 'copia TODA la lista separada por « $ »', clip === `${PFX}K100 $${PFX}K200 $${PFX}K300`, JSON.stringify(clip));
+    const mini = zone().querySelectorAll('.item.mini');
+    mini[0].click(); await sleep(20); zone().querySelectorAll('.item.mini')[1].click(); await sleep(20);
+    clip = null; sec().querySelector('[data-lact="copyall"]').click(); await sleep(30);
+    check('Listas', 'con selección sigue copiando todos', clip === `${PFX}K100 $${PFX}K200 $${PFX}K300`, JSON.stringify(clip));
+    sec().querySelector('[data-lact="unsel"]').click(); await sleep(40);
+    check('Listas', 'quitar seleccionados', zone().querySelectorAll('.item.mini').length === 1);
+    nextPrompt = PFX + 'Lista B'; sec()?.querySelector('[data-lact="rename"]').click(); await sleep(40);
+    check('Listas', 'renombrar', !![...document.querySelectorAll('#listsBox h3')].find(h => h.textContent.includes(PFX + 'Lista B')));
+    const pillCount = [...document.querySelectorAll('#targetList option')].some(o => o.textContent.includes(PFX + 'Lista B'));
+    check('Listas', 'selector de lista destino actualizado', pillCount);
+    const secB = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX + 'Lista B'));
+    if (!keep) {
+      secB.querySelector('[data-lact="delete"]').click(); await sleep(40);
+      check('Listas', 'eliminar lista', ![...document.querySelectorAll('#listsBox h3')].some(h => h.textContent.includes(PFX + 'Lista B')));
+    } else skipT('Listas', 'eliminar lista', 'conservando pruebas: se deja «Lista B» para que la veas');
+    check('Listas', 'los personajes siguen en la página', !!byName(PFX + 'K100'));
+    await tab('main');
+  });
+
+  // ================= 8. VENTANAS EMERGENTES =================
+  await safe('Ventanas', 'verificar lista', async () => {
+    $('verifyBtn').click(); await sleep(60);
+    check('Ventanas', 'se abre', $('verifyBackdrop').classList.contains('open'));
+    check('Ventanas', 'guía con $mmsii-a-kr', document.querySelectorAll('#verifyBackdrop .vguide li').length === 1 && document.querySelector('#verifyBackdrop .vguide code')?.textContent.trim() === '$mmsii-a-kr');
+    check('Ventanas', 'botones Copiar compactos', [...document.querySelectorAll('#verifyBackdrop .vguide .btn')].every(b => b.offsetHeight <= 40), [...document.querySelectorAll('#verifyBackdrop .vguide .btn')].map(b => b.offsetHeight));
+    check('Ventanas', 'detección siempre automática (sin selector)', $('verifyMode').value === 'auto' && $('verifyMode').type === 'hidden');
+    check('Ventanas', 'sin desenfoque (mejor rendimiento)', (cs($('verifyBackdrop')).backdropFilter || 'none') === 'none');
+    check('Ventanas', 'modo ventana abierta activo', document.body.classList.contains('modal-open'));
+    const hot = cards().find(c => /tier-[2-9]/.test(c.className));
+    if (hot && !noAnim) check('Ventanas', 'animaciones pausadas con la ventana abierta', /paused/.test(cs(hot, '::before').animationPlayState), cs(hot, '::before').animationPlayState);
+    $('verifyText') && ($('verifyText').value = `${PFX}Fantasma 100 ka`);
+    esc(); await sleep(40);
+    check('Ventanas', 'Escape la cierra', !$('verifyBackdrop').classList.contains('open'));
+    check('Ventanas', 'animaciones se reanudan', !document.body.classList.contains('modal-open'));
+  });
+  await safe('Ventanas', 'editar orden', async () => {
+    const A = PFX + 'K300', B = PFX + 'K100', C = PFX + 'K200';
+    $('orderBtn').click(); await sleep(40);
+    check('Orden', 'se abre la ventana', $('orderBackdrop').classList.contains('open'));
+    const type = v => { $('orderText').value = v; $('orderText').dispatchEvent(new Event('input', { bubbles: true })); };
+    type('');
+    check('Orden', 'Aplicar desactivado sin texto', $('orderApplyBtn').disabled);
+    type(`#1 - ${A} 300 ka\n#2 - ${B} 100 ka\n${C}\n${PFX}NoExiste`); await sleep(30);
+    check('Orden', 'cuenta coincidencias y no encontrados', /3 coinciden/.test($('orderInfo').textContent) && /1 del texto/.test($('orderInfo').textContent), $('orderInfo').textContent);
+    $('orderApplyBtn').click(); await sleep(60);
+    const names = cards().map(c => c.querySelector('.item-name').title);
+    check('Orden', 'reordena según el texto', names[0] === A && names[1] === B && names[2] === C, names.slice(0, 4).join(' | '));
+    $('orderBtn').click(); await sleep(30);
+    type(`$sm ${C} $${B}`); await sleep(30);
+    $('orderApplyBtn').click(); await sleep(60);
+    const n2 = cards().map(c => c.querySelector('.item-name').title);
+    check('Orden', 'acepta comandos $sm', n2[0] === C && n2[1] === B, n2.slice(0, 3).join(' | '));
+    $('orderText').value = '';
+  });
+  await safe('Ventanas', 'configuración', async () => {
+    const b = $('settingsBtn'); if (!b) return skipT('Ventanas', 'configuración', 'no existe');
+    window.scrollTo(0, 0); await sleep(20);
+    b.click(); await sleep(40);
+    check('Ventanas', 'configuración se abre', $('settingsBackdrop').classList.contains('open'));
+    const backdrop = $('settingsBackdrop');
+    const covered = [document.querySelector('.header-actions'), document.querySelector('.list-controls')].filter(el => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    }).every(el => {
+      const r = el.getBoundingClientRect();
+      const x = Math.max(0, Math.min(innerWidth - 1, (r.left + r.right) / 2));
+      const y = Math.max(0, Math.min(innerHeight - 1, (r.top + r.bottom) / 2));
+      return backdrop.contains(document.elementFromPoint(x, y));
+    });
+    check('Ventanas', 'configuración queda por encima de la cabecera y los controles', covered);
+    esc(); await sleep(40);
+    check('Ventanas', 'configuración se cierra', !$('settingsBackdrop').classList.contains('open'));
+  });
+
+  // ================= 9. TEMA / SLIDER =================
+  await safe('Tema', 'slider sigue el color de acento', async () => {
+    const root = document.documentElement, prev = root.style.getPropertyValue('--accent');
+    const mainSize = Number($('sizeRange').value), wishSize = Number($('wishSizeRange').value);
+    check('Tema', 'ambos sliders muestran su progreso inicial',
+      $('sizeRange').style.getPropertyValue('--pct') === ((mainSize - 100) / 160 * 100) + '%' &&
+      $('wishSizeRange').style.getPropertyValue('--pct') === ((wishSize - 100) / 140 * 100) + '%');
+    root.style.setProperty('--accent', '#00ff00'); await sleep(30);
+    const bg = cs($('sizeRange')).backgroundImage;
+    check('Tema', 'el relleno usa el acento actual', /rgb\(0, 255, 0\)/.test(bg), bg);
+    if (prev) root.style.setProperty('--accent', prev); else root.style.removeProperty('--accent');
+    const old = $('sizeRange').value; $('sizeRange').value = 200; $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
+    check('Tema', 'el relleno avanza con el valor', $('sizeRange').style.getPropertyValue('--pct') === '62.5%', $('sizeRange').style.getPropertyValue('--pct'));
+    $('sizeRange').value = old; $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  // ================= 10. PESTAÑAS SIN SCROLLBAR =================
+  await safe('Pestañas', 'sin scrollbar', async () => {
+    const t = document.querySelector('.tabs'), st = cs(t);
+    check('Pestañas', 'scrollbar oculto', st.scrollbarWidth === 'none', st.scrollbarWidth);
+    check('Pestañas', 'sin desbordamiento vertical', t.scrollHeight <= t.clientHeight, `scrollH=${t.scrollHeight} clientH=${t.clientHeight}`);
+  });
+
+  // ================= 11. EFECTOS EN LISTAS + OPCIÓN DE CONFIGURACIÓN =================
+  const SA = PFX + 'Serie A', SB = PFX + 'Serie B', SC = PFX + 'Serie C';
+  const SDATA = [['SA1', 950, 5, SA], ['SB1', 450, 300, SB], ['SA2', 800, 50, SA], ['SB2', 120, 2000, SB], ['SC1', 300, 90, SC], ['SB3', 650, 700, SB], ['SN', 100, 5000, '']];
+  for (const [n, k, r, ser] of SDATA) await addChar({ name: PFX + n, kakera: String(k), rank: String(r), series: ser });
+  const fxRaw0 = localStorage.getItem('mudae-fx');
+  const where0 = (document.querySelector('#fxWhere .active') || {}).dataset?.fxw || 'both';
+  const sw0 = { shine: $('fxShine').checked, rank: $('fxRank').checked };
+  const setWhere = async w => { $('settingsBtn').click(); await sleep(30); document.querySelector(`#fxWhere [data-fxw="${w}"]`).click(); await sleep(30); esc(); await sleep(30); };
+  const setSw = async (id, on) => { if ($(id).checked !== on) { $('settingsBtn').click(); await sleep(30); $(id).click(); await sleep(30); esc(); await sleep(30); } };
+  const miniOf = (sel, name) => [...document.querySelectorAll(sel + ' .item')].find(c => c.querySelector('.item-name').textContent.trim() === name);
+  const auraOn = c => { const a = cs(c, '::before'); return a.display !== 'none' && (a.animationName || '').includes('kbreathe'); };
+  const rankOn = c => { const b = c.querySelector('.badge.rank'); return cs(b).animationName !== 'none' && cs(b, '::after').display !== 'none'; };
+  await safe('Efectos en listas', 'configuración', async () => {
+    check('Efectos en listas', 'existe el selector «dónde mostrar»', document.querySelectorAll('#fxWhere [data-fxw]').length === 4);
+    await tab('lists');
+    $('newListName').value = PFX + 'Efectos'; $('newListBtn').click(); await sleep(40);
+    const sec = [...document.querySelectorAll('#listsBox .lcard')].find(x => x.querySelector('h3').textContent.includes(PFX + 'Efectos'));
+    if (!sec) return check('Efectos en listas', 'crear lista de prueba', false, 'no se creó');
+    $('targetList').value = sec.dataset.list;
+    for (const n of ['SA1', 'SA2', 'SB1']) { const c = byName(PFX + n) || miniOf('#poolGrid', PFX + n); const id = c && c.dataset.id; const b = id && document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(15); } }
+    await tab('main');
+    if (reduce) return skipT('Efectos en listas', 'animaciones', 'movimiento reducido activado');
+    await setSw('fxShine', true); await setSw('fxRank', true);
+    const exp = { both: [true, true], main: [true, false], lists: [false, true], none: [false, false] };
+    for (const w of ['both', 'main', 'lists', 'none']) {
+      await setWhere(w);
+      await tab('main'); const m = byName(PFX + 'SA1'); await reveal(m);
+      const mainOn = !!m && auraOn(m) && rankOn(m) && cs(m.querySelector('.sparks')).display !== 'none';
+      await tab('lists');
+      const pool = miniOf('#poolGrid', PFX + 'SA1'), zone = miniOf('.dropzone', PFX + 'SA1');
+      if (pool) { pool.scrollIntoView({ block: 'center' }); await sleep(120); } // el panel solo anima lo que se ve
+      const poolOn = !!pool && auraOn(pool) && rankOn(pool) && cs(pool.querySelector('.sparks')).display !== 'none';
+      if (zone) { zone.scrollIntoView({ block: 'center' }); await sleep(120); }
+      const zoneOn = !!zone && auraOn(zone) && rankOn(zone) && cs(zone.querySelector('.sparks')).display !== 'none';
+      check('Efectos en listas', `«${w}»: Principal ${exp[w][0] ? 'con' : 'sin'} efectos`, mainOn === exp[w][0], `mainOn=${mainOn}`);
+      check('Efectos en listas', `«${w}»: panel Personajes ${exp[w][1] ? 'con' : 'sin'} efectos`, poolOn === exp[w][1], `poolOn=${poolOn}`);
+      check('Efectos en listas', `«${w}»: listas ${exp[w][1] ? 'con' : 'sin'} efectos`, zoneOn === exp[w][1], `zoneOn=${zoneOn}`);
+      check('Efectos en listas', `«${w}»: se guarda la preferencia`, (JSON.parse(localStorage.getItem('mudae-fx') || '{}')).where === w, localStorage.getItem('mudae-fx'));
+      await tab('main');
+    }
+    await setWhere('both'); await tab('lists');
+    const z8 = miniOf('.dropzone', PFX + 'SA2'), z9 = miniOf('.dropzone', PFX + 'SA1');
+    if (z8 && z9) {
+      check('Efectos en listas', 'Topacio en lista: solo estrellas (3, versión ligera)', z8.querySelectorAll('.sparks i.star').length === 3 && z8.querySelectorAll('.sparks i:not(.star)').length === 0);
+      check('Efectos en listas', 'Rubí en lista: solo partículas que suben (8, versión ligera)', z9.querySelectorAll('.sparks i:not(.star)').length === 8 && z9.querySelectorAll('.sparks i.star').length === 0);
+      check('Efectos en listas', 'Mítico en lista: chispas en la insignia', z9.querySelectorAll('.badge.rank .rs').length >= 10);
+    }
+    // seleccionada: sin efectos
+    if (z9) { z9.click(); await sleep(30); const zz = miniOf('.dropzone', PFX + 'SA1'); check('Efectos en listas', 'tarjeta seleccionada sin aura', !!zz && cs(zz, '::before').display === 'none'); zz && zz.click(); await sleep(20); }
+    await tab('main');
+  });
+  // restaurar la configuración del usuario
+  await safe('Efectos en listas', 'restaurar configuración', async () => {
+    await setWhere(where0); await setSw('fxShine', sw0.shine); await setSw('fxRank', sw0.rank);
+    if (fxRaw0 === null) localStorage.removeItem('mudae-fx'); else localStorage.setItem('mudae-fx', fxRaw0);
+    check('Efectos en listas', 'configuración restaurada', true);
+  });
+
+  // ================= 12. ORDENAR POR SERIE =================
+  const mine = () => cards().map(c => c.querySelector('.item-name').title).filter(n => n.startsWith(PFX + 'S') && /^🧪TEST S[ABCN]\d?$/.test(n));
+  const undoBtn = () => $('undoBtn') || [...document.querySelectorAll('button')].find(b => /Deshacer/.test(b.textContent));
+  const sortCheck = async (val, expectSeries) => {
+    const before = cards().map(c => c.querySelector('.item-name').title);
+    const pre = mine();
+    $('sortSelect').value = val; $('sortSelect').dispatchEvent(new Event('change', { bubbles: true })); await sleep(60);
+    const got = mine();
+    const seriesOf = n => (SDATA.find(d => PFX + d[0] === n) || [])[3] || '';
+    const order = [...new Set(got.map(seriesOf))];
+    check('Orden por serie', `${val}: orden de series`, JSON.stringify(order) === JSON.stringify(expectSeries), order.join(' | '));
+    const stable = SDATA.every(([n, , , ser]) => { const f = x => x.filter(y => seriesOf(y) === ser); return JSON.stringify(f(got)) === JSON.stringify(f(pre)); });
+    check('Orden por serie', `${val}: dentro de cada serie se conserva el orden`, stable, got.join(','));
+    check('Orden por serie', `${val}: sin serie al final`, seriesOf(got[got.length - 1]) === '', got.join(','));
+    // restaurar tu orden real con «Deshacer»
+    if (cards().map(c => c.querySelector('.item-name').title).join('\u0001') !== before.join('\u0001')) { const u = undoBtn(); if (u) { u.click(); await sleep(60); } }
+    check('Orden por serie', `${val}: tu orden se restaura`, cards().map(c => c.querySelector('.item-name').title).join('\u0001') === before.join('\u0001'));
+  };
+  await safe('Orden por serie', 'opciones', async () => {
+    const vals = [...$('sortSelect').options].map(o => o.value);
+    check('Orden por serie', 'el menú tiene las 4 opciones de serie', ['series-az', 'series-za', 'series-desc', 'series-asc'].every(v => vals.includes(v)), vals.join(','));
+    await sortCheck('series-az', [SA, SB, SC, '']);
+    await sortCheck('series-za', [SC, SB, SA, '']);
+    await sortCheck('series-desc', [SB, SA, SC, '']);
+    await sortCheck('series-asc', [SC, SA, SB, '']);
+    $('sortSelect').value = 'manual';
+  });
+
+  // ================= 13. BOLSILLO =================
+  await safe('Bolsillo', 'estado vacío y tarjetas', async () => {
+    await tab('main');
+    const c = await addChar({ name: PFX + 'Pocket' });
+    if (!c) return check('Bolsillo', 'crear tarjeta de prueba', false, 'no se creó');
+    c.click(); await sleep(20);
+    $('pocketAddSelBtn').click(); await sleep(30);
+    const grid = $('pocketGrid');
+    const strayText = [...grid.childNodes].some(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+    check('Bolsillo', 'oculta instrucción al tener tarjetas', !grid.querySelector('.pocket-empty') && !strayText);
+    check('Bolsillo', 'muestra la tarjeta añadida', grid.querySelectorAll('.pocket-card').length === 1);
+    $('pocketClearBtn').click(); await sleep(30);
+    check('Bolsillo', 'restaura instrucción al vaciarse', !!grid.querySelector('.pocket-empty') && grid.querySelectorAll('.pocket-card').length === 0);
+  });
+
+  // ================= 14. AGRUPAR SERIES =================
+  const dragCard = async (from, to) => {
+    const dt = new DataTransfer();
+    const ev = (t, el) => el.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
+    ev('dragstart', from); await sleep(20); ev('dragover', to); await sleep(260); ev('drop', from); ev('dragend', from); await sleep(80); // al soltar, el cursor queda sobre la tarjeta ya movida
+  };
+  const gcards = () => [...document.querySelectorAll('#list .item.group')];
+  const gOf = ser => gcards().find(c => (c.querySelector('.item-name').title || '') === ser);
+  await safe('Agrupar series', 'agrupar, mover y abrir', async () => {
+    const btn = $('groupBtn');
+    check('Agrupar series', 'existe el botón', !!btn);
+    if (!btn) return;
+    const orderBefore = cards().map(c => c.querySelector('.item-name').title);
+    btn.click(); await sleep(80);
+    const a = gOf(SA), b = gOf(SB);
+    check('Agrupar series', 'el botón cambia a «Abrir series»', /Abrir/.test(btn.textContent) && btn.classList.contains('on'), btn.textContent);
+    check('Agrupar series', 'una tarjeta por serie con el número de personajes', !!a && !!b && a.dataset.n === '2' && b.dataset.n === '3', `${a && a.dataset.n} / ${b && b.dataset.n}`);
+    const c1 = gOf(SC), ns = gOf('Sin serie');
+    check('Agrupar series', 'la serie de 1 personaje también tiene su tarjeta', !!c1 && c1.dataset.n === '1', c1 && c1.dataset.n);
+    check('Agrupar series', 'los personajes sin serie van juntos en «Sin serie»', !!ns && Number(ns.dataset.n) >= 1, ns && ns.dataset.n);
+    check('Agrupar series', 'todas las tarjetas tienen el mismo diseño (ninguna suelta)', cards().length > 0 && cards().every(c => c.classList.contains('group')), cards().filter(c => !c.classList.contains('group')).length + ' sueltas');
+    check('Agrupar series', 'ya no se ven sueltos los personajes agrupados', !byName(PFX + 'SA1') && !byName(PFX + 'SB1') && !byName(PFX + 'SC1') && !byName(PFX + 'SN'));
+    check('Agrupar series', 'el nombre de la serie se ve en la tarjeta', /Serie A/.test(a.querySelector('.item-name').textContent) && /personaje/.test(a.querySelector('.item-name').textContent));
+    { const m = /(\d+)\s+de\s+(\d+)/.exec($('tierSum').textContent.replace(/\s+/g, ' '));
+      if (cards().some(c => c.hidden)) skipT('Agrupar series', 'el resumen cuenta personajes, no tarjetas', 'hay filtros activos');
+      else check('Agrupar series', 'el resumen cuenta personajes, no tarjetas', !!m && m[1] === m[2], $('tierSum').textContent); }
+    // seleccionar con un clic
+    a.click(); await sleep(30);
+    check('Agrupar series', 'clic en la tarjeta de serie selecciona a sus personajes', gOf(SA).classList.contains('selected') && $('selCount').textContent.trim() === '2', $('selCount').textContent);
+    gOf(SA).click(); await sleep(30);
+    check('Agrupar series', 'segundo clic los deselecciona', !gOf(SA).classList.contains('selected'));
+    // abrir sin mover: vuelve exactamente a donde estaban
+    btn.click(); await sleep(80);
+    check('Agrupar series', 'abrir sin mover no cambia el orden', cards().map(c => c.querySelector('.item-name').title).join('\u0001') === orderBefore.join('\u0001'));
+    // agrupar, mover la serie A después de la B y abrir
+    btn.click(); await sleep(80);
+    const posA = gcards().indexOf(gOf(SA)), posB = gcards().indexOf(gOf(SB));
+    const from = posA < posB ? gOf(SA) : gOf(SB), to = posA < posB ? gOf(SB) : gOf(SA);
+    const firstSer = posA < posB ? SA : SB, secondSer = posA < posB ? SB : SA;
+    await dragCard(from, to);
+    const nowG = gcards().map(c => c.querySelector('.item-name').title).filter(t => t === SA || t === SB);
+    check('Agrupar series', 'la tarjeta de serie se puede mover', nowG[0] === secondSer && nowG[1] === firstSer, nowG.join(' | '));
+    btn.click(); await sleep(80);
+    const seriesOf = n => (SDATA.find(d => PFX + d[0] === n) || [])[3] || '';
+    const seq = cards().map(c => c.querySelector('.item-name').title).filter(n => /^🧪TEST S[AB]\d$/.test(n)).map(seriesOf);
+    check('Agrupar series', 'al abrir, los personajes quedan en la nueva posición de su tarjeta', seq.join('|') === [...Array(seq.filter(x => x === secondSer).length).fill(secondSer), ...Array(seq.filter(x => x === firstSer).length).fill(firstSer)].join('|'), seq.join('|'));
+    check('Agrupar series', 'el botón vuelve a «Agrupar series»', /Agrupar/.test(btn.textContent) && !btn.classList.contains('on'));
+    // restaurar tu orden real
+    let u = undoBtn(); if (u) { u.click(); await sleep(60); }
+    check('Agrupar series', 'tu orden se restaura con Deshacer', cards().map(c => c.querySelector('.item-name').title).join('\u0001') === orderBefore.join('\u0001'));
+        // ordenar con las series agrupadas (kakera) y abrir: los personajes siguen el orden de sus tarjetas
+    btn.click(); await sleep(80);
+    const sortG = async (val) => { $('sortSelect').value = val; $('sortSelect').dispatchEvent(new Event('change', { bubbles: true })); await sleep(80); };
+    const seriesOf2 = n => (SDATA.find(d => PFX + d[0] === n) || [])[3] || '';
+    const mineSeq = () => cards().map(c => c.querySelector('.item-name').title).filter(n => /^🧪TEST S[ABC]\d$/.test(n));
+    for (const [val, expSeries, expInner] of [
+      ['kakera-desc', [SA, SB, SC], ['SA1', 'SA2', 'SB3', 'SB1', 'SB2', 'SC1']],
+      ['kakera-asc', [SC, SB, SA], ['SC1', 'SB2', 'SB1', 'SB3', 'SA2', 'SA1']]
+    ]) {
+      await sortG(val);
+      const gOrder = gcards().map(c => c.querySelector('.item-name').title).filter(t => [SA, SB, SC].includes(t));
+      check('Agrupar series', `${val} agrupado: las tarjetas se ordenan por kakera total`, JSON.stringify(gOrder) === JSON.stringify(expSeries), gOrder.join(' | '));
+      btn.click(); await sleep(80);
+      const seq = mineSeq().map(n => n.replace(PFX, ''));
+      check('Agrupar series', `${val}: al abrir, los personajes ya están en su posición sin mover nada`, JSON.stringify(seq) === JSON.stringify(expInner), seq.join(','));
+      const ser = mineSeq().map(seriesOf2), contiguous = [...new Set(ser)].every(x => ser.indexOf(x) === ser.lastIndexOf(x) - (ser.filter(y => y === x).length - 1));
+      check('Agrupar series', `${val}: cada serie queda junta`, contiguous, ser.join('|'));
+      u = undoBtn(); if (u) { u.click(); await sleep(60); }
+      btn.click(); await sleep(80);
+    }
+    btn.click(); await sleep(80); // vuelve a la vista normal
+    u = undoBtn(); if (cards().map(c => c.querySelector('.item-name').title).join('\u0001') !== orderBefore.join('\u0001') && u) { u.click(); await sleep(60); }
+    check('Agrupar series', 'tu orden se restaura (3)', cards().map(c => c.querySelector('.item-name').title).join('\u0001') === orderBefore.join('\u0001'));
+    // mover en conjunto a los que no tienen serie
+    btn.click(); await sleep(80);
+    const all = gcards(), nsc = gOf('Sin serie'), nsLast = all[all.length - 1] === nsc;
+    await dragCard(nsc, nsLast ? all[0] : all[all.length - 1]); // al final, o al inicio si ya estaba al final
+    btn.click(); await sleep(80);
+    const nm = cards().map(c => c.querySelector('.item-name').title), iN = nm.indexOf(PFX + 'SN');
+    const others = ['SA1', 'SA2', 'SB1', 'SB2', 'SB3', 'SC1'].map(n => nm.indexOf(PFX + n));
+    check('Agrupar series', 'los personajes sin serie se mueven en conjunto', nsLast ? others.every(i => iN < i) : others.every(i => iN > i), `SN=${iN} otros=${others.join(',')}`);
+    u = undoBtn(); if (u) { u.click(); await sleep(60); }
+    check('Agrupar series', 'tu orden se restaura (2)', cards().map(c => c.querySelector('.item-name').title).join('\u0001') === orderBefore.join('\u0001'));
+  });
+  if ($('groupBtn') && $('groupBtn').classList.contains('on')) { $('groupBtn').click(); await sleep(60); }
+
+  // ================= LIMPIEZA Y RESULTADO =================
+  if (!keep) await cleanup();
+  window.confirm = origConfirm; window.prompt = origPrompt;
+  try { delete navigator.clipboard; if (clipDesc) Object.defineProperty(Navigator.prototype, 'clipboard', clipDesc); } catch (e) {}
+  console.table(rows.filter(r => r.estado !== 'OK'));
+  const msg = `✅ ${ok} correctas   ❌ ${fail} con fallas   ⏭️ ${skip} omitidas   (total ${rows.length})`;
+  console.log('%c' + msg, `font-weight:bold;font-size:14px;color:${fail ? '#ff6b5c' : '#5fe3a1'}`);
+  if (!fail) console.log('Todo en orden 🎉');
+  if (keep) console.log('%c📌 Se conservaron los personajes y listas de prueba (prefijo «🧪TEST »). Míralos en Principal y en la pestaña Listas («Demo brillos» y «Demo rank»). Para borrarlos: await mudaeLimpiarPruebas()', 'color:#ffcb5c;font-weight:bold');
+  window.__mudaeTests = { ok, fail, skip, rows };
+  return window.__mudaeTests;
+};
