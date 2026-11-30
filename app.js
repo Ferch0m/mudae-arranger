@@ -1743,7 +1743,7 @@ function escapeHTML(value) {
     box.innerHTML = exportParts.map((t, i) => `
       <div class="part">
         <div class="part-head">
-          <div><strong>Parte ${i + 1} de ${total}</strong> <span>${total === 1 ? 'Pégala en Discord' : i === 0 ? 'Pégala primero' : i === total - 1 ? 'Pégala al final' : 'Pégalo'}</span></div>
+          <div><strong>Parte ${i + 1} de ${total}</strong> <span>${total === 1 ? 'Pégala en Discord' : i === 0 ? 'Pégala primero' : i === total - 1 ? 'Pégala al final' : 'Pégalaaaaaaaaa en este orden'}</span></div>
           <div style="display:flex;align-items:center;gap:10px"><span>${t.length} / ${SM_LIMIT}</span><button class="btn small primary" data-part="${i}">Copiar</button></div>
         </div>
         <textarea readonly>${escapeHTML(t)}</textarea>
