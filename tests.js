@@ -97,10 +97,12 @@ window.runMudaeTests = async function (opts = {}) {
     const oldSize = $('sizeRange').value, oldSort = $('sortSelect').value;
     const oldSizeStorage = localStorage.getItem('mudae-size'), oldOpts = localStorage.getItem('mudae-opts');
     const oldEnabled = option.checked, count = 151;
+    const oldGroupMode = $('groupBtn').classList.contains('on');
     const items = Array.from({ length: count }, (_, i) => ({
       id: i + 1, text: `${PFX}Rendimiento ${i + 1}`, image: '', value: '', kakera: '', rank: '', series: '', tags: []
     }));
     try {
+      if (oldGroupMode) { $('groupBtn').click(); await sleep(20); }
       window.__mudaeState.restore(JSON.stringify({ items, nextId: count + 1, lists: [], nextListId: 1, wishlist: [], nextWishId: 1, pocket: [] }));
       $('sizeRange').value = 100;
       $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
@@ -111,13 +113,28 @@ window.runMudaeTests = async function (opts = {}) {
       option.dispatchEvent(new Event('change', { bubbles: true }));
       check('Rendimiento', 'se desactiva desde Configuración', !document.body.classList.contains('compact-card-effects'));
       check('Rendimiento', 'se guarda la preferencia', JSON.parse(localStorage.getItem('mudae-opts') || '{}').compactPerf === false);
+      const source = document.querySelector('#list .item[data-id="1"]');
+      const target = document.querySelector('#list .item[data-id="2"]');
+      const transfer = new DataTransfer();
+      const dispatchDrag = (type, card, movementX = 0) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer, movementX }));
+      dispatchDrag('dragstart', source);
+      dispatchDrag('dragover', target, 20);
+      await sleep(180);
+      dispatchDrag('drop', source);
+      dispatchDrag('dragend', source);
+      const domOrder = [...document.querySelectorAll('#list .item')].map(card => card.dataset.id);
+      const savedOrder = JSON.parse(window.__mudaeState.snapshot()).items.map(item => String(item.id));
+      check('Rendimiento', 'el drag actualiza el orden en datos y tarjetas', domOrder.indexOf('2') < domOrder.indexOf('1') && savedOrder.indexOf('2') < savedOrder.indexOf('1'), `DOM: ${domOrder.slice(0, 3).join(', ')}; datos: ${savedOrder.slice(0, 3).join(', ')}`);
+      check('Rendimiento', 'reordenar conserva los nodos y evita reconstruir las 151 tarjetas', source.isConnected && document.querySelector('#list .item[data-id="1"]') === source);
     } finally {
       window.__mudaeState.restore(original);
       $('sortSelect').value = oldSort;
+      $('sortSelect').dispatchEvent(new Event('change', { bubbles: true }));
       $('sizeRange').value = oldSize;
       $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
       option.checked = oldEnabled;
       option.dispatchEvent(new Event('change', { bubbles: true }));
+      if (oldGroupMode) { $('groupBtn').click(); await sleep(20); }
       if (oldSizeStorage === null) localStorage.removeItem('mudae-size'); else localStorage.setItem('mudae-size', oldSizeStorage);
       if (oldOpts === null) localStorage.removeItem('mudae-opts'); else localStorage.setItem('mudae-opts', oldOpts);
       await sleep(150);

@@ -1311,6 +1311,7 @@ function escapeHTML(value) {
   // --- ARRASTRAR Y SOLTAR MÚLTIPLE ---
   let hoverTargetEl = null;
   let draggedNodesCache = [];
+  let dragOriginNode = null;
   function clearHover() {
     clearTimeout(hoverTimer); hoverTimer = null; hoverTargetId = null;
     if (hoverTargetEl) { hoverTargetEl.classList.remove('over'); hoverTargetEl = null; }
@@ -1451,7 +1452,10 @@ function escapeHTML(value) {
     const card = e.target.closest('.item');
     if (!card) { e.preventDefault(); return; }
 
-    document.getElementById('sortSelect').value = 'manual';
+    dragOriginNode = card;
+    const sortSelect = document.getElementById('sortSelect');
+    sortSelect.value = 'manual';
+    syncEnhancedSelect(sortSelect);
 
     const id = Number(card.dataset.id);
     const item = getItem(id);
@@ -1672,10 +1676,12 @@ function escapeHTML(value) {
 
   list.addEventListener('dragend', () => {
     lastDragEnd = Date.now();
+    const cleanupNodes = new Set([...draggedNodesCache, dragOriginNode, hoverTargetEl].filter(Boolean));
     clearHover();
-    list.querySelectorAll('.item').forEach(c => c.classList.remove('dragging', 'over'));
+    cleanupNodes.forEach(card => card.classList.remove('dragging', 'over'));
     draggedIds = [];
     draggedNodesCache = [];
+    dragOriginNode = null;
     if (droppedInPocket) { droppedInPocket = false; return; }
 
     const inPocket = items.filter(i => pocket.includes(i.id));
@@ -1695,9 +1701,11 @@ function escapeHTML(value) {
         currentItems = [...domItems, ...inPocket];
         orderChanged = items.some((item, i) => item.id !== currentItems[i]?.id);
     }
+    if (!orderChanged) return;
     items = currentItems;
-    render();
-    if (orderChanged) toast('Orden actualizado y guardado.');
+    updateExportPreview();
+    saveItems({ skipUI: true });
+    toast('Orden actualizado y guardado.');
   });
 
   // --- EXPORTACIÓN ($SM) EN PARTES DE MÁX. 1900 CARACTERES ---
