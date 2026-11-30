@@ -551,7 +551,9 @@ function escapeHTML(value) {
   const mainObserved = new Set();
   let compactCardOptimization = true;
   function syncCompactCardEffects() {
-    const compact = compactCardOptimization && Number($('sizeRange').value) <= 120 && list.querySelectorAll('.item').length >= 150;
+    const compactMain = Number($('sizeRange').value) <= 120 && list.querySelectorAll('.item').length >= 150;
+    const compactLists = items.length >= 150;
+    const compact = compactCardOptimization && (compactMain || compactLists);
     document.body.classList.toggle('compact-card-effects', compact);
   }
   function watchMain() {
@@ -1428,6 +1430,7 @@ function escapeHTML(value) {
   // Se oculta la nativa y se dibuja una copia del mismo tamaño y con transparencia fija (.7) que sigue al cursor.
   const BLANK_IMG = new Image(); BLANK_IMG.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   let dragGhost = null;
+  let dragGhostClass = null;
   let ghostW = 0, ghostH = 0, ghostRaf = 0, ghostX = 0, ghostY = 0;
   function paintGhost() { ghostRaf = 0; if (dragGhost) dragGhost.style.transform = `translate3d(${ghostX - ghostW / 2}px, ${ghostY - ghostH / 2}px, 0) rotate(-3deg)`; }
   function moveDragGhost(x, y) { if (!dragGhost) return; ghostX = x; ghostY = y; if (!ghostRaf) ghostRaf = requestAnimationFrame(paintGhost); }
@@ -1440,10 +1443,12 @@ function escapeHTML(value) {
     g.querySelectorAll('.sparks,.rs,.card-actions').forEach(n => n.remove());
     g.removeAttribute('data-id'); g.removeAttribute('draggable');
     Object.assign(g.style, { position: 'fixed', left: '0', top: '0', width: card.offsetWidth + 'px', zIndex: 300, pointerEvents: 'none', opacity: '.78', margin: '0', transition: 'none', animation: 'none', cursor: 'grabbing', boxShadow: '0 10px 18px rgba(0,0,0,.45)', willChange: 'transform', contain: 'layout style paint' });
-    document.body.appendChild(g); dragGhost = g; ghostW = g.offsetWidth; ghostH = g.offsetHeight; document.body.classList.add('is-dragging');
+    document.body.appendChild(g); dragGhost = g; ghostW = g.offsetWidth; ghostH = g.offsetHeight;
+    dragGhostClass = card.closest('#viewLists') ? 'is-dragging-list' : 'is-dragging';
+    document.body.classList.add(dragGhostClass);
     moveDragGhost(e.clientX, e.clientY);
   }
-  function endDragGhost() { document.body.classList.remove('is-dragging'); if (ghostRaf) { cancelAnimationFrame(ghostRaf); ghostRaf = 0; } if (dragGhost) { dragGhost.remove(); dragGhost = null; } }
+  function endDragGhost() { if (dragGhostClass) document.body.classList.remove(dragGhostClass); dragGhostClass = null; if (ghostRaf) { cancelAnimationFrame(ghostRaf); ghostRaf = 0; } if (dragGhost) { dragGhost.remove(); dragGhost = null; } }
   document.addEventListener('dragover', e => { if (dragGhost) moveDragGhost(e.clientX, e.clientY); }, true);
   document.addEventListener('drop', endDragGhost, true);
   document.addEventListener('dragend', endDragGhost, true);
@@ -2162,7 +2167,8 @@ function escapeHTML(value) {
 
   // Arrastre dentro de listas: igual que en la pestaña principal
   // (varios seleccionados a la vez, las tarjetas se reacomodan mientras arrastras)
-  let lDrag = null, lHoverId = null, lHoverCard = null, lHoverTimer = null;
+  let lDrag = null, lHoverId = null, lHoverCard = null, lHoverTimer = null, lOverZone = null;
+  const lDragCleanup = new Set();
   let lLastMoveTime = 0;
   const dropZone = e => e.target.closest('.dropzone, #poolDrop');
   const zoneCards = z => [...z.querySelectorAll('.item.mini')];
@@ -2212,6 +2218,8 @@ function escapeHTML(value) {
       nodes: ids.map(itemId => sourceZone && sourceZone.querySelector(`.item[data-id="${itemId}"]`)).filter(Boolean)
     };
     lDrag = drag;
+    lDragCleanup.clear();
+    drag.nodes.forEach(node => lDragCleanup.add(node));
     setTimeout(() => {
       if (lDrag !== drag) return;
       drag.nodes.forEach(node => node.classList.add('dragging'));
@@ -2226,6 +2234,7 @@ function escapeHTML(value) {
     const target = e.target.closest('.item.mini');
     const same = z.classList.contains('dropzone') && Number(z.dataset.list) === lDrag.src;
     if (same) {
+      if (lOverZone) { lOverZone.classList.remove('over'); lOverZone = null; }
       if (!target || !z.contains(target) || lDrag.ids.includes(Number(target.dataset.id))) { e.preventDefault(); return; }
       e.preventDefault(); e.dataTransfer.dropEffect = 'move';
       const tid = Number(target.dataset.id);
@@ -2237,6 +2246,8 @@ function escapeHTML(value) {
       return;
     }
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+    if (lOverZone && lOverZone !== z) lOverZone.classList.remove('over');
+    lOverZone = z;
     if (!z.classList.contains('over')) z.classList.add('over');
     if (target && z.contains(target) && lHoverId !== Number(target.dataset.id)) {
       lClearHover(); lHoverId = Number(target.dataset.id); lHoverCard = target; target.classList.add('over');
@@ -2247,7 +2258,10 @@ function escapeHTML(value) {
     if (z && z.classList.contains('over')) {
       const r = z.getBoundingClientRect();
       const inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
-      if (!inside && !z.contains(e.relatedTarget)) z.classList.remove('over');
+      if (!inside && !z.contains(e.relatedTarget)) {
+        z.classList.remove('over');
+        if (lOverZone === z) lOverZone = null;
+      }
     }
     const c = e.target.closest('.item.mini');
     if (c && !c.contains(e.relatedTarget)) {
@@ -2257,9 +2271,12 @@ function escapeHTML(value) {
   });
   viewLists.addEventListener('dragend', () => {
     lastDragEnd = Date.now();
+    const cleanupNodes = new Set([...lDragCleanup, lHoverCard, lOverZone].filter(Boolean));
     lClearHover();
     const d = lDrag; lDrag = null;
-    viewLists.querySelectorAll('.dragging,.over').forEach(n => n.classList.remove('dragging', 'over'));
+    cleanupNodes.forEach(node => node.classList.remove('dragging', 'over'));
+    lDragCleanup.clear();
+    lOverZone = null;
     if (d && d.src) {
       const l = getList(d.src), z = viewLists.querySelector(`.dropzone[data-list="${d.src}"]`);
       if (l && z) {
@@ -3480,7 +3497,8 @@ function escapeHTML(value) {
     let timer, scroller, src, box, ghost, dt, active = false, sx = 0, sy = 0, px = 0, py = 0, over = null, lastTouch = 0, justDragged = 0;
     const fire = (type, target, rel) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, clientX: px, clientY: py, relatedTarget: rel || null, dataTransfer: dt }));
     const place = () => { ghost.style.left = (px - ghost.offsetWidth / 2) + 'px'; ghost.style.top = (py - ghost.offsetHeight / 2) + 'px'; };
-    const cleanup = () => { clearTimeout(timer); clearInterval(scroller); if (ghost) ghost.remove(); ghost = null; active = false; over = null; document.body.classList.remove('is-dragging'); };
+    let touchDragClass = null;
+    const cleanup = () => { clearTimeout(timer); clearInterval(scroller); if (ghost) ghost.remove(); ghost = null; active = false; over = null; if (touchDragClass) document.body.classList.remove(touchDragClass); touchDragClass = null; };
 
     // Evita que el navegador inicie su propio arrastre nativo tras un toque
     document.addEventListener('dragstart', e => { if (e.isTrusted && Date.now() - lastTouch < 1500) { e.preventDefault(); e.stopPropagation(); } }, true);
@@ -3489,7 +3507,8 @@ function escapeHTML(value) {
 
     function begin() {
       dt = new DataTransfer(); active = true;
-      document.body.classList.add('is-dragging');
+      touchDragClass = box && box.id === 'viewLists' ? 'is-dragging-list' : 'is-dragging';
+      document.body.classList.add(touchDragClass);
       fire('dragstart', src);
       ghost = src.cloneNode(true);
       ghost.classList.remove('dragging', 'over');

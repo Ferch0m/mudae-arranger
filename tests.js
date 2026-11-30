@@ -126,6 +126,21 @@ window.runMudaeTests = async function (opts = {}) {
       const savedOrder = JSON.parse(window.__mudaeState.snapshot()).items.map(item => String(item.id));
       check('Rendimiento', 'el drag actualiza el orden en datos y tarjetas', domOrder.indexOf('2') < domOrder.indexOf('1') && savedOrder.indexOf('2') < savedOrder.indexOf('1'), `DOM: ${domOrder.slice(0, 3).join(', ')}; datos: ${savedOrder.slice(0, 3).join(', ')}`);
       check('Rendimiento', 'reordenar conserva los nodos y evita reconstruir las 151 tarjetas', source.isConnected && document.querySelector('#list .item[data-id="1"]') === source);
+
+      const effectItems = items.map(item => ({ ...item, kakera: '900', rank: '1' }));
+      $('sizeRange').value = 140;
+      $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
+      option.checked = true;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      window.__mudaeState.restore(JSON.stringify({
+        items: effectItems, nextId: count + 1,
+        lists: [{ id: 1, name: `${PFX}Lista de rendimiento`, members: effectItems.map(item => item.id), sort: 'manual' }],
+        nextListId: 2, wishlist: [], nextWishId: 1, pocket: []
+      }));
+      await tab('lists');
+      const poolSparks = document.querySelector('#poolGrid .item.mini .sparks');
+      const listSparks = document.querySelector('#listsBox .item.mini .sparks');
+      check('Rendimiento', 'pausa efectos decorativos en Listas con 151 personajes', document.body.classList.contains('compact-card-effects') && poolSparks && listSparks && getComputedStyle(poolSparks).display === 'none' && getComputedStyle(listSparks).display === 'none');
     } finally {
       window.__mudaeState.restore(original);
       $('sortSelect').value = oldSort;
@@ -138,6 +153,7 @@ window.runMudaeTests = async function (opts = {}) {
       if (oldSizeStorage === null) localStorage.removeItem('mudae-size'); else localStorage.setItem('mudae-size', oldSizeStorage);
       if (oldOpts === null) localStorage.removeItem('mudae-opts'); else localStorage.setItem('mudae-opts', oldOpts);
       await sleep(150);
+      await tab('main');
     }
   });
 
@@ -490,8 +506,10 @@ window.runMudaeTests = async function (opts = {}) {
     };
     const cardById = id => zone().querySelector(`.item.mini[data-id="${id}"]`);
     const listedIds = () => [...zone().querySelectorAll('.item.mini')].map(card => card.dataset.id);
+    const reorderedNode = cardById(ids[2]);
     await reorderCard(cardById(ids[2]), cardById(ids[0]));
     check('Listas', 'arrastrar dentro de una lista reordena las tarjetas', listedIds().join() === [ids[2], ids[0], ids[1]].join(), listedIds().join());
+    check('Listas', 'reordenar conserva los nodos de las tarjetas', reorderedNode.isConnected && cardById(ids[2]) === reorderedNode);
     await reorderCard(cardById(ids[2]), cardById(ids[1]));
     check('Listas', 'el orden manual se puede restaurar con otro arrastre', listedIds().join() === ids.join(), listedIds().join());
     await sleep(230);

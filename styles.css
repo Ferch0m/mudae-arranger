@@ -520,25 +520,27 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 :is(#list,#wishGrid) .item{aspect-ratio:9/14}
 #list .item{content-visibility:auto}
 /* Con muchas tarjetas pequeñas se pausan solo los efectos decorativos, no el movimiento de orden */
-body.compact-card-effects #list .item,
-body.compact-card-effects #list .item::before,
-body.compact-card-effects #list .item .image-wrap::before,
-body.compact-card-effects #list .item .image-wrap::after,
-body.compact-card-effects #list .badge,
-body.compact-card-effects #list .badge::after,
-body.compact-card-effects #list .badge.rank .rs{animation-play-state:paused!important}
-body.compact-card-effects #list .sparks{display:none!important}
+body.compact-card-effects :is(#list,#viewLists) .item,
+body.compact-card-effects :is(#list,#viewLists) .item::before,
+body.compact-card-effects :is(#list,#viewLists) .item .image-wrap::before,
+body.compact-card-effects :is(#list,#viewLists) .item .image-wrap::after,
+body.compact-card-effects :is(#list,#viewLists) .badge,
+body.compact-card-effects :is(#list,#viewLists) .badge::after,
+body.compact-card-effects :is(#list,#viewLists) .badge.rank .rs{animation-play-state:paused!important}
+body.compact-card-effects :is(#list,#viewLists) .sparks{display:none!important}
 body.is-dragging :is(#list,#wishGrid) .item.io-off{content-visibility:hidden!important}
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item:not(.dragging):hover{transform:none}
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .card-actions{opacity:0!important;transition:none!important}
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item::before,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item .image-wrap::before,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .item .image-wrap::after,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .badge,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .badge::after,
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .badge.rank .rs{animation-play-state:paused!important}
-body.is-dragging :is(#list,#viewLists,#viewWishlist) .sparks{display:none!important}
+body.is-dragging :is(#list,#wishGrid) .item:not(.dragging):hover{transform:none}
+body.is-dragging :is(#list,#wishGrid) .card-actions{opacity:0!important;transition:none!important}
+body.is-dragging :is(#list,#wishGrid) .item,
+body.is-dragging :is(#list,#wishGrid) .item::before,
+body.is-dragging :is(#list,#wishGrid) .item .image-wrap::before,
+body.is-dragging :is(#list,#wishGrid) .item .image-wrap::after,
+body.is-dragging :is(#list,#wishGrid) .badge,
+body.is-dragging :is(#list,#wishGrid) .badge::after,
+body.is-dragging :is(#list,#wishGrid) .badge.rank .rs{animation-play-state:paused!important}
+body.is-dragging :is(#list,#wishGrid) .sparks{display:none!important}
+body.is-dragging-list #viewLists .item:not(.dragging):hover{transform:none}
+body.is-dragging-list #viewLists .item:hover .card-actions{opacity:0!important;transition:none!important}
 #viewMain{padding-bottom:290px}
 
 /* Barra de la lista */
