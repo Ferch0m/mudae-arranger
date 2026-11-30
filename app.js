@@ -53,6 +53,7 @@ function escapeHTML(value) {
   function saveProfilesMeta() { try { localStorage.setItem(PROFILES_META_KEY, JSON.stringify(profilesMeta)); } catch (e) {} }
 
   let items = [];
+  let customTags = [];
   let nextId = 1;
   let draggedIds = [];
   let hoverTimer = null;
@@ -67,7 +68,7 @@ function escapeHTML(value) {
   let droppedInPocket = false;
   let lastDragEnd = 0;
   let activeTab = 'main';
-  let searchFilterMode = true;
+  let searchFilterMode = false;
   let undoStack = [];
   let redoStack = [];
   let restoringSnap = false;
@@ -88,6 +89,53 @@ function escapeHTML(value) {
     card.classList.toggle('mobile-actions-open');
   });
   const ask = msg => (typeof opts === 'undefined' || opts.confirm) ? confirm(msg) : true;
+  const appConfirmBackdrop = document.getElementById('appConfirmBackdrop');
+  const appConfirmTitle = document.getElementById('appConfirmTitle');
+  const appConfirmMessage = document.getElementById('appConfirmMessage');
+  const appConfirmCancelBtn = document.getElementById('appConfirmCancelBtn');
+  const appConfirmSaveBtn = document.getElementById('appConfirmSaveBtn');
+  const appConfirmAcceptBtn = document.getElementById('appConfirmAcceptBtn');
+  let appConfirmResolve = null;
+  let appConfirmReturnFocus = null;
+  function finishAppConfirm(action) {
+    if (!appConfirmResolve) return;
+    const resolve = appConfirmResolve;
+    const returnFocus = appConfirmReturnFocus;
+    appConfirmResolve = null;
+    appConfirmReturnFocus = null;
+    appConfirmBackdrop.classList.remove('open');
+    appConfirmBackdrop.setAttribute('aria-hidden', 'true');
+    if (action === 'cancel' && returnFocus && returnFocus.isConnected) returnFocus.focus();
+    resolve(action);
+  }
+  function confirmInPage(message, { title = 'Cambios sin guardar', saveText = 'Guardar cambios', discardText = 'Salir sin guardar' } = {}) {
+    if (appConfirmResolve) return Promise.resolve('cancel');
+    appConfirmTitle.textContent = title;
+    appConfirmMessage.textContent = message;
+    appConfirmSaveBtn.textContent = saveText;
+    appConfirmSaveBtn.hidden = !saveText;
+    appConfirmAcceptBtn.textContent = discardText;
+    appConfirmReturnFocus = document.activeElement;
+    appConfirmBackdrop.classList.add('open');
+    appConfirmBackdrop.setAttribute('aria-hidden', 'false');
+    return new Promise(resolve => {
+      appConfirmResolve = resolve;
+      appConfirmCancelBtn.focus();
+    });
+  }
+  appConfirmCancelBtn.addEventListener('click', () => finishAppConfirm('cancel'));
+  appConfirmSaveBtn.addEventListener('click', () => finishAppConfirm('save'));
+  appConfirmAcceptBtn.addEventListener('click', () => finishAppConfirm('discard'));
+  appConfirmBackdrop.addEventListener('click', event => {
+    if (event.target === appConfirmBackdrop) finishAppConfirm('cancel');
+  });
+  appConfirmBackdrop.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const focusables = [appConfirmCancelBtn, ...(appConfirmSaveBtn.hidden ? [] : [appConfirmSaveBtn]), appConfirmAcceptBtn];
+    const index = focusables.indexOf(document.activeElement);
+    if (event.shiftKey && index <= 0) { event.preventDefault(); focusables[focusables.length - 1].focus(); }
+    else if (!event.shiftKey && index === focusables.length - 1) { event.preventDefault(); focusables[0].focus(); }
+  });
   const fileInput = document.getElementById('fileInput');
   const projectInput = document.getElementById('projectInput');
 
@@ -145,22 +193,25 @@ function escapeHTML(value) {
       items: items.map(({ selected, ...r }) => ({ ...r, selected: false })),
       nextId, lists, nextListId,
       wishlist, nextWishId,
-      pocket
+      pocket, customTags
     };
   }
 
-  function saveItems({ preservePocket = false } = {}) {
+  function saveItems({ preservePocket = false, skipUI = false } = {}) {
     const key = profileStorageKey(profilesMeta.activeId);
     const snapshot = currentState();
     saveChain = saveChain.then(() => putSavedState(snapshot, key)).catch(() => {
       try { localStorage.setItem(key, JSON.stringify(snapshot)); } catch (e) {}
     });
-    updateExportPreview();
-    updateSelectionUI();
-    if (!document.getElementById('viewLists').hidden) renderLists();
-    if (!document.getElementById('viewWishlist').hidden) renderWishlist();
-    renderPocket(preservePocket);
-    pushUndo(); updateStats(); applyFilter();
+    if (!skipUI) {
+      updateExportPreview();
+      updateSelectionUI();
+      if (!document.getElementById('viewLists').hidden) renderLists();
+      if (!document.getElementById('viewWishlist').hidden) renderWishlist();
+      renderPocket(preservePocket);
+    }
+    pushUndo(snapshot);
+    if (!skipUI) { updateStats(); applyFilter(); }
     return saveChain;
   }
 
@@ -169,6 +220,7 @@ function escapeHTML(value) {
       items = []; nextId = 1; lists = []; nextListId = 1;
       wishlist = []; nextWishId = 1;
       pocket = [];
+      customTags = [];
       return false;
     }
     items = saved.items.map((item, i) => ({
@@ -197,7 +249,9 @@ function escapeHTML(value) {
     })).map(fixItem) : [];
     nextWishId = Math.max(Number(saved.nextWishId) || 1, ...wishlist.map(x => x.id + 1), 1);
     pocket = Array.isArray(saved.pocket) ? saved.pocket.map(Number).filter(id => items.some(i => i.id === id)) : [];
-    return true;
+    customTags = normalizeTagNames(saved.customTags || []);
+    syncCustomTagsWithAssignments();
+    return name;
   }
 
   async function loadSavedState(key = profileStorageKey(profilesMeta.activeId)) {
@@ -225,6 +279,22 @@ function escapeHTML(value) {
   const fmtNum = v => { const d = digitsOnly(v); return d ? Number(d).toLocaleString('en-US') : ''; };
   // Comparación solo por nombre: sin mayúsculas, espacios dobles ni caracteres invisibles
   const normName = t => String(t ?? '').normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  function normalizeTagNames(tags) {
+    const seen = new Set();
+    return (Array.isArray(tags) ? tags : []).map(rawTag => String(rawTag).replace(/\s+/g, ' ').trim()).filter(name => {
+      const key = normName(name);
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+  function syncCustomTagsWithAssignments() {
+    customTags = normalizeTagNames([
+      ...customTags,
+      ...items.flatMap(item => item.tags || []),
+      ...wishlist.flatMap(item => item.tags || [])
+    ]);
+  }
 
   // PARSER DE LÍNEAS: soporta rank, kakera con separador de miles, imagen y serie
   //   #1,072 - Nombre 1,268 ka - https://...      ($mmsii-kr)
@@ -691,6 +761,298 @@ function escapeHTML(value) {
   const modalBackdrop = document.getElementById('editModalBackdrop');
   let currentEditId = null;
   let modalMode = 'edit-main'; // 'edit-main' | 'add-main' | 'edit-wish' | 'add-wish'
+  let editInitialState = null;
+  let editTagNames = [];
+  let editTagCatalog = [];
+  const editTagToggleBtn = document.getElementById('editTagsToggleBtn');
+  const editTagPopover = document.getElementById('editTagPopover');
+  const editTagOptions = document.getElementById('editTagOptions');
+  const tagManagerBackdrop = document.getElementById('tagManagerBackdrop');
+  const tagManagerInput = document.getElementById('tagManagerInput');
+  let tagManagerEditingKey = null;
+
+  function getEditFormState() {
+    return {
+      name: document.getElementById('editName').value,
+      kakera: document.getElementById('editKakera').value,
+      rank: document.getElementById('editRank').value,
+      series: document.getElementById('editSeries').value,
+      image: document.getElementById('editImage').value,
+      value: document.getElementById('editValue').value,
+      tags: editTagNames.slice(),
+      starwish: document.getElementById('editWishSw').checked
+    };
+  }
+
+  function hasUnsavedEditChanges() {
+    return !!editInitialState && JSON.stringify(getEditFormState()) !== JSON.stringify(editInitialState);
+  }
+
+  async function requestCloseEditModal() {
+    if (hasUnsavedEditChanges()) {
+      const action = await confirmInPage('Hay cambios sin guardar en este personaje. ¿Quieres guardarlos antes de salir?');
+      if (action === 'cancel') return;
+      if (action === 'save') {
+        saveEdit();
+        return;
+      }
+    }
+    closeEditModal();
+  }
+
+  function refreshEditTagCatalog() {
+    const counts = new Map();
+    customTags.forEach(name => counts.set(normName(name), { name, count: 0 }));
+    [...items, ...wishlist].forEach(record => {
+      const seen = new Set();
+      (record.tags || []).forEach(rawTag => {
+        const name = String(rawTag).replace(/\s+/g, ' ').trim();
+        const key = normName(name);
+        if (!key || seen.has(key)) return;
+        seen.add(key);
+        const current = counts.get(key);
+        counts.set(key, { name: current ? current.name : name, count: (current ? current.count : 0) + 1 });
+      });
+    });
+    editTagCatalog = [...counts.values()].sort((a, b) =>
+      a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+  }
+
+  function setEditTagNames(tags) {
+    const seen = new Set();
+    editTagNames = (Array.isArray(tags) ? tags : []).map(rawTag => {
+      const name = String(rawTag).replace(/\s+/g, ' ').trim();
+      const key = normName(name);
+      if (!key || seen.has(key)) return null;
+      seen.add(key);
+      const existing = editTagCatalog.find(tag => normName(tag.name) === key);
+      return existing ? existing.name : name;
+    }).filter(Boolean);
+    document.getElementById('editTags').value = JSON.stringify(editTagNames);
+    renderEditTagEditor();
+  }
+
+  function renderEditTagEditor() {
+    const selectedKeys = new Set(editTagNames.map(normName));
+    document.getElementById('editTagCount').textContent = String(editTagNames.length);
+    editTagOptions.innerHTML = editTagCatalog.map((tag, index) => {
+      const selected = selectedKeys.has(normName(tag.name));
+      return `<button class="edit-tag-option${selected ? ' active' : ''}" type="button" data-edit-tag-index="${index}" aria-pressed="${selected}" aria-label="${selected ? 'Quitar' : 'Agregar'} ${escapeHTML(tag.name)}">
+        <span class="edit-tag-option-name">${escapeHTML(tag.name)}</span>
+        <span class="edit-tag-option-state" aria-hidden="true">${selected ? '✓' : '+'}</span>
+      </button>`;
+    }).join('') || '<span class="edit-tag-empty">No hay etiquetas disponibles. Puedes crearlas desde «Gestionar etiquetas».</span>';
+  }
+
+  function renderTagManager() {
+    refreshEditTagCatalog();
+    const list = document.getElementById('tagManagerList');
+    const tags = [...customTags].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    document.getElementById('tagManagerCount').textContent = `${tags.length} etiqueta${tags.length === 1 ? '' : 's'}`;
+    list.innerHTML = tags.map((tag, index) => {
+      const key = normName(tag);
+      const usage = [...items, ...wishlist].filter(record => (record.tags || []).some(name => normName(name) === key)).length;
+      return `<div class="tag-manager-row">
+        <span class="tag-manager-name" title="${escapeHTML(tag)}">${escapeHTML(tag)}</span>
+        <small class="tag-manager-usage">${usage} ${usage === 1 ? 'personaje' : 'personajes'}</small>
+        <span class="tag-manager-actions">
+          <button class="btn small" type="button" data-tag-edit="${index}" aria-label="Renombrar ${escapeHTML(tag)}" title="Renombrar">✏️</button>
+          <button class="btn small danger" type="button" data-tag-delete="${index}" aria-label="Eliminar ${escapeHTML(tag)}" title="Eliminar">🗑️</button>
+        </span>
+      </div>`;
+    }).join('') || '<div class="tag-manager-empty">Aún no hay etiquetas. Crea una arriba; luego podrás asignarla desde cada personaje.</div>';
+  }
+
+  function closeEditTagPicker() {
+    editTagPopover.hidden = true;
+    editTagToggleBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleEditTagPicker() {
+    const shouldOpen = editTagPopover.hidden;
+    if (shouldOpen) {
+      refreshEditTagCatalog();
+      renderEditTagEditor();
+    }
+    editTagPopover.hidden = !shouldOpen;
+    editTagToggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+  }
+
+  function openTagManager() {
+    renderTagManager();
+    document.getElementById('tagManagerError').textContent = '';
+    tagManagerBackdrop.classList.add('open');
+    setTimeout(() => tagManagerInput.focus(), 20);
+  }
+
+  function resetTagManagerForm() {
+    tagManagerEditingKey = null;
+    tagManagerInput.value = '';
+    document.getElementById('tagManagerError').textContent = '';
+    document.getElementById('tagManagerSaveBtn').textContent = 'Crear etiqueta';
+    document.getElementById('tagManagerCancelEditBtn').hidden = true;
+  }
+
+  async function closeTagManager() {
+    if (hasUnsavedTagManagerChanges()) {
+      const action = await confirmInPage('Hay una etiqueta sin guardar. ¿Quieres guardarla antes de salir?', {
+        saveText: 'Guardar etiqueta',
+        discardText: 'Salir sin guardar'
+      });
+      if (action === 'cancel') return;
+      if (action === 'save' && !saveManagedTag()) return;
+    }
+    tagManagerBackdrop.classList.remove('open');
+    resetTagManagerForm();
+    refreshEditTagCatalog();
+    if (modalBackdrop.classList.contains('open')) setEditTagNames(editTagNames);
+  }
+
+  function hasUnsavedTagManagerChanges() {
+    const name = tagManagerInput.value.replace(/\s+/g, ' ').trim();
+    if (!tagManagerEditingKey) return !!name;
+    const original = customTags.find(tag => normName(tag) === tagManagerEditingKey);
+    return !original || name !== original;
+  }
+
+  async function cancelTagManagerEdit() {
+    if (hasUnsavedTagManagerChanges()) {
+      const action = await confirmInPage('Hay cambios sin guardar en esta etiqueta. ¿Quieres guardarlos antes de continuar?', {
+        saveText: 'Guardar cambios',
+        discardText: 'Descartar cambios'
+      });
+      if (action === 'cancel') return;
+      if (action === 'save') {
+        saveManagedTag();
+        return;
+      }
+    }
+    resetTagManagerForm();
+  }
+
+  function saveManagedTag() {
+    const name = tagManagerInput.value.replace(/\s+/g, ' ').trim();
+    const error = document.getElementById('tagManagerError');
+    if (!name) {
+      error.textContent = 'Escribe un nombre para la etiqueta.';
+      tagManagerInput.focus();
+      return false;
+    }
+    const oldName = tagManagerEditingKey
+      ? customTags.find(tag => normName(tag) === tagManagerEditingKey)
+      : null;
+    if (tagManagerEditingKey && !oldName) {
+      resetTagManagerForm();
+      error.textContent = 'La etiqueta ya no está disponible. Actualicé la lista.';
+      renderTagManager();
+      return false;
+    }
+    const key = normName(name);
+    const duplicate = customTags.find(tag => normName(tag) === key && normName(tag) !== tagManagerEditingKey);
+    if (duplicate) {
+      error.textContent = `Ya existe «${duplicate}».`;
+      tagManagerInput.focus();
+      return false;
+    }
+    if (oldName) {
+      const oldKey = normName(oldName);
+      customTags = customTags.map(tag => normName(tag) === oldKey ? name : tag);
+      [...items, ...wishlist].forEach(record => {
+        record.tags = (record.tags || []).map(tag => normName(tag) === oldKey ? name : tag);
+      });
+      if (modalBackdrop.classList.contains('open')) {
+        editTagNames = editTagNames.map(tag => normName(tag) === oldKey ? name : tag);
+      }
+      toast(`Etiqueta «${oldName}» renombrada.`);
+    } else {
+      customTags = normalizeTagNames([...customTags, name]);
+      toast(`Etiqueta «${name}» creada.`);
+    }
+    saveItems();
+    refreshEditTagCatalog();
+    if (modalBackdrop.classList.contains('open')) setEditTagNames(editTagNames);
+    resetTagManagerForm();
+    renderTagManager();
+    return name;
+  }
+
+  function deleteManagedTag(index) {
+    const tag = [...customTags].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))[index];
+    if (!tag) return;
+    const key = normName(tag);
+    const affected = [...items, ...wishlist].filter(record =>
+      (record.tags || []).some(name => normName(name) === key));
+    if (!ask(`¿Eliminar «${tag}» y quitarla de ${affected.length} personaje${affected.length === 1 ? '' : 's'} en Principal y Deseados? Esta acción se puede deshacer.`)) return;
+    customTags = customTags.filter(name => normName(name) !== key);
+    affected.forEach(record => { record.tags = (record.tags || []).filter(name => normName(name) !== key); });
+    if (modalBackdrop.classList.contains('open')) {
+      editTagNames = editTagNames.filter(name => normName(name) !== key);
+    }
+    if (tagManagerEditingKey === key) resetTagManagerForm();
+    saveItems();
+    refreshEditTagCatalog();
+    if (modalBackdrop.classList.contains('open')) setEditTagNames(editTagNames);
+    renderTagManager();
+    toast(`Etiqueta «${tag}» eliminada.`);
+  }
+
+  editTagToggleBtn.addEventListener('click', toggleEditTagPicker);
+  document.getElementById('manageTagsMainBtn').addEventListener('click', openTagManager);
+  editTagOptions.addEventListener('click', event => {
+    const option = event.target.closest('[data-edit-tag-index]');
+    if (!option) return;
+    const tag = editTagCatalog[Number(option.dataset.editTagIndex)];
+    if (!tag) return;
+    const key = normName(tag.name);
+    setEditTagNames(editTagNames.some(name => normName(name) === key)
+      ? editTagNames.filter(name => normName(name) !== key)
+      : [...editTagNames, tag.name]);
+  });
+  document.addEventListener('click', event => {
+    if (!editTagPopover.hidden && !event.target.closest('.edit-name-row')) closeEditTagPicker();
+  });
+  document.getElementById('tagManagerSaveBtn').addEventListener('click', saveManagedTag);
+  tagManagerInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') { event.preventDefault(); saveManagedTag(); }
+  });
+  document.getElementById('tagManagerCancelEditBtn').addEventListener('click', cancelTagManagerEdit);
+  document.getElementById('closeTagManagerBtn').addEventListener('click', closeTagManager);
+  document.getElementById('closeTagManagerIcon').addEventListener('click', closeTagManager);
+  tagManagerBackdrop.addEventListener('click', event => {
+    if (event.target === tagManagerBackdrop) closeTagManager();
+  });
+  document.getElementById('tagManagerList').addEventListener('click', async event => {
+    const edit = event.target.closest('[data-tag-edit]');
+    if (edit) {
+      let tag = [...customTags].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))[Number(edit.dataset.tagEdit)];
+      if (!tag) return;
+      if (hasUnsavedTagManagerChanges()) {
+        const editingKey = tagManagerEditingKey;
+        const action = await confirmInPage('Hay cambios sin guardar en esta etiqueta. ¿Quieres guardarlos antes de editar otra?', {
+          saveText: 'Guardar cambios',
+          discardText: 'Descartar cambios'
+        });
+        if (action === 'cancel') return;
+        if (action === 'save') {
+          const saved = saveManagedTag();
+          if (!saved) return;
+          if (editingKey === normName(tag)) tag = saved;
+        }
+      }
+      tag = customTags.find(name => normName(name) === normName(tag));
+      if (!tag) return;
+      tagManagerEditingKey = normName(tag);
+      tagManagerInput.value = tag;
+      document.getElementById('tagManagerError').textContent = '';
+      document.getElementById('tagManagerSaveBtn').textContent = 'Guardar nombre';
+      document.getElementById('tagManagerCancelEditBtn').hidden = false;
+      tagManagerInput.focus();
+      tagManagerInput.select();
+      return;
+    }
+    const remove = event.target.closest('[data-tag-delete]');
+    if (remove) deleteManagedTag(Number(remove.dataset.tagDelete));
+  });
 
   function fillSeriesDatalist() {
     const allSer = [...items, ...wishlist].map(i => (i.series || '').trim()).filter(Boolean);
@@ -711,9 +1073,12 @@ function escapeHTML(value) {
     document.getElementById('editRank').value = item.rank || '';
     document.getElementById('editImage').value = item.image || '';
     document.getElementById('editSeries').value = item.series || '';
-    document.getElementById('editTags').value = (item.tags || []).join(', ');
+    closeEditTagPicker();
+    refreshEditTagCatalog();
+    setEditTagNames(item.tags || []);
     fillSeriesDatalist();
     document.getElementById('editValue').value = item.value || '';
+    editInitialState = getEditFormState();
     modalBackdrop.classList.add('open');
   }
 
@@ -732,9 +1097,12 @@ function escapeHTML(value) {
     document.getElementById('editRank').value = '';
     document.getElementById('editImage').value = '';
     document.getElementById('editSeries').value = '';
-    document.getElementById('editTags').value = '';
+    closeEditTagPicker();
+    refreshEditTagCatalog();
+    setEditTagNames([]);
     fillSeriesDatalist();
     document.getElementById('editValue').value = '';
+    editInitialState = getEditFormState();
     modalBackdrop.classList.add('open');
     setTimeout(() => document.getElementById('editName').focus(), 20);
   }
@@ -755,32 +1123,40 @@ function escapeHTML(value) {
     document.getElementById('editRank').value = w.rank || '';
     document.getElementById('editImage').value = w.image || '';
     document.getElementById('editSeries').value = w.series || '';
-    document.getElementById('editTags').value = (w.tags || []).join(', ');
+    closeEditTagPicker();
+    refreshEditTagCatalog();
+    setEditTagNames(w.tags || []);
     fillSeriesDatalist();
     document.getElementById('editValue').value = w.value || '';
+    editInitialState = getEditFormState();
     modalBackdrop.classList.add('open');
   }
 
   function closeEditModal() {
+    closeEditTagPicker();
     modalBackdrop.classList.remove('open');
     currentEditId = null;
+    editInitialState = null;
   }
 
-  document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
-  modalBackdrop.addEventListener('click', e => { if(e.target === modalBackdrop) closeEditModal(); });
+  document.getElementById('cancelEditBtn').addEventListener('click', requestCloseEditModal);
+  modalBackdrop.addEventListener('click', e => { if(e.target === modalBackdrop) requestCloseEditModal(); });
 
-  document.getElementById('saveEditBtn').addEventListener('click', () => {
+  function saveEdit() {
     const name = document.getElementById('editName').value.trim();
     const kakera = digitsOnly(document.getElementById('editKakera').value);
     const rank = fmtNum(document.getElementById('editRank').value);
     const series = document.getElementById('editSeries').value.trim();
     const image = document.getElementById('editImage').value.trim();
     const value = document.getElementById('editValue').value.trim();
-    const tags = [...new Set(document.getElementById('editTags').value.split(',').map(t => t.trim()).filter(Boolean))];
+    const tags = editTagNames.slice();
     const starwish = !!document.getElementById('editWishSw').checked;
 
     if (modalMode === 'add-main') {
-      if (!name) return toast('Escribe un nombre para el personaje.');
+      if (!name) {
+        toast('Escribe un nombre para el personaje.');
+        return false;
+      }
       items.push({ id: nextId++, text: name, image, kakera, rank, series, value, tags, selected: false });
       render();
       toast(`"${name}" añadido a Principal`);
@@ -794,7 +1170,10 @@ function escapeHTML(value) {
         toast('Cambios guardados');
       }
     } else if (modalMode === 'add-wish') {
-      if (!name) return toast('Escribe un nombre para el personaje.');
+      if (!name) {
+        toast('Escribe un nombre para el personaje.');
+        return false;
+      }
       wishlist.push({ id: nextWishId++, text: name, image, kakera, rank, series, value, tags, starwish });
       saveItems(); renderWishlist();
       toast(`"${name}" añadido a deseados.`);
@@ -809,11 +1188,14 @@ function escapeHTML(value) {
       }
     }
     closeEditModal();
-  });
+    return true;
+  }
+
+  document.getElementById('saveEditBtn').addEventListener('click', saveEdit);
 
   document.getElementById('deleteInModalBtn').addEventListener('click', () => {
     if (modalMode === 'add-main' || modalMode === 'add-wish') {
-      closeEditModal();
+      requestCloseEditModal();
       return;
     }
     if (modalMode === 'edit-wish') {
@@ -990,16 +1372,21 @@ function escapeHTML(value) {
   }
 
   let lastMoveTime = 0;
-  function moveCardsToTarget(targetCard) {
+  let lastMainScrollTime = 0;
+  window.addEventListener('scroll', () => { lastMainScrollTime = performance.now(); }, { passive: true });
+  function moveCardsToTarget(targetCard, immediate = false) {
     if (!draggedIds || !draggedIds.length || !targetCard) return;
     if (draggedIds.includes(Number(targetCard.dataset.id))) return;
     const nowT = performance.now();
-    const wait = 32 - (nowT - lastMoveTime);
-    if (wait > 0) {
+    const scrolling = nowT - lastMainScrollTime < 140;
+    const moveInterval = scrolling ? 96 : 32;
+    const wait = moveInterval - (nowT - lastMoveTime);
+    if (!immediate && wait > 0) {
       clearTimeout(hoverTimer);
       hoverTimer = setTimeout(() => { moveCardsToTarget(targetCard); }, wait + 2);
       return;
     }
+    if (immediate) { clearTimeout(hoverTimer); hoverTimer = null; }
     lastMoveTime = nowT;
 
     const draggedNodes = draggedNodesCache.length
@@ -1007,8 +1394,24 @@ function escapeHTML(value) {
       : draggedIds.map(id => list.querySelector(`.item[data-id="${id}"]`)).filter(Boolean);
     if (!draggedNodes.length) return;
 
-    const visible = getVisibleMainCards();
-    if (!visible.includes(targetCard) && !targetCard.hidden) visible.push(targetCard);
+    const visibleCards = getVisibleMainCards();
+    const targetIndex = visibleCards.indexOf(targetCard);
+    const maxAnimatedCards = scrolling ? 24 : 48;
+    let visible = visibleCards;
+    if (visibleCards.length > maxAnimatedCards) {
+      const start = targetIndex < 0
+        ? 0
+        : Math.max(0, Math.min(targetIndex - Math.floor(maxAnimatedCards / 2), visibleCards.length - maxAnimatedCards));
+      visible = visibleCards.slice(start, start + maxAnimatedCards);
+    }
+    if (!visible.includes(targetCard) && !targetCard.hidden) {
+      targetCard.classList.remove('io-off');
+      if (visible.length === maxAnimatedCards) visible[visible.length - 1] = targetCard;
+      else visible.push(targetCard);
+    }
+    for (const card of draggedNodesCache) {
+      if (!visible.includes(card) && !card.hidden && visible.length < maxAnimatedCards) visible.push(card);
+    }
     targetCard.classList.remove('io-off');
     const oldRects = new Map(visible.map(card => [card.dataset.id, card.getBoundingClientRect()]));
     const beforeTarget = !!(draggedNodes[0].compareDocumentPosition(targetCard) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -1264,7 +1667,7 @@ function escapeHTML(value) {
     if (!draggedIds || draggedIds.length === 0) return;
     e.preventDefault();
     const target = e.target.closest('.item');
-    if (target && !draggedIds.includes(Number(target.dataset.id))) moveCardsToTarget(target);
+    if (target && !draggedIds.includes(Number(target.dataset.id))) moveCardsToTarget(target, true);
   });
 
   list.addEventListener('dragend', () => {
@@ -1465,8 +1868,11 @@ function escapeHTML(value) {
     }
     if (emptyEl) emptyEl.hidden = members.length > 0;
   }
-  function refreshListSel() {
-    viewLists.querySelectorAll('.lcard').forEach(sec => {
+  function refreshListSel(onlyListIds = null) {
+    const sections = onlyListIds
+      ? [...new Set(onlyListIds)].map(id => viewLists.querySelector(`.lcard[data-list="${Number(id)}"]`)).filter(Boolean)
+      : viewLists.querySelectorAll('.lcard');
+    sections.forEach(sec => {
       const id = Number(sec.dataset.list), n = selCountOf(id);
       const b = sec.querySelector('[data-lact="unsel"]'), a = sec.querySelector('[data-lact="selall"]');
       if (b) { b.hidden = !n; b.textContent = `Quitar seleccionados (${n})`; }
@@ -1497,14 +1903,16 @@ function escapeHTML(value) {
     }), { root: document.getElementById('poolDrop'), rootMargin: '160px 0px' });
     cards.forEach(c => { if (!poolObserved.has(c)) { poolObserved.add(c); poolIO.observe(c); } });
   }
-  function watchListCards() {
-    const cards = document.querySelectorAll('#listsBox .dropzone .item.mini');
-    if (!('IntersectionObserver' in window)) { cards.forEach(c => { c.classList.remove('io-off'); listVisible.add(c); }); return; }
+  function watchListCard(card) {
+    if (!('IntersectionObserver' in window)) { card.classList.remove('io-off'); listVisible.add(card); return; }
     if (!listsIO) listsIO = new IntersectionObserver(es => es.forEach(en => {
       en.target.classList.toggle('io-off', !en.isIntersecting);
       if (en.isIntersecting) listVisible.add(en.target); else listVisible.delete(en.target);
     }), { rootMargin: '180px 0px' });
-    cards.forEach(c => { if (!listsObserved.has(c)) { listsObserved.add(c); listsIO.observe(c); } });
+    if (!listsObserved.has(card)) { listsObserved.add(card); listsIO.observe(card); }
+  }
+  function watchListCards() {
+    document.querySelectorAll('#listsBox .dropzone .item.mini').forEach(watchListCard);
   }
   function sortItems(itemsToSort, mode) {
     const values = itemsToSort.slice();
@@ -1624,6 +2032,25 @@ function escapeHTML(value) {
     watchListCards();
     enhanceSortSelects(box);
     syncEnhancedSelect(document.getElementById('poolSort'));
+  }
+
+  function refreshListHeader(listItem) {
+    const section = viewLists.querySelector(`.lcard[data-list="${Number(listItem.id)}"]`);
+    if (!section) return null;
+    section.querySelector('.lhead').innerHTML = renderListHeader(listItem, listItem.members.length);
+    enhanceSortSelects(section);
+    return section;
+  }
+
+  function refreshDropZoneEmpty(zone) {
+    const empty = zone && zone.querySelector('.dz-empty');
+    if (empty) empty.hidden = !!zone.querySelector('.item.mini');
+  }
+
+  function removeListCardNode(card) {
+    if (listsIO) listsIO.unobserve(card);
+    listVisible.delete(card);
+    card.remove();
   }
 
   function createList() {
@@ -1829,7 +2256,14 @@ function escapeHTML(value) {
       const l = getList(d.src), z = viewLists.querySelector(`.dropzone[data-list="${d.src}"]`);
       if (l && z) {
         const order = zoneCards(z).map(c => Number(c.dataset.id));
-        if (order.length && order.join() !== l.members.join()) { l.members = order; l.sort = 'manual'; saveItems(); toast('Orden actualizado y guardado.'); }
+        if (order.length && order.join() !== l.members.join()) {
+          l.members = order;
+          l.sort = 'manual';
+          const sortSelect = z.closest('.lcard').querySelector('[data-lsort]');
+          if (sortSelect) { sortSelect.value = 'manual'; syncEnhancedSelect(sortSelect); }
+          saveItems({ skipUI: true });
+          toast('Orden actualizado y guardado.');
+        }
       }
     }
   });
@@ -1837,7 +2271,7 @@ function escapeHTML(value) {
     const z = dropZone(e);
     if (!lDrag || !z) return;
     e.preventDefault();
-    const { ids, src } = lDrag;
+    const { ids, src, nodes } = lDrag;
     const same = z.classList.contains('dropzone') && Number(z.dataset.list) === src;
     if (same) {
       const t = e.target.closest('.item.mini');
@@ -1845,21 +2279,62 @@ function escapeHTML(value) {
       return; // el orden se guarda en dragend
     }
     lDrag = null;
+    if (!src && z.id === 'poolDrop') return;
     const s = src ? getList(src) : null;
+    const changedListIds = [];
+    let needsFullRender = false;
     if (z.id === 'poolDrop') {
-      if (s) { s.members = s.members.filter(m => !ids.includes(m)); ids.forEach(m => lSel.delete(src + ':' + m)); }
+      if (s) {
+        s.members = s.members.filter(m => !ids.includes(m));
+        ids.forEach(m => lSel.delete(src + ':' + m));
+        nodes.forEach(removeListCardNode);
+        const sourceSection = refreshListHeader(s);
+        if (sourceSection) refreshDropZoneEmpty(sourceSection.querySelector('.dropzone'));
+        else needsFullRender = true;
+        changedListIds.push(s.id);
+      }
     } else {
       const dest = getList(z.dataset.list);
       if (!dest) return;
       dest.sort = 'manual';
       const tgt = e.target.closest('.item.mini');
       const before = tgt && z.contains(tgt) ? Number(tgt.dataset.id) : null;
-      if (s) { s.members = s.members.filter(m => !ids.includes(m)); ids.forEach(m => lSel.delete(src + ':' + m)); }
+      if (s) {
+        s.members = s.members.filter(m => !ids.includes(m));
+        ids.forEach(m => lSel.delete(src + ':' + m));
+        nodes.forEach(removeListCardNode);
+        const sourceSection = refreshListHeader(s);
+        if (sourceSection) refreshDropZoneEmpty(sourceSection.querySelector('.dropzone'));
+        else needsFullRender = true;
+        changedListIds.push(s.id);
+      }
       dest.members = dest.members.filter(m => !ids.includes(m));
       const idx = before !== null ? dest.members.indexOf(before) : -1;
       dest.members.splice(idx < 0 ? dest.members.length : idx, 0, ...ids);
+      const destSection = refreshListHeader(dest);
+      if (destSection) {
+        const zone = destSection.querySelector('.dropzone');
+        ids.forEach(id => {
+          const existing = zone.querySelector(`.item.mini[data-id="${id}"]`);
+          if (existing) removeListCardNode(existing);
+        });
+        const beforeCard = before !== null && !ids.includes(before)
+          ? zone.querySelector(`.item.mini[data-id="${before}"]`)
+          : null;
+        const fragment = document.createDocumentFragment();
+        const newCards = ids.map(getItem).filter(Boolean).map(item => makeMiniCard(item, dest.id));
+        newCards.forEach(card => fragment.appendChild(card));
+        zone.insertBefore(fragment, beforeCard);
+        newCards.forEach(watchListCard);
+        refreshDropZoneEmpty(zone);
+      } else {
+        needsFullRender = true;
+      }
+      changedListIds.push(dest.id);
     }
-    saveItems();
+    if (needsFullRender) renderLists();
+    else refreshListSel(changedListIds);
+    saveItems({ skipUI: true });
   });
 
   // --- GUARDAR / CARGAR LISTAS (por nombre de personaje) ---
@@ -2436,9 +2911,9 @@ function escapeHTML(value) {
     return changes.slice(0, 3).join('; ') || 'se actualizaron los datos del proyecto';
   }
 
-  function pushUndo() {
+  function pushUndo(state = currentState()) {
     if (restoringSnap) return;
-    const snap = JSON.stringify({ items: items.map(({ selected, ...r }) => r), lists, nextId, nextListId, wishlist, nextWishId, pocket });
+    const snap = JSON.stringify(state);
     if (snap === lastSnap) return;
     if (lastSnap) { undoStack.push(lastSnap); if (undoStack.length > 30) undoStack.shift(); }
     redoStack = []; // un cambio nuevo invalida lo que se podía rehacer
@@ -2452,8 +2927,19 @@ function escapeHTML(value) {
       if (Array.isArray(st.wishlist)) wishlist = st.wishlist;
       if (st.nextWishId) nextWishId = st.nextWishId;
       if (Array.isArray(st.pocket)) pocket = st.pocket;
+      customTags = normalizeTagNames(st.customTags || []);
+      syncCustomTagsWithAssignments();
       lastSnap = snap;
       render();
+      if (modalBackdrop.classList.contains('open')) {
+        refreshEditTagCatalog();
+        const record = modalMode === 'edit-main'
+          ? getItem(currentEditId)
+          : modalMode === 'edit-wish'
+            ? wishlist.find(item => item.id === Number(currentEditId))
+            : null;
+        setEditTagNames(record ? record.tags : editTagNames);
+      }
     } finally { restoringSnap = false; }
   }
   function undo() {
@@ -2478,7 +2964,7 @@ function escapeHTML(value) {
   $('undoBtn').addEventListener('click', undo);
   // Usado por el botón «Pruebas» de Configuración: foto exacta de tu lista y restauración
   window.__mudaeState = {
-    snapshot: () => JSON.stringify({ items: items.map(({ selected, ...r }) => r), lists, nextId, nextListId, wishlist, nextWishId, pocket }),
+    snapshot: () => JSON.stringify(currentState()),
     restore: snap => {
       const st = JSON.parse(snap);
       items = st.items.map(i => ({ ...i, selected: false }));
@@ -2486,6 +2972,8 @@ function escapeHTML(value) {
       if (Array.isArray(st.wishlist)) wishlist = st.wishlist;
       if (st.nextWishId) nextWishId = st.nextWishId;
       if (Array.isArray(st.pocket)) pocket = st.pocket;
+      customTags = normalizeTagNames(st.customTags || []);
+      syncCustomTagsWithAssignments();
       if (groupMode) { groupMode = false; syncGroupBtn(); }
       $('sortSelect').value = 'manual';
       render();
@@ -2963,7 +3451,12 @@ function escapeHTML(value) {
     if (mod && k === 'z' && !e.shiftKey && !typing) { e.preventDefault(); undo(); }
     else if (mod && (k === 'y' || (k === 'z' && e.shiftKey)) && !typing) { e.preventDefault(); redo(); }
     else if (e.key === '/' && !typing) { e.preventDefault(); $('filterInput').focus(); }
-    else if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    else if (e.key === 'Escape') {
+      if (appConfirmBackdrop.classList.contains('open')) finishAppConfirm('cancel');
+      else if (tagManagerBackdrop.classList.contains('open')) closeTagManager();
+      else if (modalBackdrop.classList.contains('open')) requestCloseEditModal();
+      else document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
   });
 
   // --- BARRA DE SELECCIÓN (celular/tablet) ---

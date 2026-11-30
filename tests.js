@@ -41,10 +41,21 @@ window.runMudaeTests = async function (opts = {}) {
     $('deleteInModalBtn').click(); await sleep(15);
   }
   async function cleanup() {
+    document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
     await tab('lists');
     for (let g = 0; g < 50; g++) { const b = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX)); if (!b) break; b.querySelector('[data-lact="delete"]').click(); await sleep(20); }
     await tab('main');
     for (let g = 0; g < 300; g++) { const c = cards().find(x => x.querySelector('.item-name').title.startsWith(PFX)); if (!c) break; await deleteCard(c); }
+    const testTags = (JSON.parse(window.__mudaeState.snapshot()).customTags || []).filter(tag => tag.startsWith(PFX));
+    if (testTags.length) {
+      $('manageTagsMainBtn').click(); await sleep(20);
+      for (const tag of testTags) {
+        const row = [...document.querySelectorAll('#tagManagerList .tag-manager-row')]
+          .find(el => el.querySelector('.tag-manager-name').textContent === tag);
+        if (row) { row.querySelector('[data-tag-delete]').click(); await sleep(20); }
+      }
+      $('closeTagManagerBtn').click();
+    }
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
   }
 
@@ -65,11 +76,17 @@ window.runMudaeTests = async function (opts = {}) {
   if (cards().some(c => c.hidden)) console.warn('Hay filtros activos: algunas pruebas de filtros se omitirán.');
 
   // ================= 1. ESTRUCTURA =================
-  const need = ['addManualQuickBtn', 'bulkText', 'importBtn', 'editName', 'editKakera', 'editRank', 'editSeries', 'editImage', 'editValue', 'saveEditBtn', 'deleteInModalBtn',
+  const need = ['addManualQuickBtn', 'bulkText', 'importBtn', 'editName', 'editKakera', 'editRank', 'editSeries', 'editImage', 'editValue', 'editTagsToggleBtn', 'editTagCount', 'editTagPopover', 'editTagOptions', 'manageTagsMainBtn', 'tagManagerBackdrop', 'tagManagerInput', 'tagManagerSaveBtn', 'tagManagerList', 'appConfirmBackdrop', 'appConfirmMessage', 'appConfirmCancelBtn', 'appConfirmSaveBtn', 'appConfirmAcceptBtn', 'saveEditBtn', 'deleteInModalBtn',
     'newListName', 'newListBtn', 'targetList', 'poolGrid', 'listsBox', 'verifyBtn', 'verifyBackdrop', 'sizeRange', 'selCopyBtn', 'selSeriesBtn', 'seriesList', 'tierBar', 'groupBtn', 'runTestsBtn', 'testBackdrop', 'testMode'];
   need.forEach(id => check('Estructura', '#' + id + ' existe', !!$(id), 'no se encontró'));
+  check('Búsqueda', 'Ubicar es el modo predeterminado', !!document.querySelector('#searchModeSeg [data-smode="find"].active'));
   check('Estructura', 'se quitó el orden global de listas', !$('listOrderSelect'));
   ['main', 'wishlist', 'lists', 'tutorial'].forEach(t => check('Estructura', 'pestaña ' + t, !!document.querySelector(`.tab[data-tab="${t}"]`)));
+  await safe('Etiquetas', 'acceso desde Principal', async () => {
+    $('manageTagsMainBtn').click(); await sleep(20);
+    check('Etiquetas', 'abre la gestión sin abrir un personaje', $('tagManagerBackdrop').classList.contains('open') && !$('editModalBackdrop').classList.contains('open'));
+    $('closeTagManagerBtn').click();
+  });
 
   await safe('Rendimiento', 'opción de optimización automática', async () => {
     await tab('main');
@@ -204,7 +221,122 @@ window.runMudaeTests = async function (opts = {}) {
     $('addManualQuickBtn').click(); await sleep(25);
     check('Personajes', 'el modal de añadir se abre', $('editModalBackdrop').classList.contains('open'));
     $('deleteInModalBtn').click(); await sleep(25);
-    check('Personajes', 'eliminar desde el modal', cards().length === before, `antes ${before}, ahora ${cards().length}`);
+    check('Personajes', 'descarta el formulario vacío sin advertencia', !$('appConfirmBackdrop').classList.contains('open') && !$('editModalBackdrop').classList.contains('open'));
+    check('Personajes', 'no añade tarjetas al descartar', cards().length === before, `antes ${before}, ahora ${cards().length}`);
+  });
+  await safe('Personajes', 'advertir al salir con cambios sin guardar', async () => {
+    const card = cards().find(item => item.querySelector('.item-name').title.startsWith(PFX));
+    if (!card) return check('Personajes', 'hay un personaje de prueba para editar', false);
+    const originalName = card.querySelector('.item-name').title;
+    card.querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    $('editName').value += ' cambio pendiente';
+    $('cancelEditBtn').click(); await sleep(20);
+    check('Personajes', 'muestra la advertencia dentro de la página', $('appConfirmBackdrop').classList.contains('open') && $('appConfirmMessage').textContent.includes('sin guardar'));
+    check('Personajes', 'ofrece guardar desde la advertencia', !$('appConfirmSaveBtn').hidden && $('appConfirmSaveBtn').textContent === 'Guardar cambios');
+    $('appConfirmCancelBtn').click(); await sleep(20);
+    check('Personajes', 'permite seguir editando si se cancela la salida', !$('appConfirmBackdrop').classList.contains('open') && $('editModalBackdrop').classList.contains('open'));
+    $('cancelEditBtn').click(); await sleep(20);
+    $('appConfirmAcceptBtn').click(); await sleep(20);
+    check('Personajes', 'sale al confirmar el descarte', !$('editModalBackdrop').classList.contains('open'));
+    const savedCard = cards().find(item => item.querySelector('.item-name').title.startsWith(PFX));
+    savedCard.querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    $('editName').value += ' guardado';
+    const savedName = $('editName').value;
+    $('cancelEditBtn').click(); await sleep(20);
+    $('appConfirmSaveBtn').click(); await sleep(30);
+    check('Personajes', 'guarda y cierra desde la advertencia', !$('appConfirmBackdrop').classList.contains('open') && !$('editModalBackdrop').classList.contains('open') && JSON.parse(window.__mudaeState.snapshot()).items.some(item => item.text === savedName));
+    const changedCard = byName(savedName);
+    changedCard.querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    $('editName').value = originalName;
+    $('saveEditBtn').click(); await sleep(25);
+    check('Personajes', 'restaura el personaje de prueba después de comprobar el guardado', !!byName(originalName));
+  });
+  await safe('Etiquetas', 'crear, renombrar, asignar y quitar', async () => {
+    $('manageTagsMainBtn').click(); await sleep(20);
+    const managerInput = $('tagManagerInput');
+    managerInput.value = `  ${PFX}Grupo   favorito  `;
+    $('tagManagerSaveBtn').click(); await sleep(20);
+    managerInput.value = `${PFX}Intercambio`;
+    $('tagManagerSaveBtn').click(); await sleep(20);
+    check('Etiquetas', 'crea etiquetas desde la gestión global', JSON.parse(window.__mudaeState.snapshot()).customTags.includes(PFX + 'Grupo favorito') && JSON.parse(window.__mudaeState.snapshot()).customTags.includes(PFX + 'Intercambio'));
+    managerInput.value = `${PFX}Etiqueta pendiente`;
+    $('closeTagManagerBtn').click(); await sleep(20);
+    check('Etiquetas', 'muestra la advertencia de etiqueta dentro de la página', $('appConfirmBackdrop').classList.contains('open') && $('appConfirmMessage').textContent.includes('etiqueta sin guardar'));
+    $('appConfirmCancelBtn').click(); await sleep(20);
+    check('Etiquetas', 'mantiene abierto el gestor si se cancela el descarte', !$('appConfirmBackdrop').classList.contains('open') && $('tagManagerBackdrop').classList.contains('open') && managerInput.value === PFX + 'Etiqueta pendiente');
+    $('closeTagManagerBtn').click(); await sleep(20);
+    $('appConfirmAcceptBtn').click(); await sleep(20);
+    check('Etiquetas', 'descarta la etiqueta pendiente al salir', !$('tagManagerBackdrop').classList.contains('open') && !JSON.parse(window.__mudaeState.snapshot()).customTags.includes(PFX + 'Etiqueta pendiente'));
+    $('manageTagsMainBtn').click(); await sleep(20);
+    managerInput.value = `${PFX}Etiqueta guardada`;
+    $('closeTagManagerBtn').click(); await sleep(20);
+    $('appConfirmSaveBtn').click(); await sleep(30);
+    check('Etiquetas', 'guarda la etiqueta y cierra desde la advertencia', !$('appConfirmBackdrop').classList.contains('open') && !$('tagManagerBackdrop').classList.contains('open') && JSON.parse(window.__mudaeState.snapshot()).customTags.includes(PFX + 'Etiqueta guardada'));
+    const alpha = byName(PFX + 'Alfa');
+    if (!alpha) return check('Etiquetas', 'conserva el personaje Alfa para las pruebas de etiquetas', false, cards().map(item => item.querySelector('.item-name').title).join(' | '));
+    alpha.querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    const tagOption = name => [...$('editTagOptions').querySelectorAll('[data-edit-tag-index]')]
+      .find(button => button.querySelector('.edit-tag-option-name').textContent === name);
+    check('Etiquetas', 'el editor no reserva espacio debajo para las etiquetas', !$('editModalBackdrop').querySelector('.tag-editor'));
+    check('Etiquetas', 'el selector empieza cerrado junto al nombre', $('editTagPopover').hidden && $('editTagsToggleBtn').getAttribute('aria-expanded') === 'false');
+    $('editTagsToggleBtn').click();
+    check('Etiquetas', 'el botón abre la lista de etiquetas', !$('editTagPopover').hidden && $('editTagsToggleBtn').getAttribute('aria-expanded') === 'true');
+    check('Etiquetas', 'la lista muestra opciones pulsables', !!tagOption(PFX + 'Grupo favorito') && !!tagOption(PFX + 'Intercambio'));
+    if (tagOption(PFX + 'Grupo favorito')) tagOption(PFX + 'Grupo favorito').click();
+    if (tagOption(PFX + 'Intercambio')) tagOption(PFX + 'Intercambio').click();
+    check('Etiquetas', 'pulsar opciones las asigna al personaje', tagOption(PFX + 'Grupo favorito')?.getAttribute('aria-pressed') === 'true' && tagOption(PFX + 'Intercambio')?.getAttribute('aria-pressed') === 'true');
+    check('Etiquetas', 'el contador refleja las etiquetas asignadas', $('editTagCount').textContent === '2');
+    $('saveEditBtn').click(); await sleep(30);
+    let savedAlpha = JSON.parse(window.__mudaeState.snapshot()).items.find(item => item.text === PFX + 'Alfa');
+    check('Etiquetas', 'guarda las etiquetas elegidas', savedAlpha && savedAlpha.tags.join('|') === PFX + 'Grupo favorito|' + PFX + 'Intercambio', savedAlpha && savedAlpha.tags.join('|'));
+    $('manageTagsMainBtn').click(); await sleep(20);
+    const exchangeRow = [...$('tagManagerList').querySelectorAll('.tag-manager-row')]
+      .find(row => row.querySelector('.tag-manager-name').textContent === PFX + 'Intercambio');
+    if (exchangeRow) exchangeRow.querySelector('[data-tag-edit]').click();
+    $('tagManagerInput').value = `${PFX}Intercambio editado`;
+    $('tagManagerSaveBtn').click(); await sleep(20);
+    savedAlpha = JSON.parse(window.__mudaeState.snapshot()).items.find(item => item.text === PFX + 'Alfa');
+    check('Etiquetas', 'renombrar actualiza las asignaciones existentes', savedAlpha && savedAlpha.tags.includes(PFX + 'Intercambio editado') && !savedAlpha.tags.includes(PFX + 'Intercambio'));
+    $('closeTagManagerBtn').click();
+
+    const other = await addChar({ name: PFX + 'TagReuse', image: '' });
+    other.querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    $('editTagsToggleBtn').click();
+    const reusableOption = tagOption(PFX + 'Grupo favorito');
+    check('Etiquetas', 'muestra las etiquetas globales para reutilizarlas', !!reusableOption);
+    if (reusableOption) reusableOption.click();
+    $('saveEditBtn').click(); await sleep(30);
+    let savedOther = JSON.parse(window.__mudaeState.snapshot()).items.find(item => item.text === PFX + 'TagReuse');
+    check('Etiquetas', 'asigna una etiqueta existente', savedOther && savedOther.tags.join('|') === PFX + 'Grupo favorito', savedOther && savedOther.tags.join('|'));
+
+    byName(PFX + 'TagReuse').querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    $('editTagsToggleBtn').click();
+    const assignedOption = tagOption(PFX + 'Grupo favorito');
+    check('Etiquetas', 'muestra el estado asignado al reabrir el editor', assignedOption && assignedOption.getAttribute('aria-pressed') === 'true');
+    if (assignedOption) assignedOption.click();
+    $('saveEditBtn').click(); await sleep(30);
+    let tagState = JSON.parse(window.__mudaeState.snapshot());
+    savedOther = tagState.items.find(item => item.text === PFX + 'TagReuse');
+    const alphaAfterLocalRemove = tagState.items.find(item => item.text === PFX + 'Alfa');
+    check('Etiquetas', 'permite quitar una etiqueta asignada', savedOther && savedOther.tags.length === 0, savedOther && savedOther.tags.join('|'));
+    check('Etiquetas', 'quitarla localmente conserva la etiqueta en otros personajes', alphaAfterLocalRemove && alphaAfterLocalRemove.tags.includes(PFX + 'Grupo favorito'));
+
+    byName(PFX + 'TagReuse').querySelector('[data-action="open-edit"]').click(); await sleep(20);
+    $('editTagsToggleBtn').click();
+    const reusableTag = tagOption(PFX + 'Grupo favorito');
+    if (reusableTag) reusableTag.click();
+    $('saveEditBtn').click(); await sleep(30);
+    $('manageTagsMainBtn').click(); await sleep(20);
+    const groupRow = [...$('tagManagerList').querySelectorAll('.tag-manager-row')]
+      .find(row => row.querySelector('.tag-manager-name').textContent === PFX + 'Grupo favorito');
+    check('Etiquetas', 'ofrece eliminar etiquetas desde la gestión global', !!groupRow);
+    if (groupRow) groupRow.querySelector('[data-tag-delete]').click();
+    await sleep(40);
+    const stateAfterGlobalDelete = JSON.parse(window.__mudaeState.snapshot());
+    const alphaAfterGlobalDelete = stateAfterGlobalDelete.items.find(item => item.text === PFX + 'Alfa');
+    savedOther = stateAfterGlobalDelete.items.find(item => item.text === PFX + 'TagReuse');
+    check('Etiquetas', 'eliminación global quita asignaciones y catálogo', alphaAfterGlobalDelete && !alphaAfterGlobalDelete.tags.includes(PFX + 'Grupo favorito') && savedOther && !savedOther.tags.includes(PFX + 'Grupo favorito') && !stateAfterGlobalDelete.customTags.includes(PFX + 'Grupo favorito'));
+    $('closeTagManagerBtn').click();
   });
   await safe('Personajes', 'importar texto', async () => {
     $('bulkText').value = `${PFX}Imp1 - Serie Imp 120 ka\n#2,500 - ${PFX}Imp2 345 ka - ${TEST_IMG}`;
@@ -288,10 +420,13 @@ window.runMudaeTests = async function (opts = {}) {
     if (r) { r.click(); await sleep(40); check('Filtros', 'oculta rank 1', cards().filter(c => /rk-1\b/.test(c.className)).every(c => c.hidden)); document.querySelector('#tierBar [data-key="r:1"]').click(); await sleep(40); check('Filtros', 'rank 1 vuelve', cards().every(c => !c.hidden)); }
   });
   await safe('Filtros', 'buscador por nombre', async () => {
+    const filterMode = document.querySelector('#searchModeSeg [data-smode="filter"]');
+    if (!filterMode.classList.contains('active')) filterMode.click();
     const f = $('filterInput'); f.value = PFX + 'K900'; f.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
     check('Filtros', 'filtra por nombre', cards().filter(c => !c.hidden).length === 1);
     f.value = ''; f.dispatchEvent(new Event('input', { bubbles: true })); await sleep(40);
     check('Filtros', 'limpiar muestra todo', cards().every(c => !c.hidden));
+    document.querySelector('#searchModeSeg [data-smode="find"]').click();
   });
 
   // ================= 7. LISTAS =================
@@ -310,8 +445,23 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'nombre vacío no crea lista', document.querySelectorAll('#listsBox .lcard').length === n0);
     const lid = sec().dataset.list; $('targetList').value = lid;
     const ids = ['K100', 'K200', 'K300'].map(k => { const c = byName(PFX + k); return c && c.dataset.id; });
-    for (const id of ids) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(30); } }
     const zone = () => sec().querySelector('.dropzone');
+    const poolCard = document.querySelector(`#poolGrid .item.mini[data-id="${ids[0]}"]`);
+    const poolTransfer = new DataTransfer();
+    const dispatchPoolDrag = (type, target) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: poolTransfer }));
+    dispatchPoolDrag('dragstart', poolCard);
+    dispatchPoolDrag('dragover', zone());
+    dispatchPoolDrag('drop', zone());
+    dispatchPoolDrag('dragend', poolCard);
+    check('Listas', 'arrastrar desde Personajes añade a la lista sin reemplazar la tarjeta del panel', poolCard && poolCard.isConnected && zone().querySelector(`.item.mini[data-id="${ids[0]}"]`)?.dataset.src === lid);
+    for (const id of ids.slice(1)) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(30); } }
+    const poolDuplicate = document.querySelector(`#poolGrid .item.mini[data-id="${ids[2]}"]`);
+    const beforeCard = zone().querySelector(`.item.mini[data-id="${ids[1]}"]`);
+    dispatchPoolDrag('dragstart', poolDuplicate);
+    dispatchPoolDrag('dragover', beforeCard);
+    dispatchPoolDrag('drop', beforeCard);
+    dispatchPoolDrag('dragend', poolDuplicate);
+    check('Listas', 'el drop desde Personajes conserva el orden y evita duplicados', [...zone().querySelectorAll('.item.mini')].map(card => card.dataset.id).join() === [ids[0], ids[2], ids[1]].join());
     check('Listas', 'agregar con ➕ (3 personajes)', zone().querySelectorAll('.item.mini').length === 3, zone().querySelectorAll('.item.mini').length);
     document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[0]}"]`).click(); await sleep(30);
     check('Listas', 'no duplica personajes', zone().querySelectorAll('.item.mini').length === 3);

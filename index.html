@@ -95,8 +95,8 @@
     <div class="search-wrap" id="searchWrap">
       <input type="search" id="filterInput" placeholder="Buscar personajes..." autocomplete="off">
       <div class="search-seg" id="searchModeSeg" role="group" aria-label="Modo de búsqueda">
-        <button type="button" class="active" data-smode="filter" title="Oculta los demás personajes y muestra solo los que coinciden">Filtrar</button>
-        <button type="button" data-smode="find" title="No oculta nada; muestra una lista para saltar directo al personaje">Ubicar</button>
+        <button type="button" data-smode="filter" title="Oculta los demás personajes y muestra solo los que coinciden">Filtrar</button>
+        <button type="button" class="active" data-smode="find" title="No oculta nada; muestra una lista para saltar directo al personaje">Ubicar</button>
       </div>
       <div class="search-dd" id="searchDropdown" hidden></div>
     </div>
@@ -129,6 +129,7 @@
         <option value="series-asc">Serie: menos personajes</option>
       </select>
       <button class="btn small" id="groupBtn" type="button" aria-pressed="false" title="Junta en una sola tarjeta a los personajes de cada serie (los que no tienen serie van juntos en «Sin serie»). Vuelve a pulsarlo para abrirlas.">Agrupar series</button>
+      <button class="btn small" id="manageTagsMainBtn" type="button" aria-label="Gestionar etiquetas" title="Crear, renombrar o eliminar etiquetas">Gestionar tags</button>
     </div>
     <div class="lc-group lc-sel">
       <label class="lc-all">
@@ -197,7 +198,7 @@
     <div class="wish-layout">
       <aside class="panel wish-side">
         <div>
-          <div class="section-title">Importar o añadir deseados</div>
+          <div class="section-title">Importar o actualizar deseados</div>
           <textarea id="wishBulkText" placeholder="Pega el resultado de $wlsii-a-kr o comandos $w...&#10;Ejemplo:&#10;Adventure Time - 3/80&#10;#382 - Princess Bubblegum 284 ka - https://...&#10;#1.388 - Garfield ⭐ 189 ka - https://..."></textarea>
           <div class="import-row wish-import-row">
             <button class="btn small" id="wishAddBtn" type="button">Añadir personaje</button>
@@ -296,7 +297,7 @@
             <li><strong>Mover varios a la vez:</strong> arrastra una tarjeta seleccionada y se moverán todas las seleccionadas visibles juntas.</li>
             <li><strong>Copiar con <code>$</code>:</strong> los botones <strong>Copiar</strong> en Principal y <strong>Copiar todos</strong> en Listas separan los nombres con <code>$</code> (por ejemplo, <code>Nombre1 $Nombre2 $Nombre3</code>), listo para comandos de Mudae.</li>
             <li><strong>Agrupar series:</strong> reúne los personajes de cada serie en una tarjeta para moverlos juntos.</li>
-            <li><strong>Etiquetas:</strong> edita un personaje para añadir etiquetas separadas por comas y filtrarlo por ellas. Puedes controlar su visibilidad en Configuración.</li>
+            <li><strong>Etiquetas:</strong> en el editor de un personaje, busca y asigna etiquetas existentes o quítalas con <strong>×</strong>. Usa <strong>Gestionar</strong> para crear, renombrar o eliminar etiquetas de forma global.</li>
             <li><strong>Deshacer y rehacer:</strong> usa <code>Ctrl+Z</code> y <code>Ctrl+Y</code> para deshacer o rehacer cambios.</li>
           </ul>
         </div>
@@ -308,9 +309,9 @@
           <p>Junto a la barra de búsqueda (atajo <code>/</code>) puedes elegir entre dos modos:</p>
           <ul>
             <li><strong>Filtrar:</strong> oculta las demás tarjetas y deja visibles solo las que coinciden con lo que escribes.</li>
-            <li><strong>Ubicar:</strong> no oculta ninguna tarjeta; al escribir muestra una lista con coincidencias, miniaturas, series y posiciones. Haz clic en un resultado o pulsa <code>Enter</code> para ir a esa tarjeta.</li>
+            <li><strong>Ubicar (predeterminado):</strong> no oculta ninguna tarjeta; al escribir muestra una lista con coincidencias, miniaturas, series y posiciones. Haz clic en un resultado o pulsa <code>Enter</code> para ir a esa tarjeta.</li>
           </ul>
-          <p>También puedes filtrar por brillo, rank y serie con los filtros desplegables.</p>
+          <p>También puedes filtrar por brillo, rank, serie y etiquetas. Desde el editor del personaje, busca y asigna etiquetas o quítalas con <strong>×</strong>. En <strong>Gestionar</strong> puedes crearlas, renombrarlas o eliminarlas de Principal y Deseados.</p>
         </div>
       </details>
 
@@ -593,7 +594,15 @@
     <input type="hidden" id="editId">
     
     <label>Nombre del personaje</label>
-    <input id="editName" type="text" placeholder="Ejemplo: Wallace Wells">
+    <div class="edit-name-row">
+      <input id="editName" type="text" placeholder="Ejemplo: Wallace Wells">
+      <button class="btn small" id="editTagsToggleBtn" type="button" aria-label="Agregar o quitar etiquetas" aria-expanded="false" aria-controls="editTagPopover">🏷️ Etiquetas <span id="editTagCount" class="edit-tag-count">0</span></button>
+      <div class="edit-tag-popover" id="editTagPopover" role="group" aria-label="Etiquetas del personaje" hidden>
+        <div class="edit-tag-popover-head"><strong>Etiquetas del personaje</strong><span>Selecciona para agregar o quitar</span></div>
+        <div class="edit-tag-options" id="editTagOptions"></div>
+      </div>
+      <input id="editTags" type="hidden" value="[]">
+    </div>
     
     <div class="modal-row">
         <div>
@@ -617,9 +626,6 @@
     
     <label id="editValueLabel">Número de la imagen (para el comando $changeimg)</label>
     <input id="editValue" type="text" placeholder="El número que aparece debajo de la imagen en mudae.net">
-    <label for="editTags">Etiquetas personalizadas</label>
-    <input id="editTags" type="text" placeholder="Favorito, Waifu, Intercambio">
-    <div class="hint">Separa las etiquetas con comas. También podrás filtrar por ellas en Principal.</div>
     <label id="editWishSwWrap" class="wish-sw-row" hidden>
       <input type="checkbox" id="editWishSw">
       <span>⭐ Marcar como Starwish ($sw)</span>
@@ -633,6 +639,44 @@
       </div>
     </div>
   </div>
+</div>
+
+<div class="modal-backdrop tag-manager-backdrop" id="tagManagerBackdrop">
+  <div class="modal tag-manager-modal" role="dialog" aria-modal="true" aria-labelledby="tagManagerTitle">
+    <div class="tag-manager-heading">
+      <div>
+        <h2 id="tagManagerTitle">Gestionar etiquetas</h2>
+        <p>Crea y renombra etiquetas o elimínalas de Principal y Deseados.</p>
+      </div>
+      <button class="btn small" id="closeTagManagerIcon" type="button" aria-label="Cerrar gestión de etiquetas">×</button>
+    </div>
+    <div class="tag-manager-form">
+      <label for="tagManagerInput">Nombre de la etiqueta</label>
+      <div class="edit-tag-entry">
+        <input id="tagManagerInput" type="text" maxlength="40" autocomplete="off" placeholder="Ejemplo: Favoritos">
+        <button class="btn primary small" id="tagManagerSaveBtn" type="button">Crear etiqueta</button>
+        <button class="btn small" id="tagManagerCancelEditBtn" type="button" hidden>Cancelar edición</button>
+      </div>
+      <div class="tag-manager-error" id="tagManagerError" role="status" aria-live="polite"></div>
+    </div>
+    <div class="tag-manager-list" id="tagManagerList" aria-live="polite"></div>
+    <div class="modal-actions">
+      <span class="hint" id="tagManagerCount"></span>
+      <div class="modal-actions-right"><button class="btn primary" id="closeTagManagerBtn" type="button">Listo</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop app-confirm-backdrop" id="appConfirmBackdrop" aria-hidden="true">
+  <section class="modal app-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="appConfirmTitle" aria-describedby="appConfirmMessage">
+    <h2 id="appConfirmTitle">Cambios sin guardar</h2>
+    <p id="appConfirmMessage"></p>
+    <div class="modal-actions app-confirm-actions">
+      <button class="btn" id="appConfirmCancelBtn" type="button">Seguir editando</button>
+      <button class="btn primary" id="appConfirmSaveBtn" type="button">Guardar cambios</button>
+      <button class="btn danger" id="appConfirmAcceptBtn" type="button">Salir sin guardar</button>
+    </div>
+  </section>
 </div>
 
 <script src="./app.js"></script>
