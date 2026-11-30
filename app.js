@@ -75,6 +75,18 @@ function escapeHTML(value) {
   let spotId = null;
 
   const list = document.getElementById('list');
+  const mobileCardActions = window.matchMedia('(max-width:700px)');
+  document.addEventListener('click', event => {
+    if (!mobileCardActions.matches || !(event.target instanceof Element)) return;
+    const target = event.target;
+    const card = target.closest('.item, .pocket-card');
+    const action = target.closest('.card-actions button, .pocket-rm');
+    document.querySelectorAll('.mobile-actions-open').forEach(open => {
+      if (open !== card || action) open.classList.remove('mobile-actions-open');
+    });
+    if (!card || action || !card.querySelector('.card-actions, .pocket-rm')) return;
+    card.classList.toggle('mobile-actions-open');
+  });
   const ask = msg => (typeof opts === 'undefined' || opts.confirm) ? confirm(msg) : true;
   const fileInput = document.getElementById('fileInput');
   const projectInput = document.getElementById('projectInput');
@@ -346,7 +358,7 @@ function escapeHTML(value) {
   function groupCardHTML(g) {
     const imgs = g.members.filter(m => m.image).slice(0, 4);
     const cover = imgs.length
-      ? `<div class="gcover n${imgs.length}">${imgs.map(m => `<img referrerpolicy="no-referrer" src="${escapeHTML(m.image)}" decoding="async" data-image-fallback="visibility">`).join('')}</div>`
+      ? `<div class="gcover n${imgs.length}">${imgs.map(m => `<img referrerpolicy="no-referrer" src="${escapeHTML(m.image)}" loading="lazy" decoding="async" data-image-fallback="visibility">`).join('')}</div>`
       : `<div class="image-placeholder">Sin imagen</div>`;
     const ka = g.members.reduce((a, m) => a + num(m.kakera), 0);
     const all = g.members.every(m => m.selected);
@@ -372,7 +384,7 @@ function escapeHTML(value) {
       <article class="item io-off ${item.selected ? 'selected' : ''} ${tierOf(item)} rk-${rankTier(item)}" draggable="true" data-id="${item.id}">
         <div class="image-wrap">
           ${item.image
-            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" decoding="async" data-image-fallback="placeholder">
+            ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" loading="lazy" decoding="async" data-image-fallback="placeholder">
                <div class="image-placeholder" hidden>Imagen rota</div>`
             : `<div class="image-placeholder">Sin imagen</div>`}
           <div class="badges">
@@ -409,12 +421,14 @@ function escapeHTML(value) {
   function render() {
     if (!items.length) {
       list.innerHTML = '<div class="empty"><strong>Tu lista está vacía</strong>Importa la lista de Mudae para empezar.</div>';
+      watchMain();
       saveItems();
       return;
     }
     const mainItems = items.filter(i => !pocket.includes(i.id));
     if (!mainItems.length) {
       list.innerHTML = '<div class="empty"><strong>Todos tus personajes están en el bolsillo</strong>Arrástralos aquí o vacíalo para devolverlos a Principal.</div>';
+      watchMain();
       saveItems();
       return;
     }
@@ -437,6 +451,7 @@ function escapeHTML(value) {
       list.innerHTML = items.length
         ? '<div class="empty"><strong>Todos tus personajes están en el bolsillo</strong>Arrástralos aquí o vacíalo para devolverlos a Principal.</div>'
         : '<div class="empty"><strong>Tu lista está vacía</strong>Importa la lista de Mudae para empezar.</div>';
+      watchMain();
       saveItems({ preservePocket: true });
       return;
     }
@@ -463,20 +478,42 @@ function escapeHTML(value) {
   // Así el arrastre no depende de cuántas tarjetas tengas: con 154 solo trabajan ~las visibles.
   let mainIO = null;
   const mainVisible = new Set();
+  const mainObserved = new Set();
+  let compactCardOptimization = true;
+  function syncCompactCardEffects() {
+    const compact = compactCardOptimization && Number($('sizeRange').value) <= 120 && list.querySelectorAll('.item').length >= 150;
+    document.body.classList.toggle('compact-card-effects', compact);
+  }
   function watchMain() {
-    if (mainIO) { mainIO.disconnect(); mainIO = null; }
-    mainVisible.clear();
-    const cards = list.querySelectorAll('.item');
-    if (!('IntersectionObserver' in window)) { cards.forEach(c => { c.classList.remove('io-off'); mainVisible.add(c); }); return; }
-    mainIO = new IntersectionObserver(es => {
+    const cards = new Set(list.querySelectorAll('.item'));
+    if (!('IntersectionObserver' in window)) {
+      mainVisible.clear();
+      mainObserved.clear();
+      cards.forEach(c => { c.classList.remove('io-off'); mainVisible.add(c); });
+      syncCompactCardEffects();
+      return;
+    }
+    if (!mainIO) mainIO = new IntersectionObserver(es => {
       for (const en of es) {
         const el = en.target;
+        if (!mainObserved.has(el)) continue;
         el.classList.toggle('io-off', !en.isIntersecting);
         if (en.isIntersecting) mainVisible.add(el);
         else mainVisible.delete(el);
       }
-    }, { rootMargin: '450px 0px' });
-    cards.forEach(c => mainIO.observe(c));
+    }, { rootMargin: '150px 0px' });
+    for (const card of mainObserved) {
+      if (cards.has(card)) continue;
+      mainIO.unobserve(card);
+      mainObserved.delete(card);
+      mainVisible.delete(card);
+    }
+    for (const card of cards) {
+      if (mainObserved.has(card)) continue;
+      mainObserved.add(card);
+      mainIO.observe(card);
+    }
+    syncCompactCardEffects();
   }
 
   // --- SELECCIÓN Y CLICS ---
@@ -1690,31 +1727,39 @@ function escapeHTML(value) {
 
   // Arrastre dentro de listas: igual que en la pestaña principal
   // (varios seleccionados a la vez, las tarjetas se reacomodan mientras arrastras)
-  let lDrag = null, lHoverId = null, lHoverTimer = null;
+  let lDrag = null, lHoverId = null, lHoverCard = null, lHoverTimer = null;
   let lLastMoveTime = 0;
   const dropZone = e => e.target.closest('.dropzone, #poolDrop');
   const zoneCards = z => [...z.querySelectorAll('.item.mini')];
   function lClearHover() {
     clearTimeout(lHoverTimer); lHoverTimer = null; lHoverId = null;
-    viewLists.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
+    if (lHoverCard) lHoverCard.classList.remove('over');
+    lHoverCard = null;
   }
   function lMoveToTarget(zone, target) {
     if (!lDrag || !target) return;
     const now = performance.now();
     if (now - lLastMoveTime < 32) return;
     lLastMoveTime = now;
-    const nodes = lDrag.ids.map(id => zone.querySelector(`.item[data-id="${id}"]`)).filter(Boolean)
-      .sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_PRECEDING ? 1 : -1);
+    const nodes = lDrag.nodes.filter(card => zone.contains(card));
     if (!nodes.length || nodes.includes(target)) return;
-    const visible = [...listVisible].filter(card => card.isConnected && zone.contains(card));
-    if (!visible.includes(target)) {
-      target.classList.remove('io-off');
-      visible.push(target);
-    }
-    const old = new Map(visible.map(card => [card.dataset.id, card.getBoundingClientRect()]));
     const movingDown = !!(nodes[0].compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const rangeStart = movingDown ? nodes[0] : target;
+    const rangeEnd = movingDown ? target : nodes[nodes.length - 1];
+    const visible = new Set([...listVisible].filter(card => {
+      if (!card.isConnected || !zone.contains(card)) return false;
+      const afterStart = card === rangeStart || !!(rangeStart.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const beforeEnd = card === rangeEnd || !!(card.compareDocumentPosition(rangeEnd) & Node.DOCUMENT_POSITION_FOLLOWING);
+      return afterStart && beforeEnd;
+    }));
+    for (const card of [target, ...nodes]) {
+      if (!visible.has(card)) card.classList.remove('io-off');
+      visible.add(card);
+    }
+    const visibleCards = [...visible];
+    const old = new Map(visibleCards.map(card => [card.dataset.id, card.getBoundingClientRect()]));
     if (movingDown) target.after(...nodes); else target.before(...nodes);
-    flipCards(visible, old);
+    flipCards(visibleCards, old);
     target.classList.remove('over');
   }
   viewLists.addEventListener('dragstart', e => {
@@ -1723,11 +1768,18 @@ function escapeHTML(value) {
     const id = Number(c.dataset.id), src = Number(c.dataset.src);
     let ids = [id];
     if (src && lSel.has(src + ':' + id) && getList(src)) ids = getList(src).members.filter(m => lSel.has(src + ':' + m));
-    lDrag = { ids, src };
+    const sourceZone = src
+      ? viewLists.querySelector(`.dropzone[data-list="${src}"]`)
+      : document.getElementById('poolGrid');
+    const drag = {
+      ids,
+      src,
+      nodes: ids.map(itemId => sourceZone && sourceZone.querySelector(`.item[data-id="${itemId}"]`)).filter(Boolean)
+    };
+    lDrag = drag;
     setTimeout(() => {
-      if (!lDrag) return;
-      if (src) ids.forEach(i => { const n = viewLists.querySelector(`.dropzone[data-list="${src}"] .item[data-id="${i}"]`); if (n) n.classList.add('dragging'); });
-      else c.classList.add('dragging');
+      if (lDrag !== drag) return;
+      drag.nodes.forEach(node => node.classList.add('dragging'));
     }, 0);
     e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', JSON.stringify(ids));
@@ -1743,7 +1795,7 @@ function escapeHTML(value) {
       e.preventDefault(); e.dataTransfer.dropEffect = 'move';
       const tid = Number(target.dataset.id);
       if (lHoverId === tid) return;
-      lClearHover(); lHoverId = tid; target.classList.add('over');
+      lClearHover(); lHoverId = tid; lHoverCard = target; target.classList.add('over');
       const fast = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 12;
       if (fast) lMoveToTarget(z, target);
       else lHoverTimer = setTimeout(() => lMoveToTarget(z, target), 140);
@@ -1752,8 +1804,7 @@ function escapeHTML(value) {
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';
     if (!z.classList.contains('over')) z.classList.add('over');
     if (target && z.contains(target) && lHoverId !== Number(target.dataset.id)) {
-      viewLists.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
-      lHoverId = Number(target.dataset.id); target.classList.add('over');
+      lClearHover(); lHoverId = Number(target.dataset.id); lHoverCard = target; target.classList.add('over');
     }
   });
   viewLists.addEventListener('dragleave', e => {
@@ -1765,13 +1816,13 @@ function escapeHTML(value) {
     }
     const c = e.target.closest('.item.mini');
     if (c && !c.contains(e.relatedTarget)) {
-      c.classList.remove('over');
-      if (lHoverId === Number(c.dataset.id)) { clearTimeout(lHoverTimer); lHoverId = null; }
+      if (lHoverCard === c || lHoverId === Number(c.dataset.id)) lClearHover();
+      else c.classList.remove('over');
     }
   });
   viewLists.addEventListener('dragend', () => {
     lastDragEnd = Date.now();
-    clearTimeout(lHoverTimer); lHoverTimer = null; lHoverId = null;
+    lClearHover();
     const d = lDrag; lDrag = null;
     viewLists.querySelectorAll('.dragging,.over').forEach(n => n.classList.remove('dragging', 'over'));
     if (d && d.src) {
@@ -2790,7 +2841,7 @@ function escapeHTML(value) {
   $('spotBackdrop').addEventListener('click', e => { if (e.target.id === 'spotBackdrop') e.target.classList.remove('open'); });
 
   const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const setSize = v => { $('list').style.setProperty('--cw', v + 'px'); $('sizeRange').value = v; $('sizeRange').style.setProperty('--pct', ((v - 100) / 160 * 100) + '%'); };
+  const setSize = v => { $('list').style.setProperty('--cw', v + 'px'); $('sizeRange').value = v; $('sizeRange').style.setProperty('--pct', ((v - 100) / 160 * 100) + '%'); syncCompactCardEffects(); };
   $('sizeRange').addEventListener('input', e => { setSize(e.target.value); store.set('mudae-size', e.target.value); });
   const setAccent = (a, i) => { document.documentElement.style.setProperty('--accent', a); document.documentElement.style.setProperty('--accent-ink', i); };
   $('dots').addEventListener('click', e => {
@@ -2856,12 +2907,13 @@ function escapeHTML(value) {
 
   // Efectos de brillo (kakera) y de rank: se pueden apagar por separado o ambos
   const fx = { shine: true, rank: true, where: 'both' };
-  try { const v = JSON.parse(store.get('mudae-fx') || 'null'); if (v) { fx.shine = v.shine !== false; fx.rank = v.rank !== false; if (['both', 'main', 'lists', 'none'].includes(v.where)) fx.where = v.where; } } catch (e) {}
+  try { const v = JSON.parse(store.get('mudae-fx') || 'null'); if (v) { fx.shine = v.shine !== false; fx.rank = v.rank !== false; if (['both', 'main', 'lists', 'wishlist', 'none'].includes(v.where)) fx.where = v.where; } } catch (e) {}
   function applyFx() {
     document.body.classList.toggle('fx-no-shine', !fx.shine);
     document.body.classList.toggle('fx-no-rank', !fx.rank);
-    document.body.classList.toggle('fx-off-main', fx.where === 'lists' || fx.where === 'none');
-    document.body.classList.toggle('fx-off-lists', fx.where === 'main' || fx.where === 'none');
+    document.body.classList.toggle('fx-off-main', fx.where === 'lists' || fx.where === 'wishlist' || fx.where === 'none');
+    document.body.classList.toggle('fx-off-lists', fx.where === 'main' || fx.where === 'wishlist' || fx.where === 'none');
+    document.body.classList.toggle('fx-off-wishlist', fx.where === 'main' || fx.where === 'lists' || fx.where === 'none');
     $('fxShine').checked = fx.shine; $('fxRank').checked = fx.rank;
     document.querySelectorAll('#fxWhere [data-fxw]').forEach(b => { const on = b.dataset.fxw === fx.where; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
   }
@@ -2875,15 +2927,17 @@ function escapeHTML(value) {
   applyFx();
 
   // Opciones generales (tarjetas, animaciones, confirmaciones)
-  const OPT_DEFAULTS = { ui: true, names: true, rank: true, ka: true, actions: false, tags: false, mobileCompact: true, confirm: true };
+  const OPT_DEFAULTS = { ui: true, names: true, rank: true, ka: true, actions: false, tags: false, mobileCompact: true, compactPerf: true, confirm: true };
   const opts = { ...OPT_DEFAULTS };
   try { Object.assign(opts, JSON.parse(store.get('mudae-opts') || '{}')); } catch (e) {}
   function applyOpts() {
     const c = document.body.classList;
+    compactCardOptimization = opts.compactPerf !== false;
     c.toggle('no-ui-anim', !opts.ui); c.toggle('hide-names', !opts.names);
     c.toggle('hide-rank', !opts.rank); c.toggle('hide-ka', !opts.ka); c.toggle('show-actions', !!opts.actions);
     c.toggle('hide-tags', !opts.tags); c.toggle('mobile-compact', !!opts.mobileCompact);
     document.querySelectorAll('input[data-opt]').forEach(i => { i.checked = !!opts[i.dataset.opt]; });
+    syncCompactCardEffects();
   }
   document.querySelectorAll('input[data-opt]').forEach(i => i.addEventListener('change', () => {
     opts[i.dataset.opt] = i.checked; store.set('mudae-opts', JSON.stringify(opts)); applyOpts();

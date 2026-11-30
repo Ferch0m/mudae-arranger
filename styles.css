@@ -337,7 +337,7 @@ body.fx-no-shine :is(#list,#viewLists,#viewWishlist) .item::before,body.fx-no-sh
 body.fx-no-rank .badge.rank{color:var(--rank)!important;background:#0c0a16c4!important;background-image:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;font-weight:800!important;font-size:11px!important}
 body.fx-no-rank .mini .badge.rank{font-size:10px!important}
 body.fx-no-rank .badge.rank::after,body.fx-no-rank .badge.rank .rs{display:none!important}
-/* Zonas con efectos apagados desde Configuración (Principal / Listas) */
+/* Zonas con efectos apagados desde Configuración */
 body.fx-off-main #list .item[class*=tier-]{border-color:var(--line)!important;box-shadow:none!important;animation:none!important}
 body.fx-off-main #list .item.selected[class*=tier-]{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)!important}
 body.fx-off-main #list .item[class*=tier-] .badge.kakera{background:#0c0a16c4!important;background-image:none!important;color:var(--ka)!important;animation:none!important}
@@ -352,6 +352,12 @@ body.fx-off-lists #viewLists .item::before,body.fx-off-lists #viewLists .item .i
 body.fx-off-lists #viewLists .badge.rank{color:var(--rank)!important;background:#0c0a16c4!important;background-image:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;font-weight:800!important;font-size:11px!important}
 body.fx-off-lists #viewLists .mini .badge.rank{font-size:10px!important}
 body.fx-off-lists #viewLists .badge.rank::after,body.fx-off-lists #viewLists .badge.rank .rs{display:none!important}
+body.fx-off-wishlist #viewWishlist .item[class*=tier-]{border-color:var(--line)!important;box-shadow:none!important;animation:none!important}
+body.fx-off-wishlist #viewWishlist .item.selected[class*=tier-]{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)!important}
+body.fx-off-wishlist #viewWishlist .item[class*=tier-] .badge.kakera{background:#0c0a16c4!important;background-image:none!important;color:var(--ka)!important;animation:none!important}
+body.fx-off-wishlist #viewWishlist .item::before,body.fx-off-wishlist #viewWishlist .item .image-wrap::before,body.fx-off-wishlist #viewWishlist .item .image-wrap::after,body.fx-off-wishlist #viewWishlist .item .sparks{display:none!important}
+body.fx-off-wishlist #viewWishlist .badge.rank{color:var(--rank)!important;background:#0c0a16c4!important;background-image:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;animation:none!important;font-weight:800!important;font-size:11px!important}
+body.fx-off-wishlist #viewWishlist .badge.rank::after,body.fx-off-wishlist #viewWishlist .badge.rank .rs{display:none!important}
 
 /* ===== Configuración ===== */
 .set-group{padding:14px 0;border-top:1px solid var(--line)}
@@ -512,6 +518,16 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 /* Rendimiento durante el arrastre: pausa animaciones pesadas y omite tarjetas fuera de vista */
 .item{contain:layout style}
 :is(#list,#wishGrid) .item{aspect-ratio:9/14}
+#list .item{content-visibility:auto}
+/* Con muchas tarjetas pequeñas se pausan solo los efectos decorativos, no el movimiento de orden */
+body.compact-card-effects #list .item,
+body.compact-card-effects #list .item::before,
+body.compact-card-effects #list .item .image-wrap::before,
+body.compact-card-effects #list .item .image-wrap::after,
+body.compact-card-effects #list .badge,
+body.compact-card-effects #list .badge::after,
+body.compact-card-effects #list .badge.rank .rs{animation-play-state:paused!important}
+body.compact-card-effects #list .sparks{display:none!important}
 body.is-dragging :is(#list,#wishGrid) .item.io-off{content-visibility:hidden!important}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .item:not(.dragging):hover{transform:none}
 body.is-dragging :is(#list,#viewLists,#viewWishlist) .card-actions{opacity:0!important;transition:none!important}
@@ -678,6 +694,16 @@ body.hide-tags .item-tags{display:none}
   .lhead h3{width:100%}
   .lhead-actions .lhead-sort{flex:1 1 100%;max-width:none}
   .lhead-actions .btn{min-width:0}
+  #poolGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .lhead-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;width:100%;gap:6px}
+  .lhead-actions .order-enhancer{grid-column:1/-1;width:100%;min-width:0;max-width:none}
+  .lhead-actions .btn{width:100%;min-width:0;flex:none;padding:8px 6px;font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:normal;word-break:normal}
+  body .item:not(.mobile-actions-open) .card-actions,
+  body .pocket-card:not(.mobile-actions-open) .pocket-rm{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+  body .item.mobile-actions-open .card-actions,
+  body .pocket-card.mobile-actions-open .pocket-rm{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+  .card-actions{transition:opacity .15s}
+  .pocket-rm{transition:opacity .15s}
   .wish-topbar{position:sticky;top:48px;z-index:10}
   .modal-backdrop{padding:8px}
   .modal{max-height:calc(100dvh - 16px)}
@@ -705,6 +731,54 @@ body.hide-tags .item-tags{display:none}
 .wish-actions{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
 .wish-actions #wishStats{margin:0}
 .wish-size-label{display:inline-flex;align-items:center;gap:6px}
+
+/* Ajustes táctiles y de lectura en pantallas pequeñas */
+@media(max-width:700px){
+  .app{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  header .sub{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .btn,.tab{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+  .header-actions .btn{white-space:normal}
+  .toolrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .toolrow .search-wrap{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;width:100%}
+  .toolrow .search-wrap input[type=search]{width:100%;max-width:none}
+  .search-seg{min-width:0}
+  .toolrow>#undoBtn,.toolrow>#redoBtn,.toolrow>#selSeriesBtn{width:100%;min-width:0}
+  .toolrow>label{grid-column:1/-1;min-width:0}
+  .toolrow>label input[type=range]{min-width:0}
+  .list-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .lc-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  .lc-group .order-enhancer,.lc-group .sort-select{grid-column:1/-1;width:100%;min-width:0}
+  .lc-group .btn{min-width:0}
+  .lc-group.lc-sel .lc-all,#deleteSelectedBtn{grid-column:1/-1}
+  .newlist{align-items:stretch}
+  .newlist input[type=text]{flex:1 1 100%;width:100%}
+  .newlist .btn{flex:1 1 calc(50% - 6px);padding:10px 8px;white-space:normal}
+  .newlist #newListBtn{flex:1 1 100%}
+  .wish-topbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .wish-topbar>input[type=search],.wish-topbar>.order-enhancer{grid-column:1/-1;width:100%;min-width:0}
+  .wish-topbar .wish-size-label{grid-column:1;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}
+  .wish-size-label input[type=range]{width:100%;min-width:0}
+  #wishExportBtn{grid-column:2;align-self:end;width:100%}
+  .wish-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wish-actions #wishStats{grid-column:1/-1}
+  .wish-actions .btn{min-width:0}
+  .wish-command-button{width:100%;white-space:normal}
+  .fxwhere{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .fxwhere .fl{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+  .sm-fab{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:150px;max-width:calc(100vw - 130px);min-height:46px;padding:8px;border-radius:6px;text-align:center}
+  .sm-fab-txt{font-size:11px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+  .pocket-tab{bottom:calc(10px + env(safe-area-inset-bottom,0px));min-height:46px;padding:8px;border-radius:0 6px 6px 0}
+  body.sel-on .sm-fab,body.sel-on .pocket-tab{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .selbar{bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 16px)}
+  #viewMain{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+  body.sel-on #viewMain{padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:390px){
+  .toolrow .search-wrap{grid-template-columns:minmax(0,1fr)}
+  .search-seg{width:100%}
+  .fxwhere{grid-template-columns:minmax(0,1fr)}
+  .sm-fab{width:136px;max-width:calc(100vw - 118px)}
+}
 .modal-actions-end{justify-content:flex-end}
 .modal h2.modal-title-tight{margin:0 0 4px}
 .modal-section-space{margin-top:16px}
@@ -1012,7 +1086,8 @@ body::before{opacity:.012}
 .item.pocket-placeholder::after{display:none}
 body.fx-no-shine .item[class*=tier-]::after,
 body.fx-off-main #list .item[class*=tier-]::after,
-body.fx-off-lists #viewLists .item[class*=tier-]::after{border-color:var(--line)}
+body.fx-off-lists #viewLists .item[class*=tier-]::after,
+body.fx-off-wishlist #viewWishlist .item[class*=tier-]::after{border-color:var(--line)}
 
 /* Reduce los radios heredados en componentes antiguos y botones tipo píldora. */
 :root{--card-radius:4px}
@@ -1078,3 +1153,13 @@ textarea,select,
   background:var(--accent);
   box-shadow:0 0 0 1px var(--ink),0 0 0 2px var(--panel);
 }
+@media(max-width:700px){
+  .app{padding:14px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+  header .sub{display:none}
+  .header-actions .btn{white-space:normal}
+  .tab{min-height:44px;padding-inline:4px;font-size:12px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  .sm-fab{width:120px;max-width:calc(100vw - 118px);min-height:44px;padding:6px 8px}
+  .pocket-tab{padding-inline:8px}
+}
+@media(max-width:390px){.tab{padding-inline:3px;font-size:11px}}
+@media(max-width:340px){.tab{padding-inline:2px;font-size:10px}}

@@ -69,7 +69,43 @@ window.runMudaeTests = async function (opts = {}) {
     'newListName', 'newListBtn', 'targetList', 'poolGrid', 'listsBox', 'verifyBtn', 'verifyBackdrop', 'sizeRange', 'selCopyBtn', 'selSeriesBtn', 'seriesList', 'tierBar', 'groupBtn', 'runTestsBtn', 'testBackdrop', 'testMode'];
   need.forEach(id => check('Estructura', '#' + id + ' existe', !!$(id), 'no se encontró'));
   check('Estructura', 'se quitó el orden global de listas', !$('listOrderSelect'));
-  ['main', 'lists', 'tutorial'].forEach(t => check('Estructura', 'pestaña ' + t, !!document.querySelector(`.tab[data-tab="${t}"]`)));
+  ['main', 'wishlist', 'lists', 'tutorial'].forEach(t => check('Estructura', 'pestaña ' + t, !!document.querySelector(`.tab[data-tab="${t}"]`)));
+
+  await safe('Rendimiento', 'opción de optimización automática', async () => {
+    await tab('main');
+    const option = document.querySelector('input[data-opt="compactPerf"]');
+    if (!option) return check('Rendimiento', 'opción disponible en Configuración', false, 'no se encontró');
+    check('Rendimiento', 'opción disponible en Configuración', true);
+    const original = window.__mudaeState.snapshot();
+    const oldSize = $('sizeRange').value, oldSort = $('sortSelect').value;
+    const oldSizeStorage = localStorage.getItem('mudae-size'), oldOpts = localStorage.getItem('mudae-opts');
+    const oldEnabled = option.checked, count = 151;
+    const items = Array.from({ length: count }, (_, i) => ({
+      id: i + 1, text: `${PFX}Rendimiento ${i + 1}`, image: '', value: '', kakera: '', rank: '', series: '', tags: []
+    }));
+    try {
+      window.__mudaeState.restore(JSON.stringify({ items, nextId: count + 1, lists: [], nextListId: 1, wishlist: [], nextWishId: 1, pocket: [] }));
+      $('sizeRange').value = 100;
+      $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
+      option.checked = true;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      check('Rendimiento', 'se activa con 151 tarjetas pequeñas', document.body.classList.contains('compact-card-effects'));
+      option.checked = false;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      check('Rendimiento', 'se desactiva desde Configuración', !document.body.classList.contains('compact-card-effects'));
+      check('Rendimiento', 'se guarda la preferencia', JSON.parse(localStorage.getItem('mudae-opts') || '{}').compactPerf === false);
+    } finally {
+      window.__mudaeState.restore(original);
+      $('sortSelect').value = oldSort;
+      $('sizeRange').value = oldSize;
+      $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
+      option.checked = oldEnabled;
+      option.dispatchEvent(new Event('change', { bubbles: true }));
+      if (oldSizeStorage === null) localStorage.removeItem('mudae-size'); else localStorage.setItem('mudae-size', oldSizeStorage);
+      if (oldOpts === null) localStorage.removeItem('mudae-opts'); else localStorage.setItem('mudae-opts', oldOpts);
+      await sleep(150);
+    }
+  });
 
   await safe('Historial', 'deshacer y rehacer describen la acción', async () => {
     await tab('main');
@@ -137,6 +173,15 @@ window.runMudaeTests = async function (opts = {}) {
     check('Personajes', 'rank con #', c && c.querySelector('.badge.rank').textContent.includes('#4,567'), c && c.querySelector('.badge.rank').textContent);
     check('Personajes', 'la serie se ve en la tarjeta', c && !!c.querySelector('.ser') && c.querySelector('.ser').textContent.includes('Serie Uno'));
     check('Personajes', 'imagen asignada', c && !!c.querySelector('img'));
+    if (matchMedia('(max-width:700px)').matches && c) {
+      c.click();
+      const actions = c.querySelector('.card-actions');
+      const actionVisibility = actions && getComputedStyle(actions).visibility;
+      check('Móvil', 'las acciones aparecen al tocar una tarjeta', c.classList.contains('mobile-actions-open') && actionVisibility === 'visible', `clase=${c.classList.contains('mobile-actions-open')}; visibilidad=${actionVisibility}`);
+      document.body.click();
+      check('Móvil', 'las acciones se ocultan al tocar fuera', !c.classList.contains('mobile-actions-open'));
+      c.click(); document.body.click();
+    }
     const imageWrap = c && c.querySelector('.image-wrap');
     const cardRect = c && c.getBoundingClientRect();
     const imageRect = imageWrap && imageWrap.getBoundingClientRect();
@@ -255,6 +300,11 @@ window.runMudaeTests = async function (opts = {}) {
     $('newListName').value = PFX + 'Lista A'; $('newListBtn').click(); await sleep(50);
     const sec = () => [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX + 'Lista A'));
     check('Listas', 'se crea la lista', !!sec());
+    if (matchMedia('(max-width:700px)').matches && sec()) {
+      const actions = sec().querySelector('.lhead-actions');
+      check('Móvil', 'controles de lista se organizan en dos columnas', getComputedStyle(actions).display === 'grid' && getComputedStyle(actions).gridTemplateColumns.split(' ').length === 2);
+      check('Móvil', 'texto de controles no se parte por letras', [...actions.querySelectorAll('.btn')].every(button => getComputedStyle(button).wordBreak === 'normal'));
+    }
     $('newListName').value = ''; $('newListBtn').click(); await sleep(20);
     const n0 = document.querySelectorAll('#listsBox .lcard').length;
     check('Listas', 'nombre vacío no crea lista', document.querySelectorAll('#listsBox .lcard').length === n0);
@@ -265,6 +315,19 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'agregar con ➕ (3 personajes)', zone().querySelectorAll('.item.mini').length === 3, zone().querySelectorAll('.item.mini').length);
     document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[0]}"]`).click(); await sleep(30);
     check('Listas', 'no duplica personajes', zone().querySelectorAll('.item.mini').length === 3);
+    const reorderCard = async (from, to) => {
+      const dt = new DataTransfer();
+      const dispatch = (type, card) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
+      dispatch('dragstart', from); await sleep(20); dispatch('dragover', to); await sleep(180);
+      dispatch('drop', from); dispatch('dragend', from); await sleep(40);
+    };
+    const cardById = id => zone().querySelector(`.item.mini[data-id="${id}"]`);
+    const listedIds = () => [...zone().querySelectorAll('.item.mini')].map(card => card.dataset.id);
+    await reorderCard(cardById(ids[2]), cardById(ids[0]));
+    check('Listas', 'arrastrar dentro de una lista reordena las tarjetas', listedIds().join() === [ids[2], ids[0], ids[1]].join(), listedIds().join());
+    await reorderCard(cardById(ids[2]), cardById(ids[1]));
+    check('Listas', 'el orden manual se puede restaurar con otro arrastre', listedIds().join() === ids.join(), listedIds().join());
+    await sleep(230);
     const cp = sec().querySelector('[data-lact="copyall"]');
     check('Listas', 'botón Copiar todos siempre visible', cp && !cp.hidden);
     clip = null; cp.click(); await sleep(30);
@@ -379,7 +442,7 @@ window.runMudaeTests = async function (opts = {}) {
   const auraOn = c => { const a = cs(c, '::before'); return a.display !== 'none' && (a.animationName || '').includes('kbreathe'); };
   const rankOn = c => { const b = c.querySelector('.badge.rank'); return cs(b).animationName !== 'none' && cs(b, '::after').display !== 'none'; };
   await safe('Efectos en listas', 'configuración', async () => {
-    check('Efectos en listas', 'existe el selector «dónde mostrar»', document.querySelectorAll('#fxWhere [data-fxw]').length === 4);
+    check('Efectos en listas', 'existe el selector «dónde mostrar»', document.querySelectorAll('#fxWhere [data-fxw]').length === 5);
     await tab('lists');
     $('newListName').value = PFX + 'Efectos'; $('newListBtn').click(); await sleep(40);
     const sec = [...document.querySelectorAll('#listsBox .lcard')].find(x => x.querySelector('h3').textContent.includes(PFX + 'Efectos'));
@@ -389,9 +452,10 @@ window.runMudaeTests = async function (opts = {}) {
     await tab('main');
     if (reduce) return skipT('Efectos en listas', 'animaciones', 'movimiento reducido activado');
     await setSw('fxShine', true); await setSw('fxRank', true);
-    const exp = { both: [true, true], main: [true, false], lists: [false, true], none: [false, false] };
-    for (const w of ['both', 'main', 'lists', 'none']) {
+    const exp = { both: [true, true, true], main: [true, false, false], lists: [false, true, false], wishlist: [false, false, true], none: [false, false, false] };
+    for (const w of ['both', 'main', 'lists', 'wishlist', 'none']) {
       await setWhere(w);
+      check('Efectos en listas', `«${w}»: Deseados ${exp[w][2] ? 'con' : 'sin'} efectos`, !document.body.classList.contains('fx-off-wishlist') === exp[w][2]);
       await tab('main'); const m = byName(PFX + 'SA1'); await reveal(m);
       const mainOn = !!m && auraOn(m) && rankOn(m) && cs(m.querySelector('.sparks')).display !== 'none';
       await tab('lists');

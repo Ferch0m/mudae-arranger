@@ -471,14 +471,21 @@
       <div class="hint">Apaga lo que no quieras ver. Los filtros por nivel siguen funcionando.</div>
       <div class="theme-label">Dónde mostrar los efectos</div>
       <div class="ssort fxwhere" id="fxWhere" role="group" aria-label="Dónde mostrar los efectos">
-        <button class="fl" type="button" data-fxw="both" aria-pressed="false">Principal y Listas</button>
+        <button class="fl" type="button" data-fxw="both" aria-pressed="false">Todas</button>
         <button class="fl" type="button" data-fxw="main" aria-pressed="false">Solo Principal</button>
         <button class="fl" type="button" data-fxw="lists" aria-pressed="false">Solo Listas</button>
+        <button class="fl" type="button" data-fxw="wishlist" aria-pressed="false">Solo Deseados</button>
         <button class="fl" type="button" data-fxw="none" aria-pressed="false">Desactivados</button>
       </div>
       <label class="set-row"><span><b>Efectos de kakera</b><small>Halo, aura, destellos y partículas según la kakera</small></span><input type="checkbox" class="sw" id="fxShine"></label>
       <label class="set-row"><span><b>Efectos de rank</b><small>Brillo y animación de la insignia #rank</small></span><input type="checkbox" class="sw" id="fxRank"></label>
       <label class="set-row"><span><b>Animaciones de menús</b><small>Al abrir y cerrar los filtros y los apartados del tutorial</small></span><input type="checkbox" class="sw" data-opt="ui"></label>
+    </div>
+
+    <div class="set-group">
+      <h3>Rendimiento</h3>
+      <div class="hint">Ajusta los efectos cuando la lista tiene muchas tarjetas pequeñas.</div>
+      <label class="set-row"><span><b>Optimizar listas grandes</b><small>Con 150 o más tarjetas de 120 px o menos, pausa partículas y efectos decorativos. El movimiento al ordenar sigue activo.</small></span><input type="checkbox" class="sw" data-opt="compactPerf"></label>
     </div>
 
     <div class="set-group">
