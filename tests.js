@@ -129,7 +129,7 @@ window.runMudaeTests = async function (opts = {}) {
       const dragSourceOpacity = getComputedStyle(source).opacity;
       document.body.classList.remove('is-dragging');
       source.classList.remove('io-off', 'dragging');
-      check('Rendimiento', 'las tarjetas fuera de pantalla no se ocultan durante el arrastre', dragContentVisibility !== 'hidden', dragContentVisibility);
+      check('Rendimiento', 'Principal pinta las tarjetas fuera de pantalla sin renderizado diferido', dragContentVisibility === 'visible', dragContentVisibility);
       check('Rendimiento', 'el clon de arrastre no se superpone con la tarjeta original', dragSourceOpacity === '0', dragSourceOpacity);
       const transfer = new DataTransfer();
       const dispatchDrag = (type, card, movementX = 0) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer, movementX }));

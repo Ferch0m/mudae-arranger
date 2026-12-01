@@ -518,7 +518,6 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 /* Las tarjetas fuera de vista pausan efectos; durante el arrastre se pausan todas las animaciones. */
 .item{contain:layout style}
 :is(#list,#wishGrid) .item{aspect-ratio:9/14}
-#list .item{content-visibility:auto}
 /* Con muchas tarjetas pequeñas se pausan solo los efectos decorativos, no el movimiento de orden */
 body.compact-card-effects :is(#list,#viewLists) .item,
 body.compact-card-effects :is(#list,#viewLists) .item::before,
