@@ -498,6 +498,9 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 .item.io-off{box-shadow:none!important;animation:none!important}
 .item.io-off::before,.item.io-off .image-wrap::before,.item.io-off .image-wrap::after,.item.io-off .sparks,.item.io-off .badge.rank::after,.item.io-off .badge.rank .rs{display:none!important}
 .item.io-off .badge.kakera,.item.io-off .badge.rank{animation:none!important;box-shadow:none!important;text-shadow:none!important}
+#list>.item.io-off{content-visibility:auto;contain-intrinsic-size:140px 220px}
+body.is-dragging #list>.item.dragging,
+body.is-dragging #list>.item.over{content-visibility:visible}
 
 /* ===== Rediseño de botones y distribución ===== */
 .toolbar{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px;align-items:stretch;margin-bottom:18px}
@@ -527,6 +530,12 @@ body.compact-card-effects :is(#list,#viewLists) .badge,
 body.compact-card-effects :is(#list,#viewLists) .badge::after,
 body.compact-card-effects :is(#list,#viewLists) .badge.rank .rs{animation-play-state:paused!important}
 body.compact-card-effects :is(#list,#viewLists) .sparks{display:none!important}
+body.compact-card-effects #viewLists .panel,
+body.compact-card-effects #viewLists .lhead{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body.compact-card-effects #viewLists .lhead{background-color:var(--panel)}
 body.is-dragging :is(#list,#wishGrid) .item:not(.dragging):hover{transform:none}
 body.is-dragging :is(#list,#wishGrid) .card-actions{opacity:0!important;transition:none!important}
 body.is-dragging :is(#list,#wishGrid) .item,
@@ -539,6 +548,14 @@ body.is-dragging :is(#list,#wishGrid) .badge.rank .rs{animation-play-state:pause
 body.is-dragging :is(#list,#wishGrid) .sparks{display:none!important}
 body.is-dragging-list #viewLists .item:not(.dragging):hover{transform:none}
 body.is-dragging-list #viewLists .item:hover .card-actions{opacity:0!important;transition:none!important}
+body.is-dragging-list #viewLists .item,
+body.is-dragging-list #viewLists .item::before,
+body.is-dragging-list #viewLists .item .image-wrap::before,
+body.is-dragging-list #viewLists .item .image-wrap::after,
+body.is-dragging-list #viewLists .badge,
+body.is-dragging-list #viewLists .badge::after,
+body.is-dragging-list #viewLists .badge.rank .rs{animation-play-state:paused!important}
+body.is-dragging-list #viewLists .sparks{display:none!important}
 body.is-dragging #list .item.dragging,
 body.is-dragging #wishGrid .item.dragging,
 body.is-dragging-list #viewLists .item.dragging{opacity:0!important}
@@ -848,16 +865,18 @@ body.hide-tags .item-tags{display:none}
 
 /* ===== Refresh visual: superficies de vidrio, contraste y radios compactos ===== */
 body{
+  position:relative;
   background:
     radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 34%),
     radial-gradient(ellipse at 92% 8%,var(--glow),transparent 38%),
     linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--bg) 78%,#05070d));
-  background-attachment:fixed;
+  background-attachment:scroll;
 }
 body::before{
   content:'';
-  position:fixed;
-  inset:0;
+  position:absolute;
+  inset:0 0 auto;
+  height:100vh;
   z-index:0;
   pointer-events:none;
   background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);

@@ -1384,7 +1384,30 @@ function escapeHTML(value) {
   let hoverTargetEl = null;
   let draggedNodesCache = [];
   let dragOriginNode = null;
+  let mainMoveRaf = 0, mainMoveToken = 0;
+  let pendingMainTarget = null;
+  function cancelQueuedMainMove() {
+    mainMoveToken++;
+    if (mainMoveRaf) cancelAnimationFrame(mainMoveRaf);
+    mainMoveRaf = 0;
+    pendingMainTarget = null;
+  }
+  function scheduleMainMove(target) {
+    pendingMainTarget = target;
+    if (mainMoveRaf) return;
+    const token = ++mainMoveToken;
+    const flush = () => {
+      if (token !== mainMoveToken) return;
+      mainMoveRaf = 0;
+      const currentTarget = pendingMainTarget;
+      pendingMainTarget = null;
+      if (currentTarget && draggedIds && draggedIds.length) moveCardsToTarget(currentTarget, true);
+    };
+    if (document.visibilityState === 'hidden') queueMicrotask(flush);
+    else mainMoveRaf = requestAnimationFrame(flush);
+  }
   function clearHover() {
+    cancelQueuedMainMove();
     clearTimeout(hoverTimer); hoverTimer = null; hoverTargetId = null;
     if (hoverTargetEl) { hoverTargetEl.classList.remove('over'); hoverTargetEl = null; }
   }
@@ -1396,71 +1419,55 @@ function escapeHTML(value) {
     return out;
   }
 
-  // Animación FLIP robusta y rápida (O(visibles)): cancela rAF previo, limpia transform previo y fuerza reflow
-  let flipRaf = 0;
-  let flipPendingCards = [];
+  // FLIP con Web Animations evita los reflows forzados y limita el trabajo a tarjetas visibles.
+  const flipAnimations = new WeakMap();
   function flipCards(cards, oldRects) {
-    if (flipRaf) {
-      cancelAnimationFrame(flipRaf);
-      flipRaf = 0;
-      for (const c of flipPendingCards) { c.style.transition = ''; c.style.transform = ''; }
-      flipPendingCards = [];
-    }
-    const vh = window.innerHeight + 250, active = [];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const vh = window.innerHeight + 250, moves = [];
     for (const card of cards) {
       const key = card.dataset.id ?? card.dataset.wid;
-      if (card.hidden || card.classList.contains('io-off') || !oldRects.has(key)) continue;
-      card.style.transition = 'none';
-      card.style.transform = '';
-      active.push(card);
-    }
-    if (!active.length) return;
-    const moves = [];
-    for (const card of active) {
-      const old = oldRects.get(card.dataset.id ?? card.dataset.wid);
+      if (!card.isConnected || card.hidden || card.classList.contains('io-off') || card.classList.contains('dragging') || !oldRects.has(key)) continue;
+      const previous = flipAnimations.get(card);
+      if (previous) {
+        previous.cancel();
+        flipAnimations.delete(card);
+      }
+      const old = oldRects.get(key);
       const now = card.getBoundingClientRect();
       const dx = old.left - now.left, dy = old.top - now.top;
       if ((Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) && now.bottom > -250 && now.top < vh) {
-        moves.push([card, dx, dy]);
-      } else {
-        card.style.transition = '';
+        moves.push({ card, dx, dy, transform: getComputedStyle(card).transform });
       }
     }
-    if (!moves.length) return;
-    for (const [card, dx, dy] of moves) {
-      card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    for (const { card, dx, dy, transform } of moves) {
+      if (typeof card.animate !== 'function') continue;
+      const base = transform === 'none' ? '' : ` ${transform}`;
+      const animation = card.animate(
+        [
+          { transform: `translate3d(${dx}px, ${dy}px, 0)${base}` },
+          { transform: transform === 'none' ? 'none' : transform }
+        ],
+        { duration: 180, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
+      );
+      flipAnimations.set(card, animation);
+      animation.onfinish = () => {
+        if (flipAnimations.get(card) !== animation) return;
+        flipAnimations.delete(card);
+        animation.cancel();
+      };
     }
-    // Forzar 1 reflow para que el navegador registre la posición invertida antes de animar a 0
-    void moves[0][0].offsetWidth;
-    flipPendingCards = moves.map(m => m[0]);
-    flipRaf = requestAnimationFrame(() => {
-      flipRaf = 0;
-      const done = flipPendingCards;
-      flipPendingCards = [];
-      for (const card of done) {
-        card.style.transition = '';
-        card.style.transform = '';
-      }
-    });
   }
 
-  let lastMoveTime = 0;
   let lastMainScrollTime = 0;
   window.addEventListener('scroll', () => { lastMainScrollTime = performance.now(); }, { passive: true });
   function moveCardsToTarget(targetCard, immediate = false) {
-    if (!draggedIds || !draggedIds.length || !targetCard) return;
-    if (draggedIds.includes(Number(targetCard.dataset.id))) return;
-    const nowT = performance.now();
-    const scrolling = nowT - lastMainScrollTime < 140;
-    const moveInterval = scrolling ? 96 : 32;
-    const wait = moveInterval - (nowT - lastMoveTime);
-    if (!immediate && wait > 0) {
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => { moveCardsToTarget(targetCard); }, wait + 2);
-      return;
+    if (immediate) {
+      cancelQueuedMainMove();
+      clearTimeout(hoverTimer); hoverTimer = null;
     }
-    if (immediate) { clearTimeout(hoverTimer); hoverTimer = null; }
-    lastMoveTime = nowT;
+    if (!draggedIds || !draggedIds.length || !targetCard || !targetCard.isConnected) return;
+    if (draggedIds.includes(Number(targetCard.dataset.id))) return;
+    const scrolling = performance.now() - lastMainScrollTime < 140;
 
     const draggedNodes = draggedNodesCache.length
       ? draggedNodesCache
@@ -1685,8 +1692,8 @@ function escapeHTML(value) {
     target.classList.add('over');
 
     const fastMove = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 12;
-    if (fastMove) { moveCardsToTarget(target); }
-    else { hoverTimer = setTimeout(() => { moveCardsToTarget(target); }, 140); }
+    if (fastMove) { scheduleMainMove(target); }
+    else { hoverTimer = setTimeout(() => { hoverTimer = null; moveCardsToTarget(target, true); }, 140); }
   });
 
   list.addEventListener('dragleave', e => {
@@ -2304,19 +2311,38 @@ function escapeHTML(value) {
   // (varios seleccionados a la vez, las tarjetas se reacomodan mientras arrastras)
   let lDrag = null, lHoverId = null, lHoverCard = null, lHoverTimer = null, lOverZone = null;
   const lDragCleanup = new Set();
-  let lLastMoveTime = 0;
+  let lMoveRaf = 0, lMoveToken = 0, pendingListMove = null;
   const dropZone = e => e.target.closest('.dropzone, #poolDrop');
   const zoneCards = z => [...z.querySelectorAll('.item.mini')];
+  function cancelQueuedListMove() {
+    lMoveToken++;
+    if (lMoveRaf) cancelAnimationFrame(lMoveRaf);
+    lMoveRaf = 0;
+    pendingListMove = null;
+  }
+  function scheduleListMove(zone, target) {
+    pendingListMove = { zone, target };
+    if (lMoveRaf) return;
+    const token = ++lMoveToken;
+    const flush = () => {
+      if (token !== lMoveToken) return;
+      lMoveRaf = 0;
+      const move = pendingListMove;
+      pendingListMove = null;
+      if (move && lDrag && move.zone.contains(move.target)) lMoveToTarget(move.zone, move.target);
+    };
+    if (document.visibilityState === 'hidden') queueMicrotask(flush);
+    else lMoveRaf = requestAnimationFrame(flush);
+  }
   function lClearHover() {
+    cancelQueuedListMove();
     clearTimeout(lHoverTimer); lHoverTimer = null; lHoverId = null;
     if (lHoverCard) lHoverCard.classList.remove('over');
     lHoverCard = null;
   }
   function lMoveToTarget(zone, target) {
-    if (!lDrag || !target) return;
-    const now = performance.now();
-    if (now - lLastMoveTime < 32) return;
-    lLastMoveTime = now;
+    cancelQueuedListMove();
+    if (!lDrag || !target || !target.isConnected) return;
     const nodes = lDrag.nodes.filter(card => zone.contains(card));
     if (!nodes.length || nodes.includes(target)) return;
     const movingDown = !!(nodes[0].compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -2332,7 +2358,23 @@ function escapeHTML(value) {
       if (!visible.has(card)) card.classList.remove('io-off');
       visible.add(card);
     }
-    const visibleCards = [...visible];
+    const movingNodes = new Set(nodes);
+    const candidates = [...visible]
+      .filter(card => !movingNodes.has(card))
+      .sort((a, b) => {
+        const position = a.compareDocumentPosition(b);
+        if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+        if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+        return 0;
+      });
+    const maxAnimatedCards = 24;
+    const targetIndex = candidates.indexOf(target);
+    const start = targetIndex < 0
+      ? 0
+      : Math.max(0, Math.min(targetIndex - Math.floor(maxAnimatedCards / 2), candidates.length - maxAnimatedCards));
+    const visibleCards = candidates.length > maxAnimatedCards
+      ? candidates.slice(start, start + maxAnimatedCards)
+      : candidates;
     const old = new Map(visibleCards.map(card => [card.dataset.id, card.getBoundingClientRect()]));
     if (movingDown) target.after(...nodes); else target.before(...nodes);
     flipCards(visibleCards, old);
@@ -2376,8 +2418,8 @@ function escapeHTML(value) {
       if (lHoverId === tid) return;
       lClearHover(); lHoverId = tid; lHoverCard = target; target.classList.add('over');
       const fast = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 12;
-      if (fast) lMoveToTarget(z, target);
-      else lHoverTimer = setTimeout(() => lMoveToTarget(z, target), 140);
+      if (fast) scheduleListMove(z, target);
+      else lHoverTimer = setTimeout(() => { lHoverTimer = null; lMoveToTarget(z, target); }, 140);
       return;
     }
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';

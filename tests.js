@@ -93,6 +93,9 @@ window.runMudaeTests = async function (opts = {}) {
     const option = document.querySelector('input[data-opt="compactPerf"]');
     if (!option) return check('Rendimiento', 'opción disponible en Configuración', false, 'no se encontró');
     check('Rendimiento', 'opción disponible en Configuración', true);
+    const backgroundAttachments = getComputedStyle(document.body).backgroundAttachment.split(',').map(value => value.trim());
+    check('Rendimiento', 'el fondo no mantiene capas fijas durante el scroll', backgroundAttachments.every(value => value !== 'fixed'), backgroundAttachments.join(', '));
+    check('Rendimiento', 'la textura del fondo se desplaza con la página', getComputedStyle(document.body, '::before').position !== 'fixed');
     const original = window.__mudaeState.snapshot();
     const oldSize = $('sizeRange').value, oldSort = $('sortSelect').value;
     const oldSizeStorage = localStorage.getItem('mudae-size'), oldOpts = localStorage.getItem('mudae-opts');
@@ -123,13 +126,15 @@ window.runMudaeTests = async function (opts = {}) {
       $('selectAllCb').dispatchEvent(new Event('change', { bubbles: true }));
       check('Rendimiento', 'seleccionar todo conserva y actualiza las tarjetas existentes', selectAllPreservedNode && stableSelectionCard.isConnected && !stableSelectionCard.classList.contains('selected'));
       source.classList.add('io-off');
+      const offscreenContentVisibility = getComputedStyle(source).contentVisibility;
       source.classList.add('dragging');
       document.body.classList.add('is-dragging');
       const dragContentVisibility = getComputedStyle(source).contentVisibility;
       const dragSourceOpacity = getComputedStyle(source).opacity;
       document.body.classList.remove('is-dragging');
       source.classList.remove('io-off', 'dragging');
-      check('Rendimiento', 'Principal pinta las tarjetas fuera de pantalla sin renderizado diferido', dragContentVisibility === 'visible', dragContentVisibility);
+      check('Rendimiento', 'Principal difiere el contenido de tarjetas fuera de pantalla', offscreenContentVisibility === 'auto', offscreenContentVisibility);
+      check('Rendimiento', 'Principal mantiene visible la tarjeta arrastrada', dragContentVisibility === 'visible', dragContentVisibility);
       check('Rendimiento', 'el clon de arrastre no se superpone con la tarjeta original', dragSourceOpacity === '0', dragSourceOpacity);
       const transfer = new DataTransfer();
       const dispatchDrag = (type, card, movementX = 0) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer, movementX }));
@@ -167,6 +172,22 @@ window.runMudaeTests = async function (opts = {}) {
       const poolSparks = document.querySelector('#poolGrid .item.mini .sparks');
       const listSparks = document.querySelector('#listsBox .item.mini .sparks');
       check('Rendimiento', 'pausa efectos decorativos en Listas con 151 personajes', document.body.classList.contains('compact-card-effects') && poolSparks && listSparks && getComputedStyle(poolSparks).display === 'none' && getComputedStyle(listSparks).display === 'none');
+      const compactBeforeDragTest = document.body.classList.contains('compact-card-effects');
+      document.body.classList.remove('compact-card-effects');
+      document.body.classList.add('is-dragging-list');
+      const listDragCard = document.querySelector('#listsBox .item.mini');
+      const listDragSparks = document.querySelector('#listsBox .item.mini .sparks');
+      const listDragEffectsPaused = listDragCard && getComputedStyle(listDragCard, '::before').animationPlayState === 'paused' &&
+        listDragSparks && getComputedStyle(listDragSparks).display === 'none';
+      document.body.classList.remove('is-dragging-list');
+      if (compactBeforeDragTest) document.body.classList.add('compact-card-effects');
+      check('Rendimiento', 'pausa los efectos de Listas durante el arrastre', !!listDragEffectsPaused);
+      const listSurfaces = ['#poolDrop', '#listsBox .lcard', '#listsBox .lhead']
+        .map(selector => document.querySelector(selector))
+        .filter(Boolean);
+      check('Rendimiento', 'desactiva el desenfoque costoso en Listas con 151 personajes',
+        listSurfaces.length === 3 && listSurfaces.every(surface => getComputedStyle(surface).backdropFilter === 'none'),
+        listSurfaces.map(surface => getComputedStyle(surface).backdropFilter).join(', '));
     } finally {
       window.__mudaeState.restore(original);
       $('sortSelect').value = oldSort;
