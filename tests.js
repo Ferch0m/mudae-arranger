@@ -115,6 +115,22 @@ window.runMudaeTests = async function (opts = {}) {
       check('Rendimiento', 'se guarda la preferencia', JSON.parse(localStorage.getItem('mudae-opts') || '{}').compactPerf === false);
       const source = document.querySelector('#list .item[data-id="1"]');
       const target = document.querySelector('#list .item[data-id="2"]');
+      const stableSelectionCard = document.querySelector('#list .item[data-id="3"]');
+      $('selectAllCb').checked = true;
+      $('selectAllCb').dispatchEvent(new Event('change', { bubbles: true }));
+      const selectAllPreservedNode = stableSelectionCard.isConnected && document.querySelector('#list .item[data-id="3"]') === stableSelectionCard && stableSelectionCard.classList.contains('selected');
+      $('selectAllCb').checked = false;
+      $('selectAllCb').dispatchEvent(new Event('change', { bubbles: true }));
+      check('Rendimiento', 'seleccionar todo conserva y actualiza las tarjetas existentes', selectAllPreservedNode && stableSelectionCard.isConnected && !stableSelectionCard.classList.contains('selected'));
+      source.classList.add('io-off');
+      source.classList.add('dragging');
+      document.body.classList.add('is-dragging');
+      const dragContentVisibility = getComputedStyle(source).contentVisibility;
+      const dragSourceOpacity = getComputedStyle(source).opacity;
+      document.body.classList.remove('is-dragging');
+      source.classList.remove('io-off', 'dragging');
+      check('Rendimiento', 'las tarjetas fuera de pantalla no se ocultan durante el arrastre', dragContentVisibility !== 'hidden', dragContentVisibility);
+      check('Rendimiento', 'el clon de arrastre no se superpone con la tarjeta original', dragSourceOpacity === '0', dragSourceOpacity);
       const transfer = new DataTransfer();
       const dispatchDrag = (type, card, movementX = 0) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer, movementX }));
       dispatchDrag('dragstart', source);
@@ -126,6 +142,16 @@ window.runMudaeTests = async function (opts = {}) {
       const savedOrder = JSON.parse(window.__mudaeState.snapshot()).items.map(item => String(item.id));
       check('Rendimiento', 'el drag actualiza el orden en datos y tarjetas', domOrder.indexOf('2') < domOrder.indexOf('1') && savedOrder.indexOf('2') < savedOrder.indexOf('1'), `DOM: ${domOrder.slice(0, 3).join(', ')}; datos: ${savedOrder.slice(0, 3).join(', ')}`);
       check('Rendimiento', 'reordenar conserva los nodos y evita reconstruir las 151 tarjetas', source.isConnected && document.querySelector('#list .item[data-id="1"]') === source);
+      const stableMainCard = document.querySelector('#list .item[data-id="3"]');
+      window.__mudaeState.restore(window.__mudaeState.snapshot());
+      check('Rendimiento', 'una actualización sin cambios conserva las tarjetas de Principal', stableMainCard.isConnected && document.querySelector('#list .item[data-id="3"]') === stableMainCard);
+      await sleep(300);
+      document.querySelector('#list .item[data-id="4"]').click();
+      $('pocketAddSelBtn').click();
+      const pocketNode = document.querySelector('#pocketGrid .pocket-card[data-pocket-id="4"]');
+      check('Rendimiento', 'meter un personaje al bolsillo conserva las otras tarjetas', stableMainCard.isConnected && document.querySelector('#list .item[data-id="3"]') === stableMainCard && !!pocketNode);
+      if (pocketNode) pocketNode.querySelector('.pocket-rm').click();
+      check('Rendimiento', 'sacar un personaje del bolsillo conserva las otras tarjetas', stableMainCard.isConnected && document.querySelector('#list .item[data-id="3"]') === stableMainCard && !document.querySelector('#pocketGrid .pocket-card[data-pocket-id="4"]'));
 
       const effectItems = items.map(item => ({ ...item, kakera: '900', rank: '1' }));
       $('sizeRange').value = 140;
@@ -387,7 +413,7 @@ window.runMudaeTests = async function (opts = {}) {
     check('Brillos', `${k} kakera → nivel ${t}`, c && (Number(m || 0) === t), `clase: ${c && c.className}`);
   });
   // La ventana principal solo anima las tarjetas cercanas a la pantalla: hay que acercarlas antes de medir sus efectos
-  const reveal = async c => { if (c && c.scrollIntoView) { c.scrollIntoView({ block: 'center' }); await sleep(120); } };
+  const reveal = async c => { if (c && c.scrollIntoView) { c.scrollIntoView({ block: 'center' }); await sleep(250); } };
   for (let t = 1; t <= 9; t++) {
     const c = byName(`${PFX}K${t * 100}`); if (!c) continue;
     await reveal(c);
@@ -486,8 +512,12 @@ window.runMudaeTests = async function (opts = {}) {
     dispatchPoolDrag('dragover', zone());
     dispatchPoolDrag('drop', zone());
     dispatchPoolDrag('dragend', poolCard);
-    check('Listas', 'arrastrar desde Personajes añade a la lista sin reemplazar la tarjeta del panel', poolCard && poolCard.isConnected && zone().querySelector(`.item.mini[data-id="${ids[0]}"]`)?.dataset.src === lid);
-    for (const id of ids.slice(1)) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(30); } }
+    check('Listas', 'arrastrar desde Personajes añade a la lista sin reemplazar la tarjeta del panel', poolCard && poolCard.isConnected && document.querySelector(`#poolGrid .item.mini[data-id="${ids[0]}"]`) === poolCard && zone().querySelector(`.item.mini[data-id="${ids[0]}"]`)?.dataset.src === lid);
+    const secondPoolCard = document.querySelector(`#poolGrid .item.mini[data-id="${ids[1]}"]`);
+    const secondAddButton = document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[1]}"]`);
+    if (secondAddButton) { secondAddButton.click(); await sleep(30); }
+    check('Listas', 'añadir con ➕ conserva la tarjeta del panel', secondPoolCard && secondPoolCard.isConnected && document.querySelector(`#poolGrid .item.mini[data-id="${ids[1]}"]`) === secondPoolCard);
+    for (const id of ids.slice(2)) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(30); } }
     const poolDuplicate = document.querySelector(`#poolGrid .item.mini[data-id="${ids[2]}"]`);
     const beforeCard = zone().querySelector(`.item.mini[data-id="${ids[1]}"]`);
     dispatchPoolDrag('dragstart', poolDuplicate);
@@ -498,6 +528,11 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'agregar con ➕ (3 personajes)', zone().querySelectorAll('.item.mini').length === 3, zone().querySelectorAll('.item.mini').length);
     document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[0]}"]`).click(); await sleep(30);
     check('Listas', 'no duplica personajes', zone().querySelectorAll('.item.mini').length === 3);
+    const stableListCard = zone().querySelector(`.item.mini[data-id="${ids[0]}"]`);
+    sec().querySelector('[data-lact="selall"]').click();
+    const selectionPreservedCards = stableListCard.isConnected && zone().querySelector(`.item.mini[data-id="${ids[0]}"]`) === stableListCard && poolCard.isConnected && document.querySelector(`#poolGrid .item.mini[data-id="${ids[0]}"]`) === poolCard;
+    sec().querySelector('[data-lact="selall"]').click();
+    check('Listas', 'seleccionar todo no reconstruye las tarjetas de lista ni del panel', selectionPreservedCards);
     const reorderCard = async (from, to) => {
       const dt = new DataTransfer();
       const dispatch = (type, card) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
@@ -645,9 +680,9 @@ window.runMudaeTests = async function (opts = {}) {
       const mainOn = !!m && auraOn(m) && rankOn(m) && cs(m.querySelector('.sparks')).display !== 'none';
       await tab('lists');
       const pool = miniOf('#poolGrid', PFX + 'SA1'), zone = miniOf('.dropzone', PFX + 'SA1');
-      if (pool) { pool.scrollIntoView({ block: 'center' }); await sleep(120); } // el panel solo anima lo que se ve
+      if (pool) { pool.scrollIntoView({ block: 'center' }); await sleep(250); } // el panel solo anima lo que se ve
       const poolOn = !!pool && auraOn(pool) && rankOn(pool) && cs(pool.querySelector('.sparks')).display !== 'none';
-      if (zone) { zone.scrollIntoView({ block: 'center' }); await sleep(120); }
+      if (zone) { zone.scrollIntoView({ block: 'center' }); await sleep(250); }
       const zoneOn = !!zone && auraOn(zone) && rankOn(zone) && cs(zone.querySelector('.sparks')).display !== 'none';
       check('Efectos en listas', `«${w}»: Principal ${exp[w][0] ? 'con' : 'sin'} efectos`, mainOn === exp[w][0], `mainOn=${mainOn}`);
       check('Efectos en listas', `«${w}»: panel Personajes ${exp[w][1] ? 'con' : 'sin'} efectos`, poolOn === exp[w][1], `poolOn=${poolOn}`);

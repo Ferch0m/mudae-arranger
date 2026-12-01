@@ -515,7 +515,7 @@ body.modal-open :is(#list,#viewLists,#viewWishlist) .item{transition:none!import
 @media(max-width:860px){.pgrid{grid-template-columns:repeat(3,1fr)}.pgrid .btn{justify-content:center}}
 @media(max-width:520px){.pgrid{grid-template-columns:1fr 1fr}}
 
-/* Rendimiento durante el arrastre: pausa animaciones pesadas y omite tarjetas fuera de vista */
+/* Las tarjetas fuera de vista pausan efectos; durante el arrastre se pausan todas las animaciones. */
 .item{contain:layout style}
 :is(#list,#wishGrid) .item{aspect-ratio:9/14}
 #list .item{content-visibility:auto}
@@ -528,7 +528,6 @@ body.compact-card-effects :is(#list,#viewLists) .badge,
 body.compact-card-effects :is(#list,#viewLists) .badge::after,
 body.compact-card-effects :is(#list,#viewLists) .badge.rank .rs{animation-play-state:paused!important}
 body.compact-card-effects :is(#list,#viewLists) .sparks{display:none!important}
-body.is-dragging :is(#list,#wishGrid) .item.io-off{content-visibility:hidden!important}
 body.is-dragging :is(#list,#wishGrid) .item:not(.dragging):hover{transform:none}
 body.is-dragging :is(#list,#wishGrid) .card-actions{opacity:0!important;transition:none!important}
 body.is-dragging :is(#list,#wishGrid) .item,
@@ -541,6 +540,9 @@ body.is-dragging :is(#list,#wishGrid) .badge.rank .rs{animation-play-state:pause
 body.is-dragging :is(#list,#wishGrid) .sparks{display:none!important}
 body.is-dragging-list #viewLists .item:not(.dragging):hover{transform:none}
 body.is-dragging-list #viewLists .item:hover .card-actions{opacity:0!important;transition:none!important}
+body.is-dragging #list .item.dragging,
+body.is-dragging #wishGrid .item.dragging,
+body.is-dragging-list #viewLists .item.dragging{opacity:0!important}
 #viewMain{padding-bottom:290px}
 
 /* Barra de la lista */

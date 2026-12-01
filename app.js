@@ -197,21 +197,21 @@ function escapeHTML(value) {
     };
   }
 
-  function saveItems({ preservePocket = false, skipUI = false } = {}) {
+  function saveItems({ skipUI = false, lightweightUI = false, updateExport = false } = {}) {
     const key = profileStorageKey(profilesMeta.activeId);
     const snapshot = currentState();
     saveChain = saveChain.then(() => putSavedState(snapshot, key)).catch(() => {
       try { localStorage.setItem(key, JSON.stringify(snapshot)); } catch (e) {}
     });
     if (!skipUI) {
-      updateExportPreview();
+      if (!lightweightUI || updateExport) updateExportPreview();
       updateSelectionUI();
-      if (!document.getElementById('viewLists').hidden) renderLists();
-      if (!document.getElementById('viewWishlist').hidden) renderWishlist();
-      renderPocket(preservePocket);
+      if (!lightweightUI && !document.getElementById('viewLists').hidden) renderLists();
+      if (!lightweightUI && !document.getElementById('viewWishlist').hidden) renderWishlist();
+      renderPocket();
     }
-    pushUndo(snapshot);
-    if (!skipUI) { updateStats(); applyFilter(); }
+    pushUndo(snapshot, JSON.stringify(snapshot));
+    if (!skipUI && !lightweightUI) { updateStats(); applyFilter(); }
     return saveChain;
   }
 
@@ -272,7 +272,16 @@ function escapeHTML(value) {
   }
   function getList(id) { return lists.find(l => l.id === Number(id)); }
 
-  function getItem(id) { return items.find(i => i.id === Number(id)); }
+  let itemIndexSource = null;
+  let itemIndex = new Map();
+  function getItem(id) {
+    if (itemIndexSource !== items || itemIndex.size !== items.length) {
+      itemIndex = new Map();
+      items.forEach(item => { if (!itemIndex.has(item.id)) itemIndex.set(item.id, item); });
+      itemIndexSource = items;
+    }
+    return itemIndex.get(Number(id));
+  }
 
   // Números con separador de miles: 1.000, 1,000, 1 000 -> "1000"
   const digitsOnly = v => String(v ?? '').replace(/\D/g, '');
@@ -416,8 +425,9 @@ function escapeHTML(value) {
   let groupOrderAtStart = '';
   function buildSlots() {
     const slots = [], byKey = new Map();
+    const pocketIds = new Set(pocket);
     items.forEach(i => {
-      if (pocket.includes(i.id)) return;
+      if (pocketIds.has(i.id)) return;
       const k = serKey(i);
       let g = byKey.get(k);
       if (!g) { g = { group: true, key: k, name: (i.series || '').trim() || 'Sin serie', members: [], id: -(byKey.size + 1) }; byKey.set(k, g); slots.push(g); groupMap.set(g.id, g); }
@@ -471,6 +481,62 @@ function escapeHTML(value) {
         ${sparksHTML(item)}
       </article>`;
   }
+  function mainCardRenderKey(item) {
+    return JSON.stringify([item.text, item.image, item.kakera, item.rank, item.series, item.tags, !!item.selected, tierOf(item), rankTier(item)]);
+  }
+  function makeMainCard(item) {
+    const template = document.createElement('template');
+    template.innerHTML = itemCardHTML(item).trim();
+    const card = template.content.firstElementChild;
+    card.dataset.renderKey = mainCardRenderKey(item);
+    return card;
+  }
+  function unwatchMain(card) {
+    if (mainIO) mainIO.unobserve(card);
+    mainObserved.delete(card);
+    mainVisible.delete(card);
+  }
+  function syncMainCards(mainItems) {
+    list.querySelector('.empty')?.remove();
+    const existing = new Map([...list.children]
+      .filter(card => card.matches('.item[data-id]'))
+      .map(card => [Number(card.dataset.id), card]));
+    const wanted = new Set(mainItems.map(item => item.id));
+    existing.forEach((card, id) => {
+      if (!wanted.has(id)) {
+        unwatchMain(card);
+        card.remove();
+        existing.delete(id);
+      }
+    });
+
+    const added = [];
+    for (const item of mainItems) {
+      let card = existing.get(item.id);
+      if (!card || card.dataset.renderKey !== mainCardRenderKey(item)) {
+        const fresh = makeMainCard(item);
+        if (card) {
+          unwatchMain(card);
+          card.replaceWith(fresh);
+        }
+        added.push(fresh);
+        card = fresh;
+        existing.set(item.id, card);
+      }
+    }
+
+    let cursor = list.firstElementChild;
+    for (const item of mainItems) {
+      const card = existing.get(item.id);
+      if (cursor === card) cursor = cursor.nextElementSibling;
+      else list.insertBefore(card, cursor);
+    }
+    return added;
+  }
+  function showMainEmpty(message) {
+    list.querySelectorAll('.item').forEach(unwatchMain);
+    list.innerHTML = `<div class="empty"><strong>${message}</strong>${items.length ? 'Arrástralos aquí o vacíalo para devolverlos a Principal.' : 'Importa la lista de Mudae para empezar.'}</div>`;
+  }
   function syncGroupBtn() {
     const b = document.getElementById('groupBtn');
     b.classList.toggle('on', groupMode); b.setAttribute('aria-pressed', String(groupMode));
@@ -490,14 +556,15 @@ function escapeHTML(value) {
 
   function render() {
     if (!items.length) {
-      list.innerHTML = '<div class="empty"><strong>Tu lista está vacía</strong>Importa la lista de Mudae para empezar.</div>';
+      showMainEmpty('Tu lista está vacía');
       watchMain();
       saveItems();
       return;
     }
-    const mainItems = items.filter(i => !pocket.includes(i.id));
+    const pocketIds = new Set(pocket);
+    const mainItems = items.filter(i => !pocketIds.has(i.id));
     if (!mainItems.length) {
-      list.innerHTML = '<div class="empty"><strong>Todos tus personajes están en el bolsillo</strong>Arrástralos aquí o vacíalo para devolverlos a Principal.</div>';
+      showMainEmpty('Todos tus personajes están en el bolsillo');
       watchMain();
       saveItems();
       return;
@@ -507,41 +574,30 @@ function escapeHTML(value) {
     if (groupMode) {
       groupMap.clear();
       list.innerHTML = buildSlots().map(sl => sl.group ? groupCardHTML(sl) : itemCardHTML(sl.item)).join('');
+      watchMain();
     } else {
-      list.innerHTML = mainItems.map(itemCardHTML).join('');
+      const added = syncMainCards(mainItems);
+      watchMain(added);
     }
-    watchMain();
     saveItems();
   }
 
-  function renderPocketAware() {
+  function renderPocketAware({ updateExport = false } = {}) {
     if (groupMode) { render(); return; }
-    const mainItems = items.filter(i => !pocket.includes(i.id));
+    const pocketIds = new Set(pocket);
+    const mainItems = items.filter(i => !pocketIds.has(i.id));
     if (!mainItems.length) {
-      list.innerHTML = items.length
-        ? '<div class="empty"><strong>Todos tus personajes están en el bolsillo</strong>Arrástralos aquí o vacíalo para devolverlos a Principal.</div>'
-        : '<div class="empty"><strong>Tu lista está vacía</strong>Importa la lista de Mudae para empezar.</div>';
+      showMainEmpty(items.length ? 'Todos tus personajes están en el bolsillo' : 'Tu lista está vacía');
       watchMain();
-      saveItems({ preservePocket: true });
+      saveItems({ lightweightUI: true, updateExport });
+      applyFilter([]);
       return;
     }
     list.querySelector('.empty')?.remove();
-    const wanted = new Set(mainItems.map(i => String(i.id)));
-    list.querySelectorAll('.item').forEach(card => { if (!wanted.has(card.dataset.id)) card.remove(); });
-    const current = new Map([...list.querySelectorAll('.item[data-id]')].map(card => [card.dataset.id, card]));
-    for (const item of mainItems) {
-      let card = current.get(String(item.id));
-      if (!card) {
-        const template = document.createElement('template');
-        template.innerHTML = itemCardHTML(item).trim();
-        card = template.content.firstElementChild;
-      } else {
-        card.classList.toggle('selected', !!item.selected);
-      }
-      list.appendChild(card);
-    }
-    watchMain();
-    saveItems({ preservePocket: true });
+    const added = syncMainCards(mainItems);
+    watchMain(added);
+    saveItems({ lightweightUI: true, updateExport });
+    applyFilter(added);
   }
 
   // Solo las tarjetas cercanas a la pantalla animan sus efectos y se dibujan (el resto queda en pausa).
@@ -556,12 +612,12 @@ function escapeHTML(value) {
     const compact = compactCardOptimization && (compactMain || compactLists);
     document.body.classList.toggle('compact-card-effects', compact);
   }
-  function watchMain() {
-    const cards = new Set(list.querySelectorAll('.item'));
+  function watchMain(cardsToObserve = null) {
+    const cards = cardsToObserve ? new Set(cardsToObserve) : new Set(list.querySelectorAll('.item'));
     if (!('IntersectionObserver' in window)) {
       mainVisible.clear();
       mainObserved.clear();
-      cards.forEach(c => { c.classList.remove('io-off'); mainVisible.add(c); });
+      list.querySelectorAll('.item').forEach(c => { c.classList.remove('io-off'); mainVisible.add(c); });
       syncCompactCardEffects();
       return;
     }
@@ -574,11 +630,11 @@ function escapeHTML(value) {
         else mainVisible.delete(el);
       }
     }, { rootMargin: '150px 0px' });
-    for (const card of mainObserved) {
-      if (cards.has(card)) continue;
-      mainIO.unobserve(card);
-      mainObserved.delete(card);
-      mainVisible.delete(card);
+    if (!cardsToObserve) {
+      for (const card of mainObserved) {
+        if (cards.has(card)) continue;
+        unwatchMain(card);
+      }
     }
     for (const card of cards) {
       if (mainObserved.has(card)) continue;
@@ -591,8 +647,18 @@ function escapeHTML(value) {
   // --- SELECCIÓN Y CLICS ---
   document.getElementById('selectAllCb').addEventListener('change', (e) => {
     const checked = e.target.checked;
-    items.forEach(i => { i.selected = pocket.includes(i.id) ? false : checked; });
-    renderPocketAware();
+    const pocketIds = new Set(pocket);
+    items.forEach(i => { i.selected = pocketIds.has(i.id) ? false : checked; });
+    list.querySelectorAll('.item').forEach(card => {
+      if (card.classList.contains('group')) {
+        const group = groupMap.get(Number(card.dataset.id));
+        card.classList.toggle('selected', !!group && group.members.length > 0 && group.members.every(item => item.selected));
+      } else {
+        const item = getItem(card.dataset.id);
+        card.classList.toggle('selected', !!item && item.selected);
+      }
+    });
+    updateSelectionUI();
   });
 
   list.addEventListener('click', e => {
@@ -641,7 +707,12 @@ function escapeHTML(value) {
   });
 
   function updateSelectionUI() {
-    const selectedCount = items.filter(i => i.selected).length;
+    const pocketIds = new Set(pocket);
+    let selectedCount = 0, mainCount = 0;
+    items.forEach(item => {
+      if (item.selected) selectedCount++;
+      if (!pocketIds.has(item.id)) mainCount++;
+    });
     const btn = document.getElementById('deleteSelectedBtn');
     const cb = document.getElementById('selectAllCb');
     document.getElementById('deselectBtn').style.display = selectedCount > 0 ? 'inline-flex' : 'none';
@@ -653,7 +724,6 @@ function escapeHTML(value) {
         btn.style.display = 'none';
     }
 
-    const mainCount = items.filter(i => !pocket.includes(i.id)).length;
     if(mainCount > 0 && selectedCount === mainCount) {
         cb.checked = true;
         cb.indeterminate = false;
@@ -1668,7 +1738,7 @@ function escapeHTML(value) {
         items = rest;
         pocket = pocket.filter(id => !moveSet.has(id));
         document.getElementById('sortSelect').value = 'manual';
-        renderPocketAware();
+        renderPocketAware({ updateExport: true });
         toast(moving.length === 1 ? `Movido "${moving[0].text}" desde el bolsillo` : `${moving.length} personajes movidos desde el bolsillo`);
       }
       return;
@@ -1689,7 +1759,8 @@ function escapeHTML(value) {
     dragOriginNode = null;
     if (droppedInPocket) { droppedInPocket = false; return; }
 
-    const inPocket = items.filter(i => pocket.includes(i.id));
+    const pocketIds = new Set(pocket);
+    const inPocket = items.filter(i => pocketIds.has(i.id));
     let currentItems, orderChanged;
     if (groupMode) {
         const cards = [...list.querySelectorAll('.item:not(.pocket-placeholder)')];
@@ -1716,6 +1787,7 @@ function escapeHTML(value) {
   // --- EXPORTACIÓN ($SM) EN PARTES DE MÁX. 1900 CARACTERES ---
   const SM_LIMIT = 1900;
   let exportParts = [];
+  let exportPreviewDirty = true;
 
   // Mudae pone el último $sm ejecutado al principio de la lista.
   // Se arman las partes en el orden de la lista y se invierten: la parte 1 es la que se pega primero.
@@ -1738,6 +1810,11 @@ function escapeHTML(value) {
     exportParts = buildParts();
     const fc = document.getElementById('smFabCount');
     if (fc) { fc.textContent = exportParts.length; fc.hidden = !exportParts.length; }
+    if (!smPanel.classList.contains('open')) {
+      exportPreviewDirty = true;
+      return;
+    }
+    exportPreviewDirty = false;
     if (!exportParts.length) { box.innerHTML = '<div class="hint" style="margin-top:10px">Aún no hay personajes para exportar.</div>'; return; }
     const total = exportParts.length;
     box.innerHTML = exportParts.map((t, i) => `
@@ -1764,6 +1841,7 @@ function escapeHTML(value) {
     smPanel.classList.toggle('open', on);
     smFab.classList.toggle('on', on);
     smFab.setAttribute('aria-expanded', String(on));
+    if (on && exportPreviewDirty) updateExportPreview();
   }
   smFab.addEventListener('click', () => setSmOpen(!smPanel.classList.contains('open')));
   document.getElementById('smCloseBtn').addEventListener('click', () => setSmOpen(false));
@@ -1854,6 +1932,17 @@ function escapeHTML(value) {
     card.dataset.renderKey = itemRenderKey(item);
     return card;
   }
+  function unwatchMiniCard(card) {
+    if (Number(card.dataset.src)) {
+      if (listsIO) listsIO.unobserve(card);
+      listsObserved.delete(card);
+      listVisible.delete(card);
+    } else {
+      if (poolIO) poolIO.unobserve(card);
+      poolObserved.delete(card);
+      poolVisible.delete(card);
+    }
+  }
   function syncMiniCards(grid, members, listId) {
     const emptyEl = grid.querySelector(listId ? '.dz-empty' : '#poolEmpty');
     const existing = new Map([...grid.children]
@@ -1861,13 +1950,13 @@ function escapeHTML(value) {
       .map(card => [Number(card.dataset.id), card]));
     const wanted = new Set(members.map(item => item.id));
     existing.forEach((card, id) => {
-      if (!wanted.has(id)) { card.remove(); existing.delete(id); }
+      if (!wanted.has(id)) { unwatchMiniCard(card); card.remove(); existing.delete(id); }
     });
     for (const item of members) {
       let card = existing.get(item.id);
       if (!card || card.dataset.renderKey !== itemRenderKey(item)) {
         const fresh = makeMiniCard(item, listId);
-        if (card) card.replaceWith(fresh);
+        if (card) { unwatchMiniCard(card); card.replaceWith(fresh); }
         card = fresh;
         existing.set(item.id, card);
       }
@@ -1981,27 +2070,46 @@ function escapeHTML(value) {
         <button class="btn small danger" data-lact="delete" data-list="${l.id}">Eliminar lista</button>
       </div>`;
   }
-  function renderLists() {
+  function renderListSection(listItem) {
+    const section = refreshListHeader(listItem);
+    if (!section) return false;
+    const zone = section.querySelector('.dropzone');
+    const members = listItem.members.map(getItem).filter(Boolean);
+    syncMiniCards(zone, members, listItem.id);
+    refreshDropZoneEmpty(zone);
+    zone.querySelectorAll('.item.mini').forEach(watchListCard);
+    refreshListSel([listItem.id]);
+    return true;
+  }
+  function renderTargetListSelect() {
+    const target = document.getElementById('targetList');
+    const previous = target.value;
+    target.innerHTML = lists.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('') || '<option value="">Crea una lista primero</option>';
+    if (previous && getList(previous)) target.value = previous;
+  }
+  function renderLists({ poolOnly = false, skipPool = false } = {}) {
     computeCuts(); pruneSel();
-    const tl = document.getElementById('targetList'), prev = tl.value;
-    tl.innerHTML = lists.map(l => `<option value="${l.id}">${escapeHTML(l.name)}</option>`).join('') || '<option value="">Crea una lista primero</option>';
-    if (prev && getList(prev)) tl.value = prev;
+    if (!poolOnly) renderTargetListSelect();
 
-    const poolGrid = document.getElementById('poolGrid');
-    let poolEmpty = document.getElementById('poolEmpty');
-    if (!poolEmpty) {
-      poolEmpty = document.createElement('div');
-      poolEmpty.className = 'hint';
-      poolEmpty.id = 'poolEmpty';
-      poolEmpty.style.gridColumn = '1/-1';
-      poolEmpty.textContent = 'Sin personajes.';
-      poolGrid.appendChild(poolEmpty);
+    if (!skipPool) {
+      const poolGrid = document.getElementById('poolGrid');
+      let poolEmpty = document.getElementById('poolEmpty');
+      if (!poolEmpty) {
+        poolEmpty = document.createElement('div');
+        poolEmpty.className = 'hint';
+        poolEmpty.id = 'poolEmpty';
+        poolEmpty.style.gridColumn = '1/-1';
+        poolEmpty.textContent = 'Sin personajes.';
+        poolGrid.appendChild(poolEmpty);
+      }
+      const poolItems = poolSort === 'manual' ? items.slice() : sortItems(items, poolSort);
+      syncMiniCards(poolGrid, poolItems, 0);
+      document.getElementById('poolSort').value = poolSort;
+      filterPool();
+      watchPool();
+      syncEnhancedSelect(document.getElementById('poolSort'));
     }
-    const poolItems = poolSort === 'manual' ? items.slice() : sortItems(items, poolSort);
-    syncMiniCards(poolGrid, poolItems, 0);
-    document.getElementById('poolSort').value = poolSort;
-    filterPool();
-    watchPool();
+    if (poolOnly) return;
 
     const box = document.getElementById('listsBox');
     const existing = new Map([...box.children]
@@ -2044,7 +2152,7 @@ function escapeHTML(value) {
     refreshListSel();
     watchListCards();
     enhanceSortSelects(box);
-    syncEnhancedSelect(document.getElementById('poolSort'));
+    if (skipPool) syncEnhancedSelect(document.getElementById('poolSort'));
   }
 
   function refreshListHeader(listItem) {
@@ -2061,8 +2169,7 @@ function escapeHTML(value) {
   }
 
   function removeListCardNode(card) {
-    if (listsIO) listsIO.unobserve(card);
-    listVisible.delete(card);
+    unwatchMiniCard(card);
     card.remove();
   }
 
@@ -2072,7 +2179,8 @@ function escapeHTML(value) {
     if (!name) return toast('Escribe un nombre para la lista.');
     lists.push({ id: nextListId++, name, members: [] });
     input.value = '';
-    saveItems();
+    saveItems({ skipUI: true });
+    renderLists({ skipPool: true });
   }
   document.getElementById('newListBtn').addEventListener('click', createList);
   document.getElementById('newListName').addEventListener('keydown', e => { if (e.key === 'Enter') createList(); });
@@ -2097,7 +2205,7 @@ function escapeHTML(value) {
   document.getElementById('poolSort').addEventListener('change', e => {
     poolSort = e.target.value;
     try { localStorage.setItem('mudae-list-pool-sort', poolSort); } catch (err) {}
-    renderLists();
+    renderLists({ poolOnly: true });
   });
   viewLists.addEventListener('change', e => {
     if (e.target.id === 'poolSort') return;
@@ -2106,7 +2214,8 @@ function escapeHTML(value) {
     const l = getList(select.dataset.lsort);
     if (!l) return;
     sortListMembers(l, select.value);
-    saveItems();
+    saveItems({ skipUI: true });
+    if (!renderListSection(l)) renderLists({ skipPool: true });
   });
 
   viewLists.addEventListener('click', e => {
@@ -2118,11 +2227,21 @@ function escapeHTML(value) {
         const l = getList(document.getElementById('targetList').value);
         if (!l) return toast('Crea una lista primero.');
         if (l.members.includes(Number(cb.dataset.id))) return toast('Ya está en esa lista.');
-        l.members.push(Number(cb.dataset.id)); sortListMembers(l, l.sort || 'manual'); saveItems(); toast(`Añadido a "${l.name}"`);
+        l.members.push(Number(cb.dataset.id));
+        sortListMembers(l, l.sort || 'manual');
+        saveItems({ skipUI: true });
+        if (!renderListSection(l)) renderLists({ skipPool: true });
+        toast(`Añadido a "${l.name}"`);
       }
       if (cb.dataset.act === 'remove') {
         const l = getList(cb.dataset.list);
-        if (l) { l.members = l.members.filter(m => m !== Number(cb.dataset.id)); saveItems(); }
+        if (l) {
+          const id = Number(cb.dataset.id);
+          l.members = l.members.filter(m => m !== id);
+          lSel.delete(l.id + ':' + id);
+          saveItems({ skipUI: true });
+          if (!renderListSection(l)) renderLists({ skipPool: true });
+        }
       }
       return;
     }
@@ -2146,22 +2265,38 @@ function escapeHTML(value) {
     }
     if (lb.dataset.lact === 'selall') {
       const all = l.members.length && selCountOf(l.id) === l.members.length;
-      l.members.forEach(m => { const k = l.id + ':' + m; if (all) lSel.delete(k); else lSel.add(k); });
-      renderLists(); return;
+      const section = lb.closest('.lcard');
+      l.members.forEach(m => {
+        const key = l.id + ':' + m;
+        if (all) lSel.delete(key); else lSel.add(key);
+        const card = section.querySelector(`.dropzone .item[data-id="${m}"]`);
+        if (card) card.classList.toggle('selected', !all);
+      });
+      refreshListHeader(l);
+      refreshListSel([l.id]);
+      return;
     }
     if (lb.dataset.lact === 'unsel') {
       const ids = l.members.filter(m => lSel.has(l.id + ':' + m));
       l.members = l.members.filter(m => !ids.includes(m));
       ids.forEach(m => lSel.delete(l.id + ':' + m));
-      saveItems(); toast(`${ids.length} quitados de "${l.name}"`); return;
+      saveItems({ skipUI: true });
+      if (!renderListSection(l)) renderLists({ skipPool: true });
+      toast(`${ids.length} quitados de "${l.name}"`); return;
     }
     if (lb.dataset.lact === 'random') { spotlight(null, l.id); return; }
     if (lb.dataset.lact === 'rename') {
       const name = (prompt('Nuevo nombre de la lista:', l.name) || '').trim();
-      if (name) { l.name = name; saveItems(); }
+      if (name) {
+        l.name = name;
+        saveItems({ skipUI: true });
+        renderTargetListSelect();
+        if (!renderListSection(l)) renderLists({ skipPool: true });
+      }
     } else if (lb.dataset.lact === 'delete' && ask(`¿Eliminar la lista "${l.name}"? Los personajes no se borran.`)) {
       lists = lists.filter(x => x.id !== l.id);
-      saveItems();
+      saveItems({ skipUI: true });
+      renderLists({ skipPool: true });
     }
   });
 
@@ -2936,9 +3071,9 @@ function escapeHTML(value) {
     return changes.slice(0, 3).join('; ') || 'se actualizaron los datos del proyecto';
   }
 
-  function pushUndo(state = currentState()) {
+  function pushUndo(state = currentState(), serialized = null) {
     if (restoringSnap) return;
-    const snap = JSON.stringify(state);
+    const snap = serialized || JSON.stringify(state);
     if (snap === lastSnap) return;
     if (lastSnap) { undoStack.push(lastSnap); if (undoStack.length > 30) undoStack.shift(); }
     redoStack = []; // un cambio nuevo invalida lo que se podía rehacer
@@ -3019,11 +3154,6 @@ function escapeHTML(value) {
       noImg ? `<span class="chip">🖼️ ${noImg} sin imagen</span>` : '',
       dups ? `<button class="chip" id="dupBtn" title="Selecciona las copias repetidas">${dups} repetidos · seleccionar</button>` : '',
     ].join('');
-    const any = items.some(i => i.selected);
-    $('selSeriesBtn').hidden = !any;
-    $('selBar').classList.toggle('on', any);
-    document.body.classList.toggle('sel-on', any);
-    $('selCount').textContent = items.filter(i => i.selected).length;
     try { renderTierBar(); } catch (e) {}
     try { renderSeriesList(); } catch (e) {}
     try { renderTagBar(); } catch (e) {}
@@ -3040,10 +3170,11 @@ function escapeHTML(value) {
   const selectedTags = new Set();
   const serKey = i => normName(i.series);
   try { hiddenTiers = new Set(JSON.parse(localStorage.getItem('mudae-hidden-v2') || '[]')); } catch (e) {}
-  function applyFilter() {
+  function applyFilter(cardsToFilter = null) {
     const q = searchFilterMode ? $('filterInput').value.trim().toLowerCase() : '';
     const hide = it => !it || (!!q && !it.text.toLowerCase().includes(q) && !(it.tags || []).some(t => t.toLowerCase().includes(q))) || hiddenTiers.has('k:' + tierOf(it)) || hiddenTiers.has('r:' + rankTier(it)) || (seriesSel.size > 0 && !seriesSel.has(serKey(it))) || (selectedTags.size > 0 && !(it.tags || []).some(t => selectedTags.has(t)));
-    document.querySelectorAll('#list .item').forEach(c => {
+    const cards = cardsToFilter || document.querySelectorAll('#list .item');
+    cards.forEach(c => {
       if (c.classList.contains('group')) {
         const g = groupMap.get(Number(c.dataset.id));
         const n = g ? g.members.filter(m => !hide(m)).length : 0;
@@ -3260,7 +3391,7 @@ function escapeHTML(value) {
       }
     });
   });
-  $('filterInput').addEventListener('input', applyFilter);
+  $('filterInput').addEventListener('input', () => applyFilter());
 
   $('selCopyBtn').addEventListener('click', () => copyText(items.filter(i => i.selected).map(i => i.text).join(' $')));
   // --- EDITAR ORDEN CON TEXTO DE MUDAE ---
@@ -4096,33 +4227,46 @@ function escapeHTML(value) {
     pocketWrap.hidden = activeTab !== 'main';
   }
   function addToPocket(ids) {
-    const valid = ids.map(Number).filter(id => getItem(id) && !pocket.includes(id));
+    const pocketIds = new Set(pocket);
+    const valid = ids.map(Number).filter(id => getItem(id) && !pocketIds.has(id));
     if (!valid.length) return toast('Ya están en el bolsillo.');
     valid.forEach(id => { const it = getItem(id); if (it) it.selected = false; });
     pocket.push(...valid);
     renderPocketAware();
     toast(valid.length === 1 ? `"${getItem(valid[0]).text}" añadido al bolsillo.` : `${valid.length} personajes añadidos al bolsillo.`);
   }
-  function renderPocket(preserveCards = false) {
+  function renderPocket() {
     pocket = pocket.filter(id => !!getItem(id));
     $('pocketCount').textContent = pocket.length;
     $('pocketTabCount').textContent = pocket.length;
     if (!pocket.length) {
       pocketGrid.classList.add('empty-pk');
-      pocketGrid.innerHTML = '<div class="pocket-empty">Arrastra personajes aquí o pulsa Añadir para moverlos fácilmente.</div>';
+      pocketGrid.querySelectorAll('.pocket-card').forEach(card => card.remove());
+      if (!pocketGrid.querySelector('.pocket-empty')) {
+        const empty = document.createElement('div');
+        empty.className = 'pocket-empty';
+        empty.textContent = 'Arrastra personajes aquí o pulsa Añadir para moverlos fácilmente.';
+        pocketGrid.appendChild(empty);
+      }
       return;
     }
     pocketGrid.classList.remove('empty-pk');
     pocketGrid.querySelector('.pocket-empty')?.remove();
-    const oldCards = preserveCards
-      ? new Map([...pocketGrid.querySelectorAll('.pocket-card')].map(card => [card.dataset.pocketId, card]))
-      : new Map();
-    const cards = pocket.map(id => {
+    const existing = new Map([...pocketGrid.children]
+      .filter(card => card.matches('.pocket-card'))
+      .map(card => [Number(card.dataset.pocketId), card]));
+    const wanted = new Set(pocket);
+    existing.forEach((card, id) => {
+      if (!wanted.has(id)) { card.remove(); existing.delete(id); }
+    });
+    const orderedCards = pocket.map(id => {
       const it = getItem(id);
-      if (!it) return '';
-      const old = oldCards.get(String(it.id));
-      if (old) { oldCards.delete(String(it.id)); return old; }
-      return `<article class="pocket-card ${tierOf(it)}" draggable="true" data-pocket-id="${it.id}" title="${escapeHTML(it.text)} — Arrastra para soltar en su nueva posición">
+      if (!it) return null;
+      const key = JSON.stringify([it.text, it.image, it.kakera, it.rank, it.tags, tierOf(it)]);
+      let card = existing.get(it.id);
+      if (card && card.dataset.renderKey === key) return card;
+      const template = document.createElement('template');
+      template.innerHTML = `<article class="pocket-card ${tierOf(it)}" draggable="true" data-pocket-id="${it.id}" title="${escapeHTML(it.text)} — Arrastra para soltar en su nueva posición">
         <div class="image-wrap">
           ${it.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" decoding="async" data-image-fallback="hide">` : `<div class="image-placeholder pocket-placeholder-copy">Sin img</div>`}
           <div class="badges">
@@ -4133,18 +4277,19 @@ function escapeHTML(value) {
           <div class="item-name">${escapeHTML(it.text || 'Sin nombre')}</div>
           ${itemTagsHTML(it)}
         </div>
-      </article>`;
+      </article>`.trim();
+      const fresh = template.content.firstElementChild;
+      fresh.dataset.renderKey = key;
+      if (card) card.replaceWith(fresh);
+      else existing.set(it.id, fresh);
+      return fresh;
     });
-    if (preserveCards) {
-      oldCards.forEach(card => card.remove());
-      for (const card of cards) {
-        if (typeof card === 'string') {
-          const template = document.createElement('template');
-          template.innerHTML = card.trim();
-          pocketGrid.appendChild(template.content.firstElementChild);
-        } else pocketGrid.appendChild(card);
-      }
-    } else pocketGrid.innerHTML = cards.join('');
+    let cursor = pocketGrid.firstElementChild;
+    for (const card of orderedCards) {
+      if (!card) continue;
+      if (cursor === card) cursor = cursor.nextElementSibling;
+      else pocketGrid.insertBefore(card, cursor);
+    }
   }
 
   $('pocketHideBtn').addEventListener('click', () => { pocketCollapsed = true; syncPocketCollapsed(); });
@@ -4619,8 +4764,6 @@ function escapeHTML(value) {
     await loadSavedState(profileStorageKey(newId));
     renderProfileSelect();
     render();
-    if (activeTab === 'lists') renderLists();
-    if (activeTab === 'wishlist') renderWishlist();
     const prof = profilesMeta.profiles.find(p => p.id === newId);
     toast(`Perfil cambiado a "${prof ? prof.name : newId}"`);
   }
@@ -4686,8 +4829,6 @@ function escapeHTML(value) {
         undoStack = []; redoStack = []; lastSnap = null;
         await loadSavedState(profileStorageKey(profilesMeta.activeId));
         render();
-        if (activeTab === 'lists') renderLists();
-        if (activeTab === 'wishlist') renderWishlist();
       }
       renderProfileSelect(); renderProfilesModal();
       toast('Perfil eliminado');
