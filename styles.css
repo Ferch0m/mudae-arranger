@@ -1231,3 +1231,27 @@ textarea,select,
 @media(max-width:390px){.tab{padding-inline:3px;font-size:11px}}
 @media(max-width:340px){.tab{padding-inline:2px;font-size:10px}}
 
+
+/* ===== Rendimiento al arrastrar ===== */
+/* La tarjeta fantasma no debe animar efectos (brillos, chispas) mientras sigue al cursor */
+.drag-ghost,.drag-ghost *,.drag-ghost *::before,.drag-ghost *::after{animation:none!important;transition:none!important}
+.drag-ghost .sparks,.drag-ghost .rs{display:none!important}
+/* Sin transiciones de sombras grandes al cambiar la tarjeta objetivo (.over) durante el arrastre */
+body.is-dragging :is(#list,#wishGrid) .item,
+body.is-dragging-list #viewLists .item{transition:none!important}
+/* Durante el arrastre se apagan por completo (no solo en pausa) los efectos decorativos */
+body.is-dragging :is(#list,#wishGrid) .item,
+body.is-dragging :is(#list,#wishGrid) .item::before,
+body.is-dragging :is(#list,#wishGrid) .item .image-wrap::before,
+body.is-dragging :is(#list,#wishGrid) .item .image-wrap::after,
+body.is-dragging :is(#list,#wishGrid) .badge,
+body.is-dragging :is(#list,#wishGrid) .badge::after,
+body.is-dragging-list #viewLists .item,
+body.is-dragging-list #viewLists .item::before,
+body.is-dragging-list #viewLists .item .image-wrap::before,
+body.is-dragging-list #viewLists .item .image-wrap::after,
+body.is-dragging-list #viewLists .badge,
+body.is-dragging-list #viewLists .badge::after{animation:none!important}
+
+/* Arrastre ligero: la tarjeta original queda tenue en su sitio mientras la barra indica el destino */
+body.is-dragging.drag-light #list .item.dragging{opacity:.3!important}

@@ -629,7 +629,7 @@ function escapeHTML(value) {
         if (en.isIntersecting) mainVisible.add(el);
         else mainVisible.delete(el);
       }
-    }, { rootMargin: '150px 0px' });
+    }, { rootMargin: '900px 0px' });
     if (!cardsToObserve) {
       for (const card of mainObserved) {
         if (cards.has(card)) continue;
@@ -1384,30 +1384,44 @@ function escapeHTML(value) {
   let hoverTargetEl = null;
   let draggedNodesCache = [];
   let dragOriginNode = null;
-  let mainMoveRaf = 0, mainMoveToken = 0;
+  let mainMoveRaf = 0, mainMoveTimer = 0, mainMoveToken = 0, lastMainMoveAt = 0;
   let pendingMainTarget = null;
   function cancelQueuedMainMove() {
     mainMoveToken++;
     if (mainMoveRaf) cancelAnimationFrame(mainMoveRaf);
+    if (mainMoveTimer) clearTimeout(mainMoveTimer);
     mainMoveRaf = 0;
+    mainMoveTimer = 0;
     pendingMainTarget = null;
   }
   function scheduleMainMove(target) {
     pendingMainTarget = target;
-    if (mainMoveRaf) return;
+    if (mainMoveRaf || mainMoveTimer) return;
     const token = ++mainMoveToken;
     const flush = () => {
       if (token !== mainMoveToken) return;
       mainMoveRaf = 0;
       const currentTarget = pendingMainTarget;
       pendingMainTarget = null;
-      if (currentTarget && draggedIds && draggedIds.length) moveCardsToTarget(currentTarget, true);
+      if (currentTarget && draggedIds && draggedIds.length) {
+        lastMainMoveAt = performance.now();
+        moveCardsToTarget(currentTarget, true);
+      }
     };
-    if (document.visibilityState === 'hidden') queueMicrotask(flush);
-    else mainMoveRaf = requestAnimationFrame(flush);
+    if (document.visibilityState === 'hidden') {
+      queueMicrotask(flush);
+      return;
+    }
+    const scheduleFrame = () => {
+      mainMoveTimer = 0;
+      if (token === mainMoveToken) mainMoveRaf = requestAnimationFrame(flush);
+    };
+    const delay = lastMainMoveAt ? Math.max(0, 50 - (performance.now() - lastMainMoveAt)) : 0;
+    if (delay) mainMoveTimer = setTimeout(scheduleFrame, delay);
+    else scheduleFrame();
   }
-  function clearHover() {
-    cancelQueuedMainMove();
+  function clearHover(cancelMove = true) {
+    if (cancelMove) cancelQueuedMainMove();
     clearTimeout(hoverTimer); hoverTimer = null; hoverTargetId = null;
     if (hoverTargetEl) { hoverTargetEl.classList.remove('over'); hoverTargetEl = null; }
   }
@@ -1458,8 +1472,6 @@ function escapeHTML(value) {
     }
   }
 
-  let lastMainScrollTime = 0;
-  window.addEventListener('scroll', () => { lastMainScrollTime = performance.now(); }, { passive: true });
   function moveCardsToTarget(targetCard, immediate = false) {
     if (immediate) {
       cancelQueuedMainMove();
@@ -1467,8 +1479,6 @@ function escapeHTML(value) {
     }
     if (!draggedIds || !draggedIds.length || !targetCard || !targetCard.isConnected) return;
     if (draggedIds.includes(Number(targetCard.dataset.id))) return;
-    const scrolling = performance.now() - lastMainScrollTime < 140;
-
     const draggedNodes = draggedNodesCache.length
       ? draggedNodesCache
       : draggedIds.map(id => list.querySelector(`.item[data-id="${id}"]`)).filter(Boolean);
@@ -1476,7 +1486,7 @@ function escapeHTML(value) {
 
     const visibleCards = getVisibleMainCards();
     const targetIndex = visibleCards.indexOf(targetCard);
-    const maxAnimatedCards = scrolling ? 24 : 48;
+    const maxAnimatedCards = 8;
     let visible = visibleCards;
     if (visibleCards.length > maxAnimatedCards) {
       const start = targetIndex < 0
@@ -1502,6 +1512,66 @@ function escapeHTML(value) {
     targetCard.classList.remove('over');
   }
 
+  // --- ARRASTRE LIGERO (listas grandes) ---
+  // Con muchas tarjetas, reordenar el DOM en cada movimiento fuerza recalcular estilos y diseño de toda la grilla
+  // y la tarjeta que sigue al cursor se queda atrás. En su lugar se muestra una barra indicadora y el movimiento
+  // real se hace una sola vez al soltar.
+  const LIGHT_DRAG_MIN = 0; // 0 = el arrastre ligero se usa siempre (antes: solo con 250 o más tarjetas)
+  let dragLight = false;
+  let dropMarkerTarget = null;
+  let dropMarkerEl = null;
+  function placeDropMarker(target) {
+    if (!dropMarkerEl) {
+      dropMarkerEl = document.createElement('div');
+      dropMarkerEl.setAttribute('aria-hidden', 'true');
+      Object.assign(dropMarkerEl.style, { position: 'fixed', left: '0', top: '0', width: '4px', borderRadius: '2px', background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)', pointerEvents: 'none', zIndex: 299, willChange: 'transform' });
+      document.body.appendChild(dropMarkerEl);
+    }
+    const r = target.getBoundingClientRect();
+    const first = draggedNodesCache[0] || dragOriginNode;
+    const after = !!(first && (first.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING));
+    dropMarkerTarget = target;
+    const h = r.height + 'px';
+    const tr = `translate3d(${after ? r.right + 5 : r.left - 7}px, ${r.top}px, 0)`;
+    if (dropMarkerEl._h !== h) { dropMarkerEl.style.height = h; dropMarkerEl._h = h; }
+    if (dropMarkerEl._t !== tr) { dropMarkerEl.style.transform = tr; dropMarkerEl._t = tr; }
+    if (dropMarkerEl.style.display !== 'block') dropMarkerEl.style.display = 'block';
+  }
+  // Capa transparente: el navegador encuentra la capa al instante en vez de recorrer cientos de tarjetas para
+  // saber qué hay bajo el cursor. El destino se calcula con coordenadas (solo tarjetas visibles).
+  // Va por debajo del panel del bolsillo (z-index 44), que sigue recibiendo sus soltados.
+  let dragOverlay = null;
+  function showDragOverlay() {
+    if (!dragOverlay) {
+      dragOverlay = document.createElement('div');
+      dragOverlay.setAttribute('aria-hidden', 'true');
+      dragOverlay.style.cssText = 'position:fixed;inset:0;z-index:20;display:none';
+      dragOverlay.addEventListener('dragover', e => {
+        if (!draggedIds.length) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+        const target = findNearestCard(list, '.item', e.clientX, e.clientY);
+        if (!target || draggedIds.includes(Number(target.dataset.id))) return;
+        hoverTargetId = Number(target.dataset.id);
+        hoverTargetEl = target;
+        placeDropMarker(target);
+      });
+      dragOverlay.addEventListener('drop', e => {
+        if (!draggedIds.length) return;
+        e.preventDefault();
+        const t = dropMarkerTarget;
+        if (t && t.isConnected && !draggedIds.includes(Number(t.dataset.id))) moveCardsToTarget(t, true);
+      });
+      document.body.appendChild(dragOverlay);
+    }
+    dragOverlay.style.display = 'block';
+  }
+  function endLightDrag() {
+    if (dragOverlay) dragOverlay.style.display = 'none';
+    dropMarkerTarget = null;
+    if (dropMarkerEl) dropMarkerEl.style.display = 'none';
+    if (dragLight) { dragLight = false; document.body.classList.remove('drag-light'); }
+  }
+
   // --- IMAGEN DE ARRASTRE PROPIA ---
   // Chrome/Edge desvanecen (y aclaran) la imagen nativa de arrastre cuando la tarjeta es grande.
   // Se oculta la nativa y se dibuja una copia del mismo tamaño y con transparencia fija (.7) que sigue al cursor.
@@ -1518,7 +1588,7 @@ function escapeHTML(value) {
     const g = card.cloneNode(true);
     g.classList.remove('dragging', 'over', 'selected', 'io-off', 'card-found');
     g.querySelectorAll('.sparks,.rs,.card-actions').forEach(n => n.remove());
-    g.removeAttribute('data-id'); g.removeAttribute('draggable');
+    g.classList.add('drag-ghost'); g.removeAttribute('data-id'); g.removeAttribute('draggable');
     Object.assign(g.style, { position: 'fixed', left: '0', top: '0', width: card.offsetWidth + 'px', zIndex: 300, pointerEvents: 'none', opacity: '.78', margin: '0', transition: 'none', animation: 'none', cursor: 'grabbing', boxShadow: '0 10px 18px rgba(0,0,0,.45)', willChange: 'transform', contain: 'layout style paint' });
     document.body.appendChild(g); dragGhost = g; ghostW = g.offsetWidth; ghostH = g.offsetHeight;
     dragGhostClass = card.closest('#viewLists') ? 'is-dragging-list' : 'is-dragging';
@@ -1527,6 +1597,8 @@ function escapeHTML(value) {
   }
   function endDragGhost() { if (dragGhostClass) document.body.classList.remove(dragGhostClass); dragGhostClass = null; if (ghostRaf) { cancelAnimationFrame(ghostRaf); ghostRaf = 0; } if (dragGhost) { dragGhost.remove(); dragGhost = null; } }
   document.addEventListener('dragover', e => { if (dragGhost) moveDragGhost(e.clientX, e.clientY); }, true);
+  // 'drag' (en la tarjeta de origen) se dispara más seguido que 'dragover' y mantiene el fantasma pegado al cursor
+  document.addEventListener('drag', e => { if (dragGhost && (e.clientX || e.clientY)) moveDragGhost(e.clientX, e.clientY); }, true);
   document.addEventListener('drop', endDragGhost, true);
   document.addEventListener('dragend', endDragGhost, true);
 
@@ -1535,6 +1607,9 @@ function escapeHTML(value) {
     if (!card) { e.preventDefault(); return; }
 
     dragOriginNode = card;
+    dragLight = list.children.length >= LIGHT_DRAG_MIN;
+    document.body.classList.toggle('drag-light', dragLight);
+    if (dragLight) setTimeout(() => { if (dragLight) showDragOverlay(); }, 0);
     const sortSelect = document.getElementById('sortSelect');
     sortSelect.value = 'manual';
     syncEnhancedSelect(sortSelect);
@@ -1687,13 +1762,22 @@ function escapeHTML(value) {
 
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';
 
+    if (dragLight) {
+      if (hoverTargetId !== targetId) { clearHover(false); hoverTargetId = targetId; hoverTargetEl = target; }
+      placeDropMarker(target);
+      return;
+    }
+
     if (hoverTargetId === targetId) return;
-    clearHover(); hoverTargetId = targetId; hoverTargetEl = target;
+    clearHover(false); hoverTargetId = targetId; hoverTargetEl = target;
     target.classList.add('over');
 
     const fastMove = Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 12;
     if (fastMove) { scheduleMainMove(target); }
-    else { hoverTimer = setTimeout(() => { hoverTimer = null; moveCardsToTarget(target, true); }, 140); }
+    else {
+      cancelQueuedMainMove();
+      hoverTimer = setTimeout(() => { hoverTimer = null; moveCardsToTarget(target, true); }, 140);
+    }
   });
 
   list.addEventListener('dragleave', e => {
@@ -1701,7 +1785,7 @@ function escapeHTML(value) {
     const card = e.target.closest('.item');
     if (card && !card.contains(e.relatedTarget)) {
       card.classList.remove('over');
-      if (hoverTargetId === Number(card.dataset.id)) clearHover();
+      if (hoverTargetId === Number(card.dataset.id)) clearHover(false);
     }
   });
 
@@ -1753,11 +1837,13 @@ function escapeHTML(value) {
     if (!draggedIds || draggedIds.length === 0) return;
     e.preventDefault();
     const target = e.target.closest('.item');
-    if (target && !draggedIds.includes(Number(target.dataset.id))) moveCardsToTarget(target, true);
+    const dropTarget = (dragLight && dropMarkerTarget && dropMarkerTarget.isConnected) ? dropMarkerTarget : target;
+    if (dropTarget && !draggedIds.includes(Number(dropTarget.dataset.id))) moveCardsToTarget(dropTarget, true);
   });
 
   list.addEventListener('dragend', () => {
     lastDragEnd = Date.now();
+    endLightDrag();
     const cleanupNodes = new Set([...draggedNodesCache, dragOriginNode, hoverTargetEl].filter(Boolean));
     clearHover();
     cleanupNodes.forEach(card => card.classList.remove('dragging', 'over'));
@@ -1786,8 +1872,8 @@ function escapeHTML(value) {
     }
     if (!orderChanged) return;
     items = currentItems;
-    updateExportPreview();
-    saveItems({ skipUI: true });
+    // El guardado y el historial serializan toda la lista: se hace después de soltar para evitar el tirón.
+    setTimeout(() => { updateExportPreview(); saveItems({ skipUI: true }); }, 300);
     toast('Orden actualizado y guardado.');
   });
 
