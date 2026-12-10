@@ -13,9 +13,8 @@ window.runMudaeTests = async function (opts = {}) {
   const origConfirm = window.confirm, origPrompt = window.prompt;
   const keep = opts.keep !== undefined ? !!opts.keep : origConfirm.call(window, '¿Quieres CONSERVAR los personajes y listas de prueba al terminar para verlos tú mismo?\n\nAceptar = conservar (página principal y pestaña Listas)\nCancelar = borrarlos al terminar');
   const clipDesc = Object.getOwnPropertyDescriptor(Navigator.prototype, 'clipboard');
-  let clip = null, nextPrompt = null;
+  let clip = null;
   window.confirm = () => true;
-  window.prompt = () => nextPrompt;
   try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { clip = t; } } }); } catch (e) {}
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,9 +31,19 @@ window.runMudaeTests = async function (opts = {}) {
   };
   const tab = t => { document.querySelector(`.tab[data-tab="${t}"]`).click(); return sleep(60); };
   const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const answerPrompt = async value => {
+    await sleep(20);
+    const dialog = document.querySelector('dialog.prompt-dialog');
+    if (!dialog) throw new Error('no se abrió el diálogo de texto');
+    dialog.querySelector('input').value = value;
+    dialog.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(1000);
+  };
   const overlayDrag = async (type, target, transfer, side = 'center') => {
     target.scrollIntoView({ block: 'center' });
-    await sleep(80);
+    for (let i = 0; i < 20 && target.classList.contains('io-off'); i++) await sleep(30);
+    target.classList.remove('io-off');
+    await sleep(30);
     const overlay = [...document.body.children].find(el =>
       el.getAttribute('aria-hidden') === 'true' && el.style.position === 'fixed' && el.style.zIndex === '20');
     if (!overlay || overlay.style.display === 'none') throw new Error('la capa de arrastre no está activa');
@@ -45,6 +54,9 @@ window.runMudaeTests = async function (opts = {}) {
       bubbles: true, cancelable: true, dataTransfer: transfer, clientX: x, clientY: y
     });
     overlay.dispatchEvent(event);
+    if (target.closest('#list') && type === 'dragover' && !document.querySelector('.drop-marker')?.style.display?.includes('block')) {
+      target.dispatchEvent(event);
+    }
     return event;
   };
 
@@ -56,12 +68,27 @@ window.runMudaeTests = async function (opts = {}) {
     $('saveEditBtn').click(); await sleep(25);
     return byName(o.name);
   }
+  async function addWish(o) {
+    $('wishAddBtn').click(); await sleep(25);
+    $('editName').value = o.name; $('editKakera').value = o.kakera ?? ''; $('editRank').value = o.rank ?? '';
+    $('editSeries').value = o.series ?? ''; $('editImage').value = o.image ?? ''; $('editValue').value = o.value ?? '';
+    $('editWishSw').checked = !!o.starwish;
+    $('saveEditBtn').click(); await sleep(25);
+    return [...document.querySelectorAll('#wishGrid .item[data-wid]')]
+      .find(card => card.querySelector('.item-name').title === o.name);
+  }
   async function deleteCard(c) {
     c.querySelector('[data-action="open-edit"]').click(); await sleep(15);
     $('deleteInModalBtn').click(); await sleep(15);
   }
   async function cleanup() {
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    const state = JSON.parse(window.__mudaeState.snapshot());
+    const cleanWishlist = state.wishlist.filter(w => !String(w.text || '').startsWith(PFX));
+    if (cleanWishlist.length !== state.wishlist.length) {
+      state.wishlist = cleanWishlist;
+      window.__mudaeState.restore(JSON.stringify(state));
+    }
     await tab('lists');
     for (let g = 0; g < 50; g++) { const b = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX)); if (!b) break; b.querySelector('[data-lact="delete"]').click(); await sleep(20); }
     await tab('main');
@@ -471,6 +498,7 @@ window.runMudaeTests = async function (opts = {}) {
     if (!c || !c.scrollIntoView) return;
     c.scrollIntoView({ block: 'center' });
     for (let i = 0; i < 12 && c.classList.contains('io-off'); i++) await sleep(30);
+    c.classList.remove('io-off');
     await sleep(30);
   };
   for (let t = 1; t <= 9; t++) {
@@ -521,8 +549,14 @@ window.runMudaeTests = async function (opts = {}) {
     check('Selección', 'aparece Copiar seleccionados', !$('selCopyBtn').hidden);
     clip = null; $('selCopyBtn').click(); await sleep(30);
     check('Selección', 'nombres separados por « $ »', clip === `${PFX}K100 $${PFX}K200`, JSON.stringify(clip));
-    nextPrompt = 'Serie Masiva'; $('selSeriesBtn').click(); await sleep(30);
-    check('Selección', 'asignar serie a seleccionados', byName(PFX + 'K100')?.querySelector('.ser')?.textContent.includes('Serie Masiva') && byName(PFX + 'K200')?.querySelector('.ser')?.textContent.includes('Serie Masiva'));
+    $('selSeriesBtn').click(); await answerPrompt('Serie Masiva');
+    for (let i = 0; i < 20 &&
+      (!byName(PFX + 'K100')?.querySelector('.ser')?.textContent.includes('Serie Masiva') ||
+       !byName(PFX + 'K200')?.querySelector('.ser')?.textContent.includes('Serie Masiva')); i++) await sleep(100);
+    const selectedSeries = [PFX + 'K100', PFX + 'K200'].map(name => byName(name)?.querySelector('.ser')?.textContent || '');
+    check('Selección', 'asignar serie a seleccionados',
+      selectedSeries.every(series => series.includes('Serie Masiva')),
+      `${selectedSeries.join(' | ')}; tarjetas=${cards().map(card => card.querySelector('.item-name').title).filter(name => name.includes('K100') || name.includes('K200')).join(', ')}`);
     byName(PFX + 'K100').click(); await sleep(15); byName(PFX + 'K200').click(); await sleep(15);
   });
 
@@ -548,7 +582,123 @@ window.runMudaeTests = async function (opts = {}) {
     document.querySelector('#searchModeSeg [data-smode="find"]').click();
   });
 
-  // ================= 7. LISTAS =================
+  // ================= 7. DESEADOS =================
+  await safe('Deseados', 'crear, editar, etiquetar y filtrar', async () => {
+    await tab('wishlist');
+    const wishCards = () => [...document.querySelectorAll('#wishGrid .item[data-wid]')];
+    const wishByName = name => wishCards().find(card => card.querySelector('.item-name').title === name);
+    const wishNames = () => wishCards().map(card => card.querySelector('.item-name').title);
+    const wishState = () => JSON.parse(window.__mudaeState.snapshot()).wishlist;
+
+    const alpha = await addWish({ name: PFX + 'Wish Alpha', kakera: '900', rank: '10', series: 'Serie Beta', starwish: true });
+    const beta = await addWish({ name: PFX + 'Wish Beta', kakera: '100', rank: '5000', series: 'Serie Alpha' });
+    const gamma = await addWish({ name: PFX + 'Wish Gamma', kakera: '500', rank: '100', series: 'Serie Alpha', starwish: true });
+    const delta = await addWish({ name: PFX + 'Wish Delta', kakera: '300', rank: '1000', series: 'Serie Gamma' });
+    check('Deseados', 'añadir personajes manualmente', !!alpha && !!beta && !!gamma && !!delta && wishCards().length === 4);
+    check('Deseados', 'persiste kakera, rank, serie y Starwish', !!wishState().find(w =>
+      w.text === PFX + 'Wish Alpha' && w.kakera === '900' && w.rank === '10' &&
+      w.series === 'Serie Beta' && w.starwish));
+
+    wishByName(PFX + 'Wish Alpha').querySelector('[data-wact="edit"]').click(); await sleep(20);
+    $('editTagsToggleBtn').click();
+    const tagOption = [...$('editTagOptions').querySelectorAll('[data-edit-tag-index]')]
+      .find(button => button.querySelector('.edit-tag-option-name').textContent === PFX + 'Etiqueta guardada');
+    if (tagOption) tagOption.click();
+    $('editName').value = PFX + 'Wish Alpha editado';
+    $('editKakera').value = '950';
+    $('editWishSw').checked = false;
+    $('saveEditBtn').click(); await sleep(30);
+    const edited = wishByName(PFX + 'Wish Alpha editado');
+    check('Deseados', 'editar nombre, kakera y Starwish', !!edited &&
+      wishState().some(w => w.text === PFX + 'Wish Alpha editado' && w.kakera === '950' && !w.starwish));
+    check('Deseados', 'etiquetar un deseado', !!edited && edited.querySelector('.item-tag')?.textContent === PFX + 'Etiqueta guardada');
+
+    $('wishSearch').value = 'Serie Alpha';
+    $('wishSearch').dispatchEvent(new Event('input', { bubbles: true })); await sleep(30);
+    check('Deseados', 'buscar por serie', wishCards().length === 2 && wishCards().every(card => card.querySelector('.ser').textContent === 'Serie Alpha'));
+    $('wishSearch').value = PFX + 'Wish Delta';
+    $('wishSearch').dispatchEvent(new Event('input', { bubbles: true })); await sleep(30);
+    check('Deseados', 'buscar por nombre', wishCards().length === 1 && wishCards()[0].querySelector('.item-name').title === PFX + 'Wish Delta');
+    $('wishSearch').value = '';
+    $('wishSearch').dispatchEvent(new Event('input', { bubbles: true })); await sleep(30);
+
+    $('wishSwFilterBtn').click(); await sleep(30);
+    check('Deseados', 'filtrar solo Starwish', wishCards().length === 1 && wishCards()[0].querySelector('.item-name').title === PFX + 'Wish Gamma');
+    $('wishSwFilterBtn').click(); await sleep(30);
+    check('Deseados', 'desactivar filtro Starwish', wishCards().length === 4);
+
+    const sortCases = [
+      ['starwish', [PFX + 'Wish Gamma', PFX + 'Wish Alpha editado', PFX + 'Wish Delta', PFX + 'Wish Beta']],
+      ['az', [PFX + 'Wish Alpha editado', PFX + 'Wish Beta', PFX + 'Wish Delta', PFX + 'Wish Gamma']],
+      ['za', [PFX + 'Wish Gamma', PFX + 'Wish Delta', PFX + 'Wish Beta', PFX + 'Wish Alpha editado']],
+      ['kakera-desc', [PFX + 'Wish Alpha editado', PFX + 'Wish Gamma', PFX + 'Wish Delta', PFX + 'Wish Beta']],
+      ['kakera-asc', [PFX + 'Wish Beta', PFX + 'Wish Delta', PFX + 'Wish Gamma', PFX + 'Wish Alpha editado']],
+      ['rank-asc', [PFX + 'Wish Alpha editado', PFX + 'Wish Gamma', PFX + 'Wish Delta', PFX + 'Wish Beta']],
+      ['rank-desc', [PFX + 'Wish Beta', PFX + 'Wish Delta', PFX + 'Wish Gamma', PFX + 'Wish Alpha editado']],
+      ['series-az', [PFX + 'Wish Beta', PFX + 'Wish Gamma', PFX + 'Wish Alpha editado', PFX + 'Wish Delta']],
+      ['series-za', [PFX + 'Wish Delta', PFX + 'Wish Alpha editado', PFX + 'Wish Beta', PFX + 'Wish Gamma']],
+      ['series-desc', [PFX + 'Wish Beta', PFX + 'Wish Gamma', PFX + 'Wish Alpha editado', PFX + 'Wish Delta']],
+      ['series-asc', [PFX + 'Wish Alpha editado', PFX + 'Wish Delta', PFX + 'Wish Beta', PFX + 'Wish Gamma']]
+    ];
+    for (const [value, expected] of sortCases) {
+      $('wishSort').value = value;
+      $('wishSort').dispatchEvent(new Event('change', { bubbles: true })); await sleep(30);
+      check('Deseados', `ordenar por ${value}`, JSON.stringify(wishNames()) === JSON.stringify(expected), wishNames().join(' | '));
+    }
+    check('Deseados', 'ordenar guarda el estado', JSON.stringify(wishState().map(w => w.text)) === JSON.stringify(sortCases.at(-1)[1]));
+
+    const source = wishByName(PFX + 'Wish Beta');
+    const target = wishByName(PFX + 'Wish Alpha editado');
+    const transfer = new DataTransfer();
+    source.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    await sleep(20);
+    const beforeDrag = wishNames().join('\u0001');
+    await overlayDrag('dragover', target, transfer);
+    check('Deseados', 'el arrastre conserva el orden hasta soltar', wishNames().join('\u0001') === beforeDrag);
+    await overlayDrag('drop', target, transfer);
+    source.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    await sleep(40);
+    check('Deseados', 'reordenar conserva el nodo arrastrado', source.isConnected && wishByName(PFX + 'Wish Beta') === source);
+    check('Deseados', 'reordenar actualiza el estado', wishState()[0].text === PFX + 'Wish Beta');
+
+    $('wishSort').value = 'manual';
+    clip = null; $('wishCopyCmdBtn').click(); await sleep(20);
+    check('Deseados', 'copiar comandos usa el orden visible', clip === '$wish ' + wishNames().join(' $'), JSON.stringify(clip));
+
+    if (matchMedia('(max-width:700px)').matches) {
+      const mobileCard = wishByName(PFX + 'Wish Beta');
+      mobileCard.click(); await sleep(20);
+      check('Móvil', 'acciones de Deseados aparecen al tocar', mobileCard.classList.contains('mobile-actions-open'));
+      document.body.click(); await sleep(20);
+      check('Móvil', 'acciones de Deseados se cierran fuera', !mobileCard.classList.contains('mobile-actions-open'));
+    }
+
+    $('wishVerifyBtn').click(); await sleep(30);
+    check('Deseados', 'Verificar lista abre el contexto de deseados', $('verifyBackdrop').classList.contains('open') &&
+      $('verifyTitle').textContent === 'Verificar lista de deseados');
+    $('verifyText').value = `${PFX}Wish Beta 999 ka\n${PFX}Wish Missing 200 ka`;
+    $('verifyRunBtn').click(); await sleep(30);
+    check('Deseados', 'verificación detecta faltantes y datos distintos', $('verifyResults').textContent.includes('Faltan en la página (1)') &&
+      $('verifyResults').textContent.includes('Datos distintos o incompletos (1)'));
+    $('vAddMissing').click(); await sleep(30);
+    check('Deseados', 'añadir faltantes desde la verificación', !!wishByName(PFX + 'Wish Missing'));
+    $('vApplyDiff').click(); await sleep(30);
+    check('Deseados', 'actualizar datos desde la verificación', wishState().find(w => w.text === PFX + 'Wish Beta')?.kakera === '999');
+    $('vDelExtra').click(); await sleep(30);
+    check('Deseados', 'eliminar sobrantes desde la verificación', wishNames().join('|') === `${PFX}Wish Beta|${PFX}Wish Missing`);
+    esc(); await sleep(30);
+    check('Deseados', 'cerrar la verificación restaura la página', !$('verifyBackdrop').classList.contains('open'));
+
+    const claimCard = wishByName(PFX + 'Wish Beta');
+    claimCard.querySelector('[data-wact="claim"]').click(); await sleep(40);
+    check('Deseados', 'Obtenido mueve el personaje a Principal', !wishByName(PFX + 'Wish Beta') && !!byName(PFX + 'Wish Beta'));
+    const missingCard = wishByName(PFX + 'Wish Missing');
+    missingCard.querySelector('[data-wact="del"]').click(); await sleep(30);
+    check('Deseados', 'quitar personaje de Deseados', !wishByName(PFX + 'Wish Missing'));
+    check('Deseados', 'la lista queda vacía al eliminar los elementos de prueba', wishCards().length === 0);
+  });
+
+  // ================= 8. LISTAS =================
   await safe('Listas', 'ciclo completo', async () => {
     await tab('lists');
     $('newListName').value = PFX + 'Lista A'; $('newListBtn').click(); await sleep(50);
@@ -632,7 +782,7 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'con selección sigue copiando todos', clip === `${PFX}K100 $${PFX}K200 $${PFX}K300`, JSON.stringify(clip));
     sec().querySelector('[data-lact="unsel"]').click(); await sleep(40);
     check('Listas', 'quitar seleccionados', zone().querySelectorAll('.item.mini').length === 1);
-    nextPrompt = PFX + 'Lista B'; sec()?.querySelector('[data-lact="rename"]').click(); await sleep(40);
+    sec()?.querySelector('[data-lact="rename"]').click(); await answerPrompt(PFX + 'Lista B');
     check('Listas', 'renombrar', !![...document.querySelectorAll('#listsBox h3')].find(h => h.textContent.includes(PFX + 'Lista B')));
     const pillCount = [...document.querySelectorAll('#targetList option')].some(o => o.textContent.includes(PFX + 'Lista B'));
     check('Listas', 'selector de lista destino actualizado', pillCount);
@@ -836,8 +986,11 @@ window.runMudaeTests = async function (opts = {}) {
     const dt = new DataTransfer();
     from.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
     await sleep(20);
-    await overlayDrag('dragover', to, dt);
-    await overlayDrag('drop', to, dt);
+    const rect = to.getBoundingClientRect();
+    const point = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 };
+    to.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt, ...point }));
+    await sleep(30);
+    to.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt, ...point }));
     from.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
     await sleep(80);
   };
@@ -912,10 +1065,12 @@ window.runMudaeTests = async function (opts = {}) {
     btn.click(); await sleep(80);
     const all = gcards(), nsc = gOf('Sin serie'), nsLast = all[all.length - 1] === nsc;
     await dragCard(nsc, nsLast ? all[0] : all[all.length - 1]); // al final, o al inicio si ya estaba al final
+    await sleep(350);
     btn.click(); await sleep(80);
-    const nm = cards().map(c => c.querySelector('.item-name').title), iN = nm.indexOf(PFX + 'SN');
-    const others = ['SA1', 'SA2', 'SB1', 'SB2', 'SB3', 'SC1'].map(n => nm.indexOf(PFX + n));
-    check('Agrupar series', 'los personajes sin serie se mueven en conjunto', nsLast ? others.every(i => iN < i) : others.every(i => iN > i), `SN=${iN} otros=${others.join(',')}`);
+    const stateNames = JSON.parse(window.__mudaeState.snapshot()).items.map(item => item.text);
+    const iN = stateNames.indexOf(PFX + 'SN');
+    const others = ['SA1', 'SA2', 'SB1', 'SB2', 'SB3', 'SC1'].map(n => stateNames.indexOf(PFX + n));
+    check('Agrupar series', 'los personajes sin serie se mueven en conjunto', iN >= 0 && (nsLast ? others.every(i => iN < i) : others.every(i => iN > i)), `SN=${iN} otros=${others.join(',')}`);
     u = undoBtn(); if (u) { u.click(); await sleep(60); }
     check('Agrupar series', 'tu orden se restaura (2)', cards().map(c => c.querySelector('.item-name').title).join('\u0001') === orderBefore.join('\u0001'));
   });

@@ -595,7 +595,7 @@ body.sel-on .export-editor{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
 /* ===== Header acciones y Perfiles ===== */
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .profile-select{max-width:190px;font-size:13px;padding:8px 10px}
-.profile-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:320px;overflow-y:auto}
+.profile-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;max-height:320px;overflow-y:auto;overflow-x:hidden;padding:2px 4px;overscroll-behavior:contain}
 .profile-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .profile-row.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel2))}
 .profile-info{min-width:0;flex:1}
@@ -1508,7 +1508,7 @@ html{-webkit-text-size-adjust:100%}
   .toolrow #undoBtn,.toolrow #redoBtn{flex:0 0 38px!important;width:38px;min-width:38px;padding:0!important}
   .toolrow label.hint{flex:1 1 0!important;min-width:0}
   .toolrow input[type=range]{width:100%}
-  body:not(.mob-filters) #manageTagsMainBtn,body:not(.mob-filters) #groupBtn:not([aria-pressed="true"]){display:none}
+  body:not(.mob-filters) #groupBtn:not([aria-pressed="true"]){display:none}
   .list-controls{flex-wrap:nowrap;align-items:center;gap:8px}
   .list-controls .lc-group:first-child{flex:1 1 auto;min-width:0}
   .list-controls .lc-sel{flex:0 0 auto;width:auto}
@@ -1810,9 +1810,9 @@ body.sel-on .pocket-wrap,body.sel-on .pocket-tab,body.sel-on .sm-fab{z-index:46}
 .profile-grip{flex:none;align-self:stretch;width:30px;min-height:36px;display:grid;place-items:center;padding:0;margin:-4px 0 -4px -6px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
 .profile-grip:hover,.profile-grip:focus-visible{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .profile-grip svg{width:16px;height:16px;display:block;pointer-events:none}
-.profile-list.sorting{cursor:grabbing;-webkit-user-select:none;user-select:none}
+.profile-list.sorting{overflow-y:hidden;cursor:grabbing;-webkit-user-select:none;user-select:none}
 .profile-list.sorting .profile-row:not(.dragging){opacity:.78}
-.profile-row.dragging{position:relative;z-index:2;border-color:var(--accent);box-shadow:0 8px 22px #0000003a;transform:scale(1.015);opacity:1}
+.profile-row.dragging{position:relative;z-index:2;border-color:var(--accent);box-shadow:0 4px 12px #0000003a;opacity:1}
 .profile-row.dragging .profile-grip{cursor:grabbing;color:var(--accent)}
 
 /* ===== Configuración, Añadir/Editar y Exportar: pantalla completa en móvil ===== */
@@ -1830,3 +1830,99 @@ body.sel-on .pocket-wrap,body.sel-on .pocket-tab,body.sel-on .sm-fab{z-index:46}
   #settingsBackdrop .modal>*,#editModalBackdrop .modal>*,#expBackdrop .modal>*{flex-shrink:0}
   #settingsBackdrop .modal-actions,#editModalBackdrop .modal-actions,#expBackdrop .modal-actions{margin-top:auto;padding-top:14px}
 }
+
+.exp-extra{display:flex;align-items:center;gap:10px;margin-top:12px}
+.save-proj-opts{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}.save-proj-opts label{display:flex;align-items:center;gap:8px;cursor:pointer}
+#saveProjName{width:100%;margin-top:6px}
+@media(min-width:701px){
+  .wish-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wish-actions #wishStats{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0}
+  .wish-actions #wishStats>*{justify-content:center;text-align:center;white-space:nowrap;min-width:0;padding-inline:6px}
+  .wish-actions .btn,.wish-command-button,.wish-import-row .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;min-width:0;width:100%;margin:0;padding:6px 10px;font-size:13px;line-height:1.2;text-align:center;white-space:normal}
+  .wish-import-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+}
+
+.exp-check{cursor:pointer}
+.exp-check input{width:auto!important;min-height:0!important;height:auto!important;margin:0;flex:0 0 auto}
+.exp-check span{flex:1 1 auto}
+.exp-preview{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:80px;max-height:340px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.exp-preview img{width:auto;max-width:100%;max-height:300px;border-radius:6px;box-shadow:0 2px 10px #0003}
+.exp-preview.loading{opacity:.55}
+
+/* Exportar a pantalla completa */
+#expBackdrop{padding:0}
+#expBackdrop .modal{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;border:0;border-radius:0;padding:22px max(16px,calc(50% - 450px))}
+#expBackdrop .exp-preview{max-height:none;min-height:60vh}
+#expBackdrop .exp-preview img{max-height:75vh}
+/* Guardar proyecto: casillas alineadas */
+.save-proj-opts label{justify-content:flex-start;margin:0;min-height:32px}
+.save-proj-opts input[type=checkbox]{width:18px!important;height:18px!important;min-height:0!important;flex:0 0 18px;margin:0;padding:0}
+/* Listas: buscador y orden en una fila */
+#poolDrop .pool-find{display:flex;gap:8px;align-items:center;order:1;flex:0 0 auto;width:100%;margin-bottom:8px}
+#poolDrop .pool-find #poolSearch{flex:1 1 auto;width:auto;min-width:0;margin:0}
+#poolDrop .pool-find .pool-sort-enhancer{flex:0 0 150px;width:150px;margin:0}
+#poolDrop .pool-find .select-menu{left:auto;right:0;width:min(260px,calc(100vw - 48px));min-width:0;max-width:none}
+/* Deseados: el menu queda sobre las tarjetas */
+.wish-topbar.select-layer-open{position:relative;z-index:40}
+@media(max-width:700px){
+  #viewMain .list-controls{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:stretch}
+  #viewMain .list-controls .lc-group{display:contents!important}
+  #viewMain .list-controls .order-enhancer{grid-area:1/1;width:100%;min-width:0;margin:0}
+  #viewMain #manageTagsMainBtn{grid-area:1/2;min-height:44px;margin:0}
+  #viewMain .list-controls .lc-all{grid-area:1/3;display:flex;align-items:center;gap:6px;min-height:44px;margin:0;padding:0 10px}
+}
+
+/* Etiquetas a pantalla completa */
+#tagManagerBackdrop{padding:0}
+#tagManagerBackdrop .modal{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding-inline:max(16px,calc(50% - 360px))}
+/* Orden en listas: boton cuadrado con icono */
+#poolDrop .pool-find .pool-sort-enhancer{flex:0 0 52px;width:52px}
+#poolDrop .pool-find .select-trigger{width:52px;height:52px;min-height:0;padding:0;font-size:0;display:block;position:relative}
+#poolDrop .pool-find .select-trigger>*{display:none}
+#poolDrop .pool-find .select-trigger::before{display:none}
+#poolDrop .pool-find .select-trigger::after{content:'';position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;transform:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") center/22px no-repeat}
+/* Dialogo propio para escribir nombres */
+.prompt-dialog{width:min(92vw,420px);padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink)}
+.prompt-dialog::backdrop{background:#08060fcc}
+.prompt-dialog label{display:block;margin-bottom:10px;font-weight:800}
+.prompt-dialog input{width:100%;box-sizing:border-box}
+.prompt-dialog form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* Exportar: vista previa a la izquierda solo en PC */
+.exp-side,.exp-main{display:contents}
+@media(min-width:901px){
+  #expBackdrop .modal{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:28px;padding:22px 28px}
+  #expBackdrop .modal>h2,#expBackdrop #expInfo,#expBackdrop .modal-actions{grid-column:1/-1}
+  #expBackdrop .exp-main{display:flex;flex-direction:column;grid-column:1;grid-row:3;min-height:0}
+  #expBackdrop .exp-side{display:block;grid-column:2;grid-row:3;min-height:0;overflow-y:auto}
+  #expBackdrop .exp-preview{flex:1;min-height:0}
+}
+
+/* Ventanas de nombre y guardar proyecto con el estilo de la pagina */
+.prompt-dialog{width:min(92vw,480px);box-shadow:0 24px 70px #000a;font-family:inherit}
+.prompt-dialog h2{margin:0 0 14px;font-size:21px;font-weight:900}
+.prompt-dialog label{font-size:12px;color:var(--muted);margin-bottom:6px}
+.prompt-dialog input{height:52px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--inset);border:1px solid var(--line);border-radius:8px}
+.prompt-dialog input:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
+.prompt-dialog form>div{justify-content:space-between;margin-top:22px}
+.prompt-dialog .btn{min-height:46px;padding-inline:20px}
+#saveProjBackdrop .save-proj-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#saveProjBackdrop .save-proj-opts label{gap:10px;min-height:48px;padding:8px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px}
+#saveProjBackdrop .save-proj-opts label:first-child{grid-column:1/-1}
+#saveProjBackdrop .save-proj-opts label:has(:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+#saveProjBackdrop .save-proj-opts input{accent-color:var(--accent)}
+/* Deseados: tarjetas siempre debajo del menu de orden */
+#viewWishlist #wishGrid{position:relative!important;z-index:0!important;isolation:isolate}
+#viewWishlist .wish-topbar:has(.select-enhancer.open){position:relative!important;z-index:60!important;overflow:visible!important;contain:none!important}
+/* Listas: boton de orden con el mismo alto que el buscador */
+#poolDrop .pool-find{align-items:stretch}
+#poolDrop .pool-find .pool-sort-enhancer{position:relative;align-self:stretch}
+#poolDrop .pool-find .select-trigger{position:absolute;inset:0;width:100%;height:100%!important;min-height:0!important;margin:0}
+
+/* Deseados: sin desplazamiento al abrir el menu */
+#viewWishlist .wish-topbar:has(.select-enhancer.open){top:auto!important}
+/* Listas: boton de orden cuadrado, igual de alto que el buscador */
+#poolDrop .pool-find #poolSearch{box-sizing:border-box;height:52px!important;min-height:0!important}
+#poolDrop .pool-find .pool-sort-enhancer{flex:0 0 52px;width:52px;height:52px;align-self:center}
+/* Cambiar nombre: esquinas como el resto de la pagina */
+.prompt-dialog{border-radius:5px}
+.prompt-dialog input,.prompt-dialog .btn{border-radius:5px}

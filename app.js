@@ -97,6 +97,25 @@ function escapeHTML(value) {
   const appConfirmAcceptBtn = document.getElementById('appConfirmAcceptBtn');
   let appConfirmResolve = null;
   let appConfirmReturnFocus = null;
+  function promptInPage(title, value = '') {
+    const d = document.createElement('dialog');
+    d.className = 'prompt-dialog';
+    d.innerHTML = '<form method="dialog"><h2></h2><label></label><input type="text" autocomplete="off"><div><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div></form>';
+    d.querySelector('h2').textContent = title.startsWith('Serie') ? 'Asignar serie' : 'Cambiar nombre';
+    d.querySelector('label').textContent = title;
+    const input = d.querySelector('input');
+    input.value = value;
+    input.setAttribute('aria-label', title);
+    // Enter acepta; Escape no debe cerrar la ventana que está detrás
+    d.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); d.close('ok'); }
+    });
+    document.body.appendChild(d);
+    d.showModal();
+    input.select();
+    return new Promise(resolve => d.addEventListener('close', () => { d.remove(); resolve(d.returnValue === 'ok' ? input.value : null); }));
+  }
   function finishAppConfirm(action) {
     if (!appConfirmResolve) return;
     const resolve = appConfirmResolve;
@@ -1609,6 +1628,27 @@ function escapeHTML(value) {
   document.addEventListener('drop', endDragGhost, true);
   document.addEventListener('dragend', endDragGhost, true);
 
+  // Autoscroll de la página al arrastrar tarjetas con el mouse (la capa de arrastre bloquea el autoscroll nativo)
+  (function () {
+    let raf = 0, py = -1;
+    const EDGE = 90, MAX = 22;
+    const tick = () => {
+      if (!raf) return;
+      if (py >= 0) {
+        const h = window.innerHeight;
+        if (py < EDGE) window.scrollBy(0, -Math.ceil(MAX * (EDGE - py) / EDGE));
+        else if (py > h - EDGE) window.scrollBy(0, Math.ceil(MAX * (py - (h - EDGE)) / EDGE));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; py = -1; };
+    document.addEventListener('dragstart', e => { if (!e.isTrusted) return; py = -1; if (!raf) raf = requestAnimationFrame(tick); }, true);
+    document.addEventListener('dragover', e => { if (raf) py = e.clientY; }, true);
+    document.addEventListener('drag', e => { if (raf && (e.clientX || e.clientY)) py = e.clientY; }, true);
+    document.addEventListener('dragend', stop, true);
+    document.addEventListener('drop', stop, true);
+  })();
+
   list.addEventListener('dragstart', e => {
     const card = e.target.closest('.item');
     if (!card) { e.preventDefault(); return; }
@@ -1992,12 +2032,27 @@ function escapeHTML(value) {
   });
 
   // --- PROYECTOS JSON ---
+  const saveProjBd = document.getElementById('saveProjBackdrop');
   document.getElementById('exportProjectBtn').addEventListener('click', () => {
-    const state = currentState();
-    const blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'proyecto_mudae.json'; a.click();
+    const n = document.getElementById('saveProjName');
+    if (!n.value) n.value = 'mudae-' + new Date().toISOString().slice(0, 10);
+    saveProjBd.classList.add('open'); n.focus(); n.select();
+  });
+  document.getElementById('saveProjCancel').addEventListener('click', () => saveProjBd.classList.remove('open'));
+  saveProjBd.addEventListener('click', e => { if (e.target === saveProjBd) saveProjBd.classList.remove('open'); });
+  document.getElementById('saveProjGo').addEventListener('click', () => {
+    const on = id => document.getElementById(id).checked;
+    if (!['spItems', 'spLists', 'spWish', 'spPocket', 'spTags'].some(on)) return toast('Elige al menos una sección.');
+    const st = currentState(), state = { items: on('spItems') ? st.items : [], nextId: st.nextId };
+    if (on('spLists')) { state.lists = st.lists; state.nextListId = st.nextListId; }
+    if (on('spWish')) { state.wishlist = st.wishlist; state.nextWishId = st.nextWishId; }
+    if (on('spPocket')) state.pocket = st.pocket;
+    if (on('spTags')) state.customTags = st.customTags;
+    const base = String(document.getElementById('saveProjName').value || '').trim().replace(/\.json$/i, '').replace(/[\\/:*?"<>|]+/g, '_') || 'proyecto';
+    const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = base + '.json'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveProjBd.classList.remove('open');
   });
 
   document.getElementById('importProjectBtn').addEventListener('click', () => projectInput.click());
@@ -2348,7 +2403,7 @@ function escapeHTML(value) {
     if (!renderListSection(l)) renderLists({ skipPool: true });
   });
 
-  viewLists.addEventListener('click', e => {
+  viewLists.addEventListener('click', async e => {
     const cb = e.target.closest('button[data-act]');
     if (cb) {
       const item = getItem(cb.dataset.id);
@@ -2416,7 +2471,7 @@ function escapeHTML(value) {
     }
     if (lb.dataset.lact === 'random') { spotlight(null, l.id); return; }
     if (lb.dataset.lact === 'rename') {
-      const name = (prompt('Nuevo nombre de la lista:', l.name) || '').trim();
+      const name = (await promptInPage('Nuevo nombre de la lista:', l.name) || '').trim();
       if (name) {
         l.name = name;
         saveItems({ skipUI: true });
@@ -3662,10 +3717,10 @@ function escapeHTML(value) {
     toast(`Orden aplicado a ${pl.ordered.length} personajes (Ctrl+Z para deshacer)`);
   });
 
-  $('selSeriesBtn').addEventListener('click', () => {
+  $('selSeriesBtn').addEventListener('click', async () => {
     const sel = items.filter(i => i.selected);
     if (!sel.length) return;
-    const v = prompt(`Serie para ${sel.length} personaje${sel.length > 1 ? 's' : ''} seleccionado${sel.length > 1 ? 's' : ''} (déjalo vacío para quitar la serie):`, sel[0].series || '');
+    const v = await promptInPage(`Serie para ${sel.length} personaje${sel.length > 1 ? 's' : ''} seleccionado${sel.length > 1 ? 's' : ''} (déjalo vacío para quitar la serie):`, sel[0].series || '');
     if (v === null) return;
     sel.forEach(i => { i.series = v.trim(); });
     render(); toast(v.trim() ? `Serie asignada: ${v.trim()}` : 'Serie quitada');
@@ -3823,9 +3878,27 @@ function escapeHTML(value) {
 
   // Abrir / cerrar / restablecer
   const settingsBackdrop = $('settingsBackdrop');
-  $('settingsBtn').addEventListener('click', () => { markAccent(); settingsBackdrop.classList.add('open'); });
-  $('settingsCloseBtn').addEventListener('click', () => settingsBackdrop.classList.remove('open'));
-  settingsBackdrop.addEventListener('click', e => { if (e.target === settingsBackdrop) settingsBackdrop.classList.remove('open'); });
+  const SET_KEYS = ['mudae-theme', 'mudae-accent', 'mudae-fx', 'mudae-opts'];
+  let setSnap = null;
+  const takeSnap = () => ({ store: SET_KEYS.map(k => store.get(k)), theme: currentTheme, fx: { ...fx }, opts: { ...opts },
+    accent: ['--accent', '--accent-ink'].map(p => document.documentElement.style.getPropertyValue(p)) });
+  const closeSettings = () => settingsBackdrop.classList.remove('open');
+  async function requestCloseSettings() {
+    const now = takeSnap(), same = k => JSON.stringify(now[k]) === JSON.stringify(setSnap[k]);
+    if (['theme', 'fx', 'opts', 'accent'].every(same)) return closeSettings();
+    const action = await confirmInPage('Cambiaste la configuración. ¿Quieres guardar los cambios?');
+    if (action === 'cancel') return;
+    if (action !== 'save') {
+      SET_KEYS.forEach((k, i) => { const v = setSnap.store[i]; try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} });
+      setAccent(...setSnap.accent); setTheme(setSnap.theme); Object.assign(fx, setSnap.fx); Object.assign(opts, setSnap.opts);
+      applyFx(); applyOpts(); markAccent();
+    }
+    closeSettings();
+  }
+  $('settingsBtn').addEventListener('click', () => { markAccent(); setSnap = takeSnap(); settingsBackdrop.classList.add('open'); });
+  $('settingsCloseBtn').addEventListener('click', closeSettings);
+  $('settingsXBtn').addEventListener('click', requestCloseSettings);
+  settingsBackdrop.addEventListener('click', e => { if (e.target === settingsBackdrop) requestCloseSettings(); });
   $('settingsResetBtn').addEventListener('click', () => {
     ['mudae-theme', 'mudae-accent', 'mudae-fx'].forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
     try { localStorage.removeItem('mudae-opts'); } catch (e) {}
@@ -3844,6 +3917,7 @@ function escapeHTML(value) {
       if (appConfirmBackdrop.classList.contains('open')) finishAppConfirm('cancel');
       else if (tagManagerBackdrop.classList.contains('open')) closeTagManager();
       else if (modalBackdrop.classList.contains('open')) requestCloseEditModal();
+      else if (settingsBackdrop.classList.contains('open')) requestCloseSettings();
       else document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
     }
   });
@@ -4098,10 +4172,10 @@ function escapeHTML(value) {
       y = REP.TOPN;
     }
     if (o.layout === 'cards') {
-      const gx = REP.CGAP, cw = (W - 2 * M - gx * (REP.COLS - 1)) / REP.COLS, ch = Math.round(cw * 14 / 9);
+      const COLS = o.cols || REP.COLS, gx = REP.CGAP, cw = (W - 2 * M - gx * (COLS - 1)) / COLS, ch = Math.round(cw * 14 / 9);
       const gy0 = pageIdx === 0 ? REP.CTOP1 : REP.CTOPN;
       for (let n = from; n < to; n++) {
-        const k = n - from, cx = M + (k % REP.COLS) * (cw + gx), cy = gy0 + Math.floor(k / REP.COLS) * (ch + gx);
+        const k = n - from, cx = M + (k % COLS) * (cw + gx), cy = gy0 + Math.floor(k / COLS) * (ch + gx);
         drawReportCard(c, arr[n], n + 1, cx, cy, cw, ch, o.imgs && o.imgs.get(arr[n].image), { PANEL2, LINE, MUTED, KA });
       }
     } else {
@@ -4253,7 +4327,7 @@ function escapeHTML(value) {
 
   // --- Ventana de exportación (un solo botón: formato + diseño) ---
   const expBackdrop = document.getElementById('expBackdrop');
-  let expCtx = null, expPrefs = { fmt: 'pdf', layout: 'cards', order: 'current', reverse: false };
+  let expCtx = null, expPrefs = { fmt: 'pdf', layout: 'cards', order: 'current', reverse: false, cols: 5 };
   try { Object.assign(expPrefs, JSON.parse(localStorage.getItem('mudae-export') || '{}')); } catch (e) {}
   function syncExpUI() {
     document.querySelectorAll('#expFmt .expopt').forEach(b => b.classList.toggle('active', b.dataset.fmt === expPrefs.fmt));
@@ -4261,6 +4335,9 @@ function escapeHTML(value) {
     const so = document.getElementById('expOrder');
     if (so) so.value = [...so.options].some(o => o.value === expPrefs.order) ? expPrefs.order : 'current';
     syncEnhancedSelect(so);
+    const cs = document.getElementById('expCols'), cr = document.getElementById('expColsRow');
+    if (cs) cs.value = String(expPrefs.cols || 5);
+    if (cr) cr.style.display = expPrefs.layout === 'cards' ? '' : 'none'; schedulePreview();
   }
 
   // Ordena una copia de la lista solo para exportar (no toca el orden real de las tarjetas)
@@ -4298,6 +4375,41 @@ function escapeHTML(value) {
     }
     return reverse ? out.reverse() : out;
   }
+  // --- Vista previa de la primera página ---
+  let prevTimer = 0, prevToken = 0;
+  function schedulePreview() { clearTimeout(prevTimer); prevTimer = setTimeout(renderPreview, 250); }
+  async function renderPreview() {
+    const box = document.getElementById('expPreview');
+    if (!box || !expCtx || !expBackdrop.classList.contains('open')) return;
+    const tk = ++prevToken;
+    box.classList.add('loading');
+    try {
+      const arr = sortForExport(expCtx.arr(), expPrefs.order, false);
+      if (!arr.length) { box.innerHTML = ''; return; }
+      const o = { title: expCtx.title, subtitle: expCtx.subtitle, withRank: expCtx.withRank, layout: expPrefs.layout, cols: expPrefs.cols };
+      o.st = repStats(arr, o.withRank);
+      let first, rest;
+      if (o.layout === 'cards') {
+        const COLS = o.cols || REP.COLS;
+        const ch = Math.round(((REP.W - 2 * REP.M - REP.CGAP * (COLS - 1)) / COLS) * 14 / 9), step = ch + REP.CGAP;
+        first = Math.floor((REP.H - REP.CTOP1 - REP.BOT + REP.CGAP) / step) * COLS;
+        rest = Math.floor((REP.H - REP.CTOPN - REP.BOT + REP.CGAP) / step) * COLS;
+      } else {
+        first = Math.floor((REP.H - REP.TOP1 - REP.BOT) / REP.ROW); rest = Math.floor((REP.H - REP.TOPN - REP.BOT) / REP.ROW);
+      }
+      const to = Math.min(arr.length, first), pages = 1 + Math.ceil(Math.max(0, arr.length - to) / rest);
+      const imgs = new Map();
+      await Promise.all([...new Set(arr.slice(0, to).map(i => i.image).filter(Boolean))].map(async u => { const im = await loadReportImage(u); if (im) imgs.set(u, im); }));
+      if (tk !== prevToken) return;
+      o.imgs = imgs;
+      const cv = drawReportPage(arr, o, 0, pages, 0, to);
+      if (tk !== prevToken) return;
+      const img = new Image(); img.alt = 'Vista previa de la primera página'; img.src = cv.toDataURL('image/jpeg', 0.8);
+      box.innerHTML = ''; box.appendChild(img);
+      const cap = document.createElement('div'); cap.className = 'hint'; cap.textContent = `Página 1 de ${pages}`; box.appendChild(cap);
+    } catch (e) { console.error(e); }
+    finally { if (tk === prevToken) box.classList.remove('loading'); }
+  }
   function openExport(ctx) {
     expCtx = ctx;
     const n = ctx.arr().length;
@@ -4306,14 +4418,15 @@ function escapeHTML(value) {
   }
   document.getElementById('expFmt').addEventListener('click', e => { const b = e.target.closest('[data-fmt]'); if (!b) return; expPrefs.fmt = b.dataset.fmt; syncExpUI(); });
   document.getElementById('expLayout').addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if (!b) return; expPrefs.layout = b.dataset.lay; syncExpUI(); });
-  document.getElementById('expOrder').addEventListener('change', e => { expPrefs.order = e.target.value; });
+  document.getElementById('expOrder').addEventListener('change', e => { expPrefs.order = e.target.value; schedulePreview(); });
+  document.getElementById('expCols').addEventListener('change', e => { expPrefs.cols = +e.target.value || 5; schedulePreview(); });
   document.getElementById('expCancelBtn').addEventListener('click', () => expBackdrop.classList.remove('open'));
   expBackdrop.addEventListener('click', e => { if (e.target === expBackdrop) expBackdrop.classList.remove('open'); });
   document.getElementById('expGoBtn').addEventListener('click', () => {
     if (!expCtx) return;
     try { localStorage.setItem('mudae-export', JSON.stringify(expPrefs)); } catch (e) {}
     expBackdrop.classList.remove('open');
-    exportReport(sortForExport(expCtx.arr(), expPrefs.order, false), { title: expCtx.title, subtitle: expCtx.subtitle, withRank: expCtx.withRank, layout: expPrefs.layout }, expPrefs.fmt);
+    exportReport(sortForExport(expCtx.arr(), expPrefs.order, false), { title: expCtx.title, subtitle: expCtx.subtitle, withRank: expCtx.withRank, layout: expPrefs.layout, cols: expPrefs.cols }, expPrefs.fmt);
   });
   document.getElementById('exportOpenBtn').addEventListener('click', () =>
     openExport({ title: 'Mi harem', subtitle: 'Orden actual', withRank: true, arr: () => items.slice() }));
@@ -5015,7 +5128,7 @@ function escapeHTML(value) {
     }
     const changed = wishlist.map(w => w.id).join() !== prevOrder;
     if (changed) {
-      saveItems();
+      saveItems({ skipUI: true });
       toast('Orden de deseados actualizado y guardado.');
     }
   });
@@ -5119,7 +5232,7 @@ function escapeHTML(value) {
       await switchProfile(pid);
       renderProfilesModal();
     } else if (act === 'rename') {
-      const name = (prompt('Nuevo nombre del perfil:', prof.name) || '').trim();
+      const name = (await promptInPage('Nuevo nombre del perfil:', prof.name) || '').trim();
       if (name) { prof.name = name; saveProfilesMeta(); renderProfileSelect(); renderProfilesModal(); toast('Perfil renombrado'); }
     } else if (act === 'dup') {
       await saveChain;
@@ -5317,7 +5430,7 @@ function escapeHTML(value) {
   setClosed(saved);
 })();
 
-;document.getElementById('settingsXBtn').addEventListener('click', () => document.getElementById('settingsCloseBtn').click());
+
 
 // Al sacar algo del bolsillo, el panel se aparta para dejar ver dónde se va a soltar.
 ;(() => {

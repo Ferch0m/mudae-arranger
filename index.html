@@ -130,7 +130,7 @@
         <option value="series-asc">Serie: menos personajes</option>
       </select>
       <button class="btn small" id="groupBtn" type="button" aria-pressed="false" title="Junta en una sola tarjeta a los personajes de cada serie (los que no tienen serie van juntos en «Sin serie»). Vuelve a pulsarlo para abrirlas.">Agrupar series</button>
-      <button class="btn small" id="manageTagsMainBtn" type="button" aria-label="Gestionar etiquetas" title="Crear, renombrar o eliminar etiquetas">Gestionar tags</button>
+      <button class="btn small" id="manageTagsMainBtn" type="button" aria-label="Gestionar etiquetas" title="Crear, renombrar o eliminar etiquetas"><span class="dsk">Gestionar tags</span><span class="mob-ico">Tags</span></button>
     </div>
     <div class="lc-group lc-sel">
       <label class="lc-all">
@@ -159,7 +159,7 @@
       <aside class="panel pool" id="poolDrop">
         <button class="pool-toggle" id="poolToggleBtn" type="button" aria-expanded="true"><svg class="pool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Personajes</span><svg class="pool-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="section-title">Personajes</div>
-        <label class="hint list-sort-label" for="poolSort">Ordenar personajes</label>
+        <div class="pool-find"><input id="poolSearch" type="search" placeholder="Buscar personaje...">
         <select id="poolSort" class="sort-select" aria-label="Ordenar personajes">
           <option value="manual">Orden actual</option>
           <option value="az">Nombre: A–Z</option>
@@ -173,7 +173,7 @@
           <option value="rank-asc">Rank: mejor a peor</option>
           <option value="rank-desc">Rank: peor a mejor</option>
         </select>
-        <input id="poolSearch" type="search" placeholder="Buscar personaje...">
+        </div>
         <label class="hint list-sort-label" for="targetList">Lista de destino</label>
         <select id="targetList" class="sort-select target-list-select"></select>
         <div class="hint pool-help">Arrastra una tarjeta a una lista para añadirla. Suéltala aquí para quitarla de una lista.</div>
@@ -429,6 +429,7 @@
   <div class="modal">
     <h2 class="modal-title-tight">Exportar</h2>
     <div class="hint" id="expInfo"></div>
+    <div class="exp-side">
     <div class="section-title modal-section-space">Formato de descarga</div>
     <div class="expopts" id="expFmt">
       <button type="button" class="expopt" data-fmt="pdf"><b>PDF</b><small>Un solo archivo con todas las páginas</small></button>
@@ -456,9 +457,39 @@
       <button type="button" class="expopt" data-lay="cards"><b>Tarjetas</b><small>Como la ventana principal, con efectos de kakera y rank</small></button>
       <button type="button" class="expopt" data-lay="rows"><b>Lista en filas</b><small>Nombre, serie, kakera, rank y efectos</small></button>
     </div>
+    <div class="exp-extra" id="expColsRow">
+      <label class="hint" for="expCols">Tarjetas por fila</label>
+      <select id="expCols" class="sort-select" aria-label="Tarjetas por fila"><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+    </div>
+    </div>
+    <div class="exp-main">
+    <div class="section-title modal-section-space">Vista previa</div>
+    <div class="exp-preview" id="expPreview"></div>
+    </div>
     <div class="modal-actions">
       <button class="btn" id="expCancelBtn" type="button">Cancelar</button>
       <button class="btn primary" id="expGoBtn" type="button">Descargar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="saveProjBackdrop">
+  <div class="modal">
+    <h2 class="modal-title-tight">Guardar proyecto</h2>
+    <label class="hint" for="saveProjName">Nombre del archivo</label>
+    <input id="saveProjName" type="text" maxlength="60" autocomplete="off" placeholder="mi-harem">
+    <div class="section-title modal-section-space">Qué incluir</div>
+    <div class="save-proj-opts">
+      <label><input type="checkbox" id="spItems" checked> Personajes (Principal)</label>
+      <label><input type="checkbox" id="spLists" checked> Listas</label>
+      <label><input type="checkbox" id="spWish" checked> Deseados</label>
+      <label><input type="checkbox" id="spPocket" checked> Bolsillo</label>
+      <label><input type="checkbox" id="spTags" checked> Etiquetas</label>
+    </div>
+    <div class="hint">Al cargar el archivo, lo que no incluyas quedará vacío en el proyecto cargado.</div>
+    <div class="modal-actions">
+      <button class="btn" id="saveProjCancel" type="button">Cancelar</button>
+      <button class="btn primary" id="saveProjGo" type="button">Descargar</button>
     </div>
   </div>
 </div>
@@ -537,7 +568,7 @@
 
     <div class="modal-actions">
       <button class="btn danger" id="settingsResetBtn" type="button">Restablecer</button>
-      <div class="modal-actions-right"><button class="btn primary" id="settingsCloseBtn" type="button">Listo</button></div>
+      <div class="modal-actions-right"><button class="btn primary" id="settingsCloseBtn" type="button">Guardar</button></div>
     </div>
   </div>
 </div>
