@@ -5128,7 +5128,7 @@ function escapeHTML(value) {
     }
     const changed = wishlist.map(w => w.id).join() !== prevOrder;
     if (changed) {
-      saveItems({ skipUI: true });
+      saveItems();
       toast('Orden de deseados actualizado y guardado.');
     }
   });
