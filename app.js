@@ -377,8 +377,8 @@ function escapeHTML(value) {
       const blocks = trimmed.split(/^\s*\$sm\s+/im).map(b => b.trim()).filter(Boolean).reverse();
       return blocks.flatMap(b => b.split(/\s+\$/)).map(n => parseImportLine(n)).filter(Boolean);
     }
-    if (/^\$w\s+/i.test(trimmed)) {
-      const blocks = trimmed.split(/^\s*\$w\s+/im).map(b => b.trim()).filter(Boolean);
+    if (/^\$(?:wish|w)\s+/i.test(trimmed)) {
+      const blocks = trimmed.split(/^\s*\$(?:wish|w)\s+/im).map(b => b.trim()).filter(Boolean);
       return blocks.flatMap(b => b.split(/\s+\$/)).map(n => parseImportLine(n)).filter(Boolean);
     }
 
@@ -448,7 +448,7 @@ function escapeHTML(value) {
           ${cover}
           <div class="badges">
             <span class="badge gcount" title="Personajes en esta serie">${g.members.length}</span>
-            ${ka ? `<span class="badge kakera" title="Kakera total de la serie">💎 ${escapeHTML(fmtNum(ka))}</span>` : ''}
+            ${ka ? `<span class="badge kakera" title="Kakera total de la serie"><i class="ic ic-gem" aria-hidden="true"></i> ${escapeHTML(fmtNum(ka))}</span>` : ''}
           </div>
           <div class="item-name" title="${escapeHTML(g.name)}">${escapeHTML(g.name)}<span class="ser">${g.members.length} ${g.members.length === 1 ? 'personaje' : 'personajes'}</span></div>
         </div>
@@ -469,11 +469,11 @@ function escapeHTML(value) {
             : `<div class="image-placeholder">Sin imagen</div>`}
           <div class="badges">
             ${item.rank ? `<span class="badge rank" title="${escapeHTML(rankTitle(item))}">#${escapeHTML(item.rank)}${rankSparks(item)}</span>` : ''}
-            ${item.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(item.kakera))}</span>` : ''}
+            ${item.kakera ? `<span class="badge kakera"><i class="ic ic-gem" aria-hidden="true"></i> ${escapeHTML(fmtNum(item.kakera))}</span>` : ''}
           </div>
           <div class="card-actions">
-            <button class="card-btn" data-action="copy-changeimg" data-id="${item.id}" title="Copiar comando $changeimg individual">🎭</button>
-            <button class="card-btn" data-action="open-edit" data-id="${item.id}" title="Editar">✏️</button>
+            <button class="card-btn" data-action="copy-changeimg" data-id="${item.id}" title="Copiar comando $changeimg individual"><i class="ic ic-photo-swap" aria-hidden="true"></i></button>
+            <button class="card-btn" data-action="open-edit" data-id="${item.id}" title="Editar"><i class="ic ic-edit" aria-hidden="true"></i></button>
           </div>
           <div class="item-name" title="${escapeHTML(item.text)}">${escapeHTML(item.text) || 'Sin nombre'}${item.series ? `<span class="ser" title="${escapeHTML(item.series)}">${escapeHTML(item.series)}</span>` : ''}</div>
           ${itemTagsHTML(item)}
@@ -607,7 +607,7 @@ function escapeHTML(value) {
   const mainObserved = new Set();
   let compactCardOptimization = true;
   function syncCompactCardEffects() {
-    const compactMain = Number($('sizeRange').value) <= 120 && list.querySelectorAll('.item').length >= 150;
+    const compactMain = Number($('sizeRange').value) <= (isMobSize() ? 2 : 120) && list.querySelectorAll('.item').length >= 150;
     const compactLists = items.length >= 150;
     const compact = compactCardOptimization && (compactMain || compactLists);
     document.body.classList.toggle('compact-card-effects', compact);
@@ -744,7 +744,9 @@ function escapeHTML(value) {
   document.getElementById('deselectBtn').addEventListener('click', () => {
     items.forEach(i => i.selected = false);
     document.getElementById('selectAllCb').checked = false;
+    list.querySelectorAll('.item.selected').forEach(card => card.classList.remove('selected'));
     render();
+    updateSelectionUI();
     toast('Selección quitada.');
   });
 
@@ -911,7 +913,7 @@ function escapeHTML(value) {
       const selected = selectedKeys.has(normName(tag.name));
       return `<button class="edit-tag-option${selected ? ' active' : ''}" type="button" data-edit-tag-index="${index}" aria-pressed="${selected}" aria-label="${selected ? 'Quitar' : 'Agregar'} ${escapeHTML(tag.name)}">
         <span class="edit-tag-option-name">${escapeHTML(tag.name)}</span>
-        <span class="edit-tag-option-state" aria-hidden="true">${selected ? '✓' : '+'}</span>
+        <span class="edit-tag-option-state" aria-hidden="true">${selected ? '<i class="ic ic-check" aria-hidden="true"></i>' : '<i class="ic ic-plus" aria-hidden="true"></i>'}</span>
       </button>`;
     }).join('') || '<span class="edit-tag-empty">No hay etiquetas disponibles. Puedes crearlas desde «Gestionar etiquetas».</span>';
   }
@@ -928,8 +930,8 @@ function escapeHTML(value) {
         <span class="tag-manager-name" title="${escapeHTML(tag)}">${escapeHTML(tag)}</span>
         <small class="tag-manager-usage">${usage} ${usage === 1 ? 'personaje' : 'personajes'}</small>
         <span class="tag-manager-actions">
-          <button class="btn small" type="button" data-tag-edit="${index}" aria-label="Renombrar ${escapeHTML(tag)}" title="Renombrar">✏️</button>
-          <button class="btn small danger" type="button" data-tag-delete="${index}" aria-label="Eliminar ${escapeHTML(tag)}" title="Eliminar">🗑️</button>
+          <button class="btn small" type="button" data-tag-edit="${index}" aria-label="Renombrar ${escapeHTML(tag)}" title="Renombrar"><i class="ic ic-edit" aria-hidden="true"></i></button>
+          <button class="btn small danger" type="button" data-tag-delete="${index}" aria-label="Eliminar ${escapeHTML(tag)}" title="Eliminar"><i class="ic ic-trash" aria-hidden="true"></i></button>
         </span>
       </div>`;
     }).join('') || '<div class="tag-manager-empty">Aún no hay etiquetas. Crea una arriba; luego podrás asignarla desde cada personaje.</div>';
@@ -1137,7 +1139,7 @@ function escapeHTML(value) {
     currentEditId = id;
     document.getElementById('modalTitle').textContent = 'Editar personaje';
     document.getElementById('saveEditBtn').textContent = 'Guardar cambios';
-    document.getElementById('deleteInModalBtn').textContent = 'Eliminar esta tarjeta';
+    document.getElementById('deleteInModalBtn').textContent = 'Eliminar esta tarjeta'; document.getElementById('deleteInModalBtn').hidden = false;
     document.getElementById('editWishSwWrap').hidden = true;
     document.getElementById('editId').value = id;
     document.getElementById('editName').value = item.text || '';
@@ -1160,7 +1162,7 @@ function escapeHTML(value) {
     currentEditId = null;
     document.getElementById('modalTitle').textContent = isWish ? 'Añadir a deseados' : 'Añadir personaje';
     document.getElementById('saveEditBtn').textContent = isWish ? 'Añadir a deseados' : 'Añadir personaje';
-    document.getElementById('deleteInModalBtn').textContent = 'Descartar';
+    document.getElementById('deleteInModalBtn').textContent = 'Descartar'; document.getElementById('deleteInModalBtn').hidden = true;
     document.getElementById('editWishSwWrap').hidden = !isWish;
     document.getElementById('editWishSw').checked = false;
     document.getElementById('editId').value = '';
@@ -1186,7 +1188,7 @@ function escapeHTML(value) {
     currentEditId = id;
     document.getElementById('modalTitle').textContent = 'Editar deseado';
     document.getElementById('saveEditBtn').textContent = 'Guardar cambios';
-    document.getElementById('deleteInModalBtn').textContent = 'Eliminar de deseados';
+    document.getElementById('deleteInModalBtn').textContent = 'Eliminar de deseados'; document.getElementById('deleteInModalBtn').hidden = false;
     document.getElementById('editWishSwWrap').hidden = false;
     document.getElementById('editWishSw').checked = !!w.starwish;
     document.getElementById('editId').value = id;
@@ -1520,16 +1522,17 @@ function escapeHTML(value) {
   let dragLight = false;
   let dropMarkerTarget = null;
   let dropMarkerEl = null;
-  function placeDropMarker(target) {
+  function hideDropMarker() { dropMarkerTarget = null; if (dropMarkerEl) dropMarkerEl.style.display = 'none'; }
+  function placeDropMarker(target, forceAfter) {
     if (!dropMarkerEl) {
       dropMarkerEl = document.createElement('div');
-      dropMarkerEl.setAttribute('aria-hidden', 'true');
-      Object.assign(dropMarkerEl.style, { position: 'fixed', left: '0', top: '0', width: '4px', borderRadius: '2px', background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)', pointerEvents: 'none', zIndex: 299, willChange: 'transform' });
+      dropMarkerEl.setAttribute('aria-hidden', 'true'); dropMarkerEl.className = 'drop-marker';
+      Object.assign(dropMarkerEl.style, { position: 'fixed', left: '0', top: '0', width: '5px', borderRadius: '3px', background: 'var(--accent)', boxShadow: '0 0 0 2px rgba(0,0,0,.7), 0 0 0 3.5px rgba(255,255,255,.9), 0 0 12px 2px var(--accent)', pointerEvents: 'none', zIndex: 299, willChange: 'transform' });
       document.body.appendChild(dropMarkerEl);
     }
     const r = target.getBoundingClientRect();
     const first = draggedNodesCache[0] || dragOriginNode;
-    const after = !!(first && (first.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const after = typeof forceAfter === 'boolean' ? forceAfter : !!(first && (first.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING));
     dropMarkerTarget = target;
     const h = r.height + 'px';
     const tr = `translate3d(${after ? r.right + 5 : r.left - 7}px, ${r.top}px, 0)`;
@@ -1541,21 +1544,26 @@ function escapeHTML(value) {
   // saber qué hay bajo el cursor. El destino se calcula con coordenadas (solo tarjetas visibles).
   // Va por debajo del panel del bolsillo (z-index 44), que sigue recibiendo sus soltados.
   let dragOverlay = null;
-  function showDragOverlay() {
+  const mainCtl = {};
+  let overlayCtl = mainCtl;
+  function showDragOverlay(ctl) {
+    overlayCtl = ctl || mainCtl;
     if (!dragOverlay) {
       dragOverlay = document.createElement('div');
       dragOverlay.setAttribute('aria-hidden', 'true');
       dragOverlay.style.cssText = 'position:fixed;inset:0;z-index:20;display:none';
       dragOverlay.addEventListener('dragover', e => {
+        if (overlayCtl !== mainCtl) return overlayCtl.over(e);
         if (!draggedIds.length) return;
         e.preventDefault(); e.dataTransfer.dropEffect = 'move';
         const target = findNearestCard(list, '.item', e.clientX, e.clientY);
-        if (!target || draggedIds.includes(Number(target.dataset.id))) return;
+        if (!target || draggedIds.includes(Number(target.dataset.id))) { hideDropMarker(); return; }
         hoverTargetId = Number(target.dataset.id);
         hoverTargetEl = target;
         placeDropMarker(target);
       });
       dragOverlay.addEventListener('drop', e => {
+        if (overlayCtl !== mainCtl) return overlayCtl.drop(e);
         if (!draggedIds.length) return;
         e.preventDefault();
         const t = dropMarkerTarget;
@@ -1567,8 +1575,7 @@ function escapeHTML(value) {
   }
   function endLightDrag() {
     if (dragOverlay) dragOverlay.style.display = 'none';
-    dropMarkerTarget = null;
-    if (dropMarkerEl) dropMarkerEl.style.display = 'none';
+    hideDropMarker(); overlayCtl = mainCtl;
     if (dragLight) { dragLight = false; document.body.classList.remove('drag-light'); }
   }
 
@@ -1607,6 +1614,7 @@ function escapeHTML(value) {
     if (!card) { e.preventDefault(); return; }
 
     dragOriginNode = card;
+    droppedInPocket = false;
     dragLight = list.children.length >= LIGHT_DRAG_MIN;
     document.body.classList.toggle('drag-light', dragLight);
     if (dragLight) setTimeout(() => { if (dragLight) showDragOverlay(); }, 0);
@@ -1656,7 +1664,7 @@ function escapeHTML(value) {
 
   function findNearestCard(container, selector, x, y) {
     let best = null, bestDist = Infinity;
-    const pool = container === list ? getVisibleMainCards() : container.querySelectorAll(selector);
+    const pool = container === list ? getVisibleMainCards() : container === wishGrid ? getVisibleWishCards() : container.querySelectorAll(selector);
     for (const c of pool) {
       if (c.hidden || c.classList.contains('io-off')) continue;
       const r = c.getBoundingClientRect();
@@ -1789,7 +1797,7 @@ function escapeHTML(value) {
     }
   });
 
-  list.addEventListener('drop', e => {
+  const onListDrop = e => {
     if (pocketDragIds.length) {
       e.preventDefault();
       const pendingPocketMove = !!pocketHoverTimer;
@@ -1839,7 +1847,30 @@ function escapeHTML(value) {
     const target = e.target.closest('.item');
     const dropTarget = (dragLight && dropMarkerTarget && dropMarkerTarget.isConnected) ? dropMarkerTarget : target;
     if (dropTarget && !draggedIds.includes(Number(dropTarget.dataset.id))) moveCardsToTarget(dropTarget, true);
-  });
+  };
+  list.addEventListener('drop', onListDrop);
+  function finishMainDrag() {
+    endLightDrag(); clearHover();
+    [...draggedNodesCache, dragOriginNode, hoverTargetEl].filter(Boolean).forEach(c => c.classList.remove('dragging', 'over'));
+    draggedIds = []; draggedNodesCache = []; dragOriginNode = null;
+  }
+  // Arrastre ligero desde el bolsillo: capa transparente + marcador (sin mover tarjetas mientras se arrastra)
+  const pocketCtl = {
+    over(e) {
+      if (!pocketDragIds.length) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      const t = findNearestCard(list, '.item', e.clientX, e.clientY);
+      if (!t) { hideDropMarker(); return; }
+      const r = t.getBoundingClientRect();
+      placeDropMarker(t, e.clientX > r.left + r.width / 2);
+    },
+    drop(e) {
+      if (!pocketDragIds.length) return;
+      hideDropMarker();
+      onListDrop(e);
+      endLightDrag();
+    }
+  };
 
   list.addEventListener('dragend', () => {
     lastDragEnd = Date.now();
@@ -1897,6 +1928,12 @@ function escapeHTML(value) {
     return chunks.reverse();
   }
 
+  // Vista corta de una parte: solo los 3 primeros personajes (al copiar va el comando completo).
+  function previewPart(t) {
+    const names = t.slice(4).split(' $');
+    return '$sm ' + names.slice(0, 3).join(' $') + (names.length > 3 ? ' …' : '');
+  }
+
   function updateExportPreview() {
     const box = document.getElementById('exportParts');
     if (!box) return;
@@ -1916,7 +1953,7 @@ function escapeHTML(value) {
           <div><strong>Parte ${i + 1} de ${total}</strong> <span>${total === 1 ? 'Pégala en Discord' : i === 0 ? 'Pégala primero' : i === total - 1 ? 'Pégala al final' : 'Pégalo despues'}</span></div>
           <div style="display:flex;align-items:center;gap:10px"><span>${t.length} / ${SM_LIMIT}</span><button class="btn small primary" data-part="${i}">Copiar</button></div>
         </div>
-        <textarea readonly>${escapeHTML(t)}</textarea>
+        <div class="part-preview">${escapeHTML(previewPart(t))}</div>
         <div class="bar"><i style="width:${Math.min(100, t.length / SM_LIMIT * 100)}%"></i></div>
       </div>`).join('');
   }
@@ -1925,7 +1962,7 @@ function escapeHTML(value) {
     const btn = e.target.closest('button[data-part]');
     if (!btn) return;
     copyText(exportParts[Number(btn.dataset.part)] || '');
-    const old = btn.textContent; btn.textContent = 'Copiado ✓';
+    const old = btn.textContent; btn.textContent = 'Copiado';
     setTimeout(() => { btn.textContent = old; }, 1500);
   });
 
@@ -2001,11 +2038,11 @@ function escapeHTML(value) {
     return `<article class="item mini ${tierOf(item)} rk-${rankTier(item)}${listId && lSel.has(listId + ':' + item.id) ? ' selected' : ''}${listId ? '' : ' io-off'}" draggable="true" data-id="${item.id}" data-src="${listId}">
       <div class="image-wrap">
         ${item.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(item.image)}" loading="lazy" decoding="async" data-image-fallback="hide">` : `<div class="image-placeholder">Sin imagen</div>`}
-        <div class="badges">${item.rank ? `<span class="badge rank" title="${escapeHTML(rankTitle(item))}">#${escapeHTML(item.rank)}${rankSparks(item)}</span>` : ''}${item.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(item.kakera))}</span>` : ''}</div>
+        <div class="badges">${item.rank ? `<span class="badge rank" title="${escapeHTML(rankTitle(item))}">#${escapeHTML(item.rank)}${rankSparks(item)}</span>` : ''}${item.kakera ? `<span class="badge kakera"><i class="ic ic-gem" aria-hidden="true"></i> ${escapeHTML(fmtNum(item.kakera))}</span>` : ''}</div>
         <div class="card-actions">
-          <button class="card-btn" data-act="copy" data-id="${item.id}" title="Copiar nombre">📋</button>
-          ${listId ? '' : `<button class="card-btn" data-act="add" data-id="${item.id}" title="Añadir a la lista elegida">➕</button>`}
-          ${listId ? `<button class="card-btn" data-act="remove" data-id="${item.id}" data-list="${listId}" title="Quitar de la lista">❌</button>` : ''}
+          <button class="card-btn" data-act="copy" data-id="${item.id}" title="Copiar nombre"><i class="ic ic-copy" aria-hidden="true"></i></button>
+          ${listId ? '' : `<button class="card-btn" data-act="add" data-id="${item.id}" title="Añadir a la lista elegida"><i class="ic ic-plus" aria-hidden="true"></i></button>`}
+          ${listId ? `<button class="card-btn" data-act="remove" data-id="${item.id}" data-list="${listId}" title="Quitar de la lista"><i class="ic ic-x" aria-hidden="true"></i></button>` : ''}
         </div>
         <div class="item-name" title="${escapeHTML(item.text)}">${escapeHTML(item.text) || 'Sin nombre'}</div>${item.series ? `<div class="mini-series" title="${escapeHTML(item.series)}">${escapeHTML(item.series)}</div>` : ''}${itemTagsHTML(item)}
       </div>${sparksHTML(item, true)}</article>`;
@@ -2145,8 +2182,8 @@ function escapeHTML(value) {
           <option value="manual" ${l.sort === 'manual' ? 'selected' : ''}>Orden manual</option>
           <option value="az" ${l.sort === 'az' ? 'selected' : ''}>Nombre: A–Z</option>
           <option value="za" ${l.sort === 'za' ? 'selected' : ''}>Nombre: Z–A</option>
-          <option value="kakera-desc" ${l.sort === 'kakera-desc' ? 'selected' : ''}>💎 Kakera ↓</option>
-          <option value="kakera-asc" ${l.sort === 'kakera-asc' ? 'selected' : ''}>💎 Kakera ↑</option>
+          <option value="kakera-desc" ${l.sort === 'kakera-desc' ? 'selected' : ''}>Kakera (mayor a menor)</option>
+          <option value="kakera-asc" ${l.sort === 'kakera-asc' ? 'selected' : ''}>Kakera (menor a mayor)</option>
           <option value="rank-asc" ${l.sort === 'rank-asc' ? 'selected' : ''}>Rank: mejor a peor</option>
           <option value="rank-desc" ${l.sort === 'rank-desc' ? 'selected' : ''}>Rank: peor a mejor</option>
           <option value="series-az" ${l.sort === 'series-az' ? 'selected' : ''}>Serie: A–Z</option>
@@ -2158,7 +2195,7 @@ function escapeHTML(value) {
         <button class="btn small" data-lact="copyall" data-list="${l.id}" title="Copia los nombres de toda la lista separados por ' $'">Copiar todos</button>
         <button class="btn small danger" data-lact="unsel" data-list="${l.id}" ${nsel ? '' : 'hidden'}>Quitar seleccionados (${nsel})</button>
         <button class="btn small" data-lact="random" data-list="${l.id}" title="Elige al azar un personaje que aún no está en esta lista">Personaje aleatorio</button>
-        <button class="btn small" data-lact="export" data-list="${l.id}" title="Exportar esta lista como PDF o imagen">🖼️ Exportar</button>
+        <button class="btn small" data-lact="export" data-list="${l.id}" title="Exportar esta lista como PDF o imagen"><i class="ic ic-export" aria-hidden="true"></i> Exportar</button>
         <button class="btn small" data-lact="rename" data-list="${l.id}">Renombrar</button>
         <button class="btn small danger" data-lact="delete" data-list="${l.id}">Eliminar lista</button>
       </div>`;
@@ -2490,6 +2527,7 @@ function escapeHTML(value) {
     e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', JSON.stringify(ids));
     startDragGhost(e, c);
+    setTimeout(() => { if (lDrag === drag) showDragOverlay(listCtl); }, 0);
   });
   viewLists.addEventListener('dragover', e => {
     const z = dropZone(e);
@@ -2534,6 +2572,7 @@ function escapeHTML(value) {
   });
   viewLists.addEventListener('dragend', () => {
     lastDragEnd = Date.now();
+    endLightDrag(); lPick = null;
     const cleanupNodes = new Set([...lDragCleanup, lHoverCard, lOverZone].filter(Boolean));
     lClearHover();
     const d = lDrag; lDrag = null;
@@ -2559,10 +2598,13 @@ function escapeHTML(value) {
     const z = dropZone(e);
     if (!lDrag || !z) return;
     e.preventDefault();
+    lDropAt(z, e.target.closest('.item.mini'));
+  });
+  function lDropAt(z, tgtCard) {
     const { ids, src, nodes } = lDrag;
     const same = z.classList.contains('dropzone') && Number(z.dataset.list) === src;
     if (same) {
-      const t = e.target.closest('.item.mini');
+      const t = tgtCard;
       if (t && z.contains(t) && !ids.includes(Number(t.dataset.id))) lMoveToTarget(z, t);
       return; // el orden se guarda en dragend
     }
@@ -2585,7 +2627,7 @@ function escapeHTML(value) {
       const dest = getList(z.dataset.list);
       if (!dest) return;
       dest.sort = 'manual';
-      const tgt = e.target.closest('.item.mini');
+      const tgt = tgtCard;
       const before = tgt && z.contains(tgt) ? Number(tgt.dataset.id) : null;
       if (s) {
         s.members = s.members.filter(m => !ids.includes(m));
@@ -2623,7 +2665,68 @@ function escapeHTML(value) {
     if (needsFullRender) renderLists();
     else refreshListSel(changedListIds);
     saveItems({ skipUI: true });
-  });
+  }
+  // Arrastre ligero en Listas: capa transparente + marcador; el movimiento real ocurre una sola vez al soltar
+  let lPick = null;
+  const lNearest = (cards, x, y, maxD) => {
+    let best = null, bd = Infinity, br = null;
+    for (const c of cards) {
+      if (c.hidden) continue;
+      const r = c.getBoundingClientRect();
+      const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
+      const d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = c; br = r; }
+    }
+    return best && bd <= maxD * maxD ? { el: best, r: br } : null;
+  };
+  function lZoneAt(x, y) {
+    for (const z of viewLists.querySelectorAll('.dropzone, #poolDrop')) {
+      const r = z.getBoundingClientRect();
+      if (r.width && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return z;
+    }
+    return null;
+  }
+  const listCtl = {
+    over(e) {
+      if (!lDrag) return;
+      const z = lZoneAt(e.clientX, e.clientY);
+      if (lOverZone && lOverZone !== z) { lOverZone.classList.remove('over'); lOverZone = null; }
+      lPick = null;
+      if (!z) { hideDropMarker(); return; }
+      const isPool = z.id === 'poolDrop';
+      if (isPool && !lDrag.src) { hideDropMarker(); return; } // soltar en Personajes lo que viene de Personajes: no hace nada
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      if (isPool) { if (lOverZone !== z) { z.classList.add('over'); lOverZone = z; } hideDropMarker(); return; } // el panel no ordena: sin barra
+      const same = z.classList.contains('dropzone') && Number(z.dataset.list) === lDrag.src;
+      const all = zoneCards(z);
+      const cards = all.filter(c => !lDrag.ids.includes(Number(c.dataset.id)));
+      const near = lNearest(same ? all : cards, e.clientX, e.clientY, same ? 1e6 : 160);
+      if (same) {
+        // sobre la propia tarjeta agarrada: se queda donde estaba
+        if (!near || lDrag.ids.includes(Number(near.el.dataset.id))) { hideDropMarker(); return; }
+        lPick = { z, card: near.el };
+        const first = lDrag.nodes[0];
+        placeDropMarker(near.el, !!(first && (first.compareDocumentPosition(near.el) & Node.DOCUMENT_POSITION_FOLLOWING)));
+        return;
+      }
+      if (lOverZone !== z) { z.classList.add('over'); lOverZone = z; }
+      if (!near) { hideDropMarker(); return; }
+      const after = e.clientX > near.r.left + near.r.width / 2;
+      lPick = { z, card: after ? (cards[cards.indexOf(near.el) + 1] || null) : near.el };
+      placeDropMarker(near.el, after);
+    },
+    drop(e) {
+      if (!lDrag) return;
+      const pick = lPick; lPick = null;
+      const z = pick ? pick.z : lZoneAt(e.clientX, e.clientY);
+      hideDropMarker();
+      if (lOverZone) { lOverZone.classList.remove('over'); lOverZone = null; }
+      if (!z) return;
+      e.preventDefault();
+      lDropAt(z, pick ? pick.card : null);
+      endLightDrag();
+    }
+  };
 
   // --- GUARDAR / CARGAR LISTAS (por nombre de personaje) ---
   document.getElementById('saveListsBtn').addEventListener('click', () => {
@@ -2690,21 +2793,21 @@ function escapeHTML(value) {
     if (!n) return '<span class="vchip">Esta lista está vacía; puedes añadir los personajes de la salida.</span>';
     const c = f => source.filter(i => i[f]).length;
     return [
-      ['🖼️', 'imagen', c('image')],
-      ['💎', 'kakera', c('kakera')],
+      ['<i class="ic ic-image" aria-hidden="true"></i>', 'imagen', c('image')],
+      ['<i class="ic ic-gem" aria-hidden="true"></i>', 'kakera', c('kakera')],
       ['', 'rank', c('rank')],
       ['', 'serie', c('series')]
-    ].map(([ico, what, have]) => `<span class="vchip ${have === n ? 'ok' : 'warn'}">${have === n ? '✓' : '⚠'} ${ico ? `${ico} ` : ''}${what} ${have}/${n}${have < n ? ` (faltan ${n - have})` : ''}</span>`).join('');
+    ].map(([ico, what, have]) => `<span class="vchip ${have === n ? 'ok' : 'warn'}">${have === n ? '<i class="ic ic-check" aria-hidden="true"></i>' : '<i class="ic ic-warn" aria-hidden="true"></i>'} ${ico ? `${ico} ` : ''}${what} ${have}/${n}${have < n ? ` (faltan ${n - have})` : ''}</span>`).join('');
   }
   function refreshCoverage() { document.getElementById('verifyCoverage').innerHTML = coverageHTML(); }
   function openVerify(source) {
     verifySource = source;
     document.getElementById('verifyTitle').textContent = source === 'wishlist' ? 'Verificar lista de deseados' : 'Verificar lista';
     document.getElementById('verifyHint').textContent = source === 'wishlist'
-      ? 'Pega la salida de $wlsii-a-kr o comandos $w para comparar faltantes, sobrantes y datos de la lista de deseados.'
+      ? 'Pega la salida de $wlsii-a-kr o comandos $wish para comparar faltantes, sobrantes y datos de la lista de deseados.'
       : 'Pega la salida de cualquiera de estos comandos (o varias juntas) y se compara con Principal: faltantes, sobrantes y datos distintos.';
     document.getElementById('verifyText').placeholder = source === 'wishlist'
-      ? 'Pega la salida de $wlsii-a-kr o comandos $w...'
+      ? 'Pega la salida de $wlsii-a-kr o comandos $wish...'
       : '#1,072 - Ghostface 268 ka - https://...\n#1,072 - Ghostface - Scream 268 ka\no $sm Personaje 1 $Personaje 2';
     document.getElementById('verifyResults').innerHTML = '';
     refreshCoverage();
@@ -2753,13 +2856,13 @@ function escapeHTML(value) {
     source.forEach(it => {
       const p = map.get(norm(it.text)); if (!p) return;
       const ch = [];
-      if (p.kakera && digitsOnly(p.kakera) !== digitsOnly(it.kakera)) ch.push({ f: 'kakera', t: `💎 ${it.kakera || '—'} → ${p.kakera}` });
+      if (p.kakera && digitsOnly(p.kakera) !== digitsOnly(it.kakera)) ch.push({ f: 'kakera', t: `Kakera ${it.kakera || '—'} → ${p.kakera}` });
       if (p.rank && digitsOnly(p.rank) !== digitsOnly(it.rank)) ch.push({ f: 'rank', t: `# ${it.rank || '—'} → ${p.rank}` });
       if (p.series && p.series !== it.series) ch.push({ f: 'series', t: `${it.series || '—'} → ${p.series}` });
       if (p.image) {
         const curImg = (it.image || '').trim(), newImg = p.image.trim();
-        if (!curImg) ch.push({ f: 'image', t: '🖼️ sin imagen → se completa' });
-        else if (curImg !== newImg) ch.push({ f: 'image', t: '🖼️ imagen distinta → se actualiza' });
+        if (!curImg) ch.push({ f: 'image', t: 'sin imagen → se completa' });
+        else if (curImg !== newImg) ch.push({ f: 'image', t: 'imagen distinta → se actualiza' });
       }
       if (ch.length) diffs.push({ it, p, ch });
     });
@@ -2769,14 +2872,14 @@ function escapeHTML(value) {
     const pastedKeys = order.filter(k => inPage.has(k));
 
     const box = document.getElementById('verifyResults');
-    const detected = `<div class="vstat vfull"><span class="vchip">Detectado: ${detectKind(st)}</span><span class="vchip">${st.lines} líneas</span><span class="vchip">💎 ${st.kakera}</span><span class="vchip">Rank: ${st.rank}</span><span class="vchip">Series: ${st.series}</span><span class="vchip">🖼️ ${st.image}</span></div>`;
+    const detected = `<div class="vstat vfull"><span class="vchip">Detectado: ${detectKind(st)}</span><span class="vchip">${st.lines} líneas</span><span class="vchip"><i class="ic ic-gem" aria-hidden="true"></i> ${st.kakera}</span><span class="vchip">Rank: ${st.rank}</span><span class="vchip">Series: ${st.series}</span><span class="vchip"><i class="ic ic-image" aria-hidden="true"></i> ${st.image}</span></div>`;
     const expect = { k: ['kakera', '$mmsii-k'], kr: ['rank', '$mmsii-kr'], series: ['series', '$mmsa+-k'] }[mode];
     const warn = expect && !st[expect[0]] ? `<div class="vwarn">No encontré ${expect[0] === 'rank' ? 'ranks (#)' : expect[0] === 'series' ? 'series' : 'kakera'} en lo que pegaste. ¿Seguro que es la salida de ${expect[1]}? Si tu formato es distinto, elige "Detectar automáticamente".</div>` : '';
 
     const allGood = !verifyMissing.length && !extra.length && !diffs.length;
     let html = detected + warn;
     if (allGood) {
-      html += `<div class="vok">✓ La página coincide con lo que pegaste (${pastedKeys.length} personajes)</div>`;
+      html += `<div class="vok"><i class="ic ic-check" aria-hidden="true"></i> La página coincide con lo que pegaste (${pastedKeys.length} personajes)</div>`;
     } else {
       html += `<div class="hint" style="margin-top:6px">Pegados: ${map.size} · Lista: ${source.length}</div>
       <div class="vcols">
@@ -2835,16 +2938,16 @@ function escapeHTML(value) {
   const KCUTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
   const tierOf = i => { const k = num(i.kakera); let t = 0; KCUTS.forEach((c, n) => { if (k >= c) t = n + 1; }); return t ? 'tier-' + t : ''; };
   const TIERS = [
-    { k: '', n: 'Sin brillo', c: '#6f6a8d', d: 'Menos de 100 💎' },
-    { k: 'tier-1', n: 'Ópalo', c: '#cfd8ff', d: '100 a 199 💎' },
-    { k: 'tier-2', n: 'Zafiro', c: '#6fe0ff', d: '200 a 299 💎' },
-    { k: 'tier-3', n: 'Esmeralda', c: '#5fe3a1', d: '300 a 399 💎' },
-    { k: 'tier-4', n: 'Amatista', c: '#b98cff', d: '400 a 499 💎' },
-    { k: 'tier-5', n: 'Peridoto', c: '#c6f56a', d: '500 a 599 💎' },
-    { k: 'tier-6', n: 'Cuarzo rosa', c: '#ff7ad9', d: '600 a 699 💎' },
-    { k: 'tier-7', n: 'Ámbar', c: '#ff9f43', d: '700 a 799 💎' },
-    { k: 'tier-8', n: 'Topacio', c: '#ffcb5c', d: '800 a 899 💎' },
-    { k: 'tier-9', n: 'Rubí', c: '#ff6b5c', d: '900 💎 o más' }
+    { k: '', n: 'Sin brillo', c: '#6f6a8d', d: 'Menos de 100 ka' },
+    { k: 'tier-1', n: 'Ópalo', c: '#cfd8ff', d: '100 a 199 ka' },
+    { k: 'tier-2', n: 'Zafiro', c: '#6fe0ff', d: '200 a 299 ka' },
+    { k: 'tier-3', n: 'Esmeralda', c: '#5fe3a1', d: '300 a 399 ka' },
+    { k: 'tier-4', n: 'Amatista', c: '#b98cff', d: '400 a 499 ka' },
+    { k: 'tier-5', n: 'Peridoto', c: '#c6f56a', d: '500 a 599 ka' },
+    { k: 'tier-6', n: 'Cuarzo rosa', c: '#ff7ad9', d: '600 a 699 ka' },
+    { k: 'tier-7', n: 'Ámbar', c: '#ff9f43', d: '700 a 799 ka' },
+    { k: 'tier-8', n: 'Topacio', c: '#ffcb5c', d: '800 a 899 ka' },
+    { k: 'tier-9', n: 'Rubí', c: '#ff6b5c', d: '900 ka o más' }
   ];
   const RANKS = [
     { k: 0, n: 'Sin rank', c: '#6f6a8d', d: 'Sin rank' },
@@ -2875,7 +2978,7 @@ function escapeHTML(value) {
         data-value="${escapeHTML(option.value)}" aria-selected="${option.selected}"
         ${option.disabled ? 'disabled' : ''}>
         <span class="search-meta"><b>${escapeHTML(option.textContent.trim())}</b></span>
-        <span class="search-pos">${option.selected ? '✓' : ''}</span>
+        <span class="search-pos">${option.selected ? '<i class="ic ic-check" aria-hidden="true"></i>' : ''}</span>
       </button>`).join('');
     enhanced.empty.hidden = select.options.length > 0;
   }
@@ -3278,8 +3381,8 @@ function escapeHTML(value) {
     const noImg = items.filter(i => !i.image).length, dups = dupIds().length;
     $('stats').innerHTML = [
       `<span class="chip">${items.length} ${items.length === 1 ? 'personaje' : 'personajes'}</span>`,
-      `<span class="chip">💎 ${tot.toLocaleString('es')} Kakera</span>`,
-      noImg ? `<span class="chip">🖼️ ${noImg} sin imagen</span>` : '',
+      `<span class="chip"><i class="ic ic-gem" aria-hidden="true"></i> ${tot.toLocaleString('es')} Kakera</span>`,
+      noImg ? `<span class="chip"><i class="ic ic-image" aria-hidden="true"></i> ${noImg} sin imagen</span>` : '',
       dups ? `<button class="chip" id="dupBtn" title="Selecciona las copias repetidas">${dups} repetidos · seleccionar</button>` : '',
     ].join('');
     try { renderTierBar(); } catch (e) {}
@@ -3335,7 +3438,7 @@ function escapeHTML(value) {
       return `<button class="tchip ${off ? 'off' : 'on'}${n ? '' : ' empty-tier'}" data-key="${pre}${t.k}" style="--tc:${t.c}" aria-pressed="${!off}" title="${t.d}">
         <span class="tsw ${group === 'k' ? 'gem' : 'dot2'}"></span>
         <span class="tx"><b>${t.n}</b><small>${t.d}</small></span>
-        <span class="tn">${n}</span><span class="tchk">✓</span></button>`;
+        <span class="tn">${n}</span><span class="tchk"><i class="ic ic-check" aria-hidden="true"></i></span></button>`;
     };
     const group = (title, hint, arr, pre, counts) => `<div class="fgroup">
       <div class="fgroup-head"><h3>${title}<small> · ${hint}</small></h3>
@@ -3345,7 +3448,7 @@ function escapeHTML(value) {
       <button class="fhead" id="tierToggle" aria-expanded="${tierOpen}">
         <span>Filtrar por brillo y rank</span>
         <span class="fsum" id="tierSum">${tierSummaryHTML()}</span>
-        <span class="chev">▾</span></button>
+        <span class="chev"><i class="ic ic-chevron" aria-hidden="true"></i></span></button>
       <div class="fbody" ${tierOpen ? '' : 'hidden'}>
         ${group('Brillo', 'según kakera', TIERS, 'k:', cnt.k)}
         ${group('Rank', 'según popularidad', RANKS, 'r:', cnt.r)}
@@ -3399,7 +3502,7 @@ function escapeHTML(value) {
     const q = normName(seriesQuery);
     const rows = all.filter(s => !q || normName(s.name).includes(q));
     const top = box.scrollTop;
-    box.innerHTML = rows.map(s => `<button class="srow${seriesSel.has(s.key) ? ' on' : ''}" data-skey="${escapeHTML(s.key)}" aria-pressed="${seriesSel.has(s.key)}"><span class="tchk">✓</span><span class="sn" title="${escapeHTML(s.name)}">${escapeHTML(s.name)}</span><span class="sc">${s.n}</span></button>`).join('')
+    box.innerHTML = rows.map(s => `<button class="srow${seriesSel.has(s.key) ? ' on' : ''}" data-skey="${escapeHTML(s.key)}" aria-pressed="${seriesSel.has(s.key)}"><span class="tchk"><i class="ic ic-check" aria-hidden="true"></i></span><span class="sn" title="${escapeHTML(s.name)}">${escapeHTML(s.name)}</span><span class="sc">${s.n}</span></button>`).join('')
       || '<div class="hint" style="padding:8px">No hay series que coincidan.</div>';
     box.scrollTop = top;
     const sum = $('seriesSum'); if (sum) sum.innerHTML = seriesSummary();
@@ -3411,7 +3514,7 @@ function escapeHTML(value) {
       <button class="fhead" id="seriesToggle" aria-expanded="${seriesOpen}">
         <span>Filtrar por serie</span>
         <span class="fsum" id="seriesSum">${seriesSummary()}</span>
-        <span class="chev">▾</span></button>
+        <span class="chev"><i class="ic ic-chevron" aria-hidden="true"></i></span></button>
       <div class="fbody" ${seriesOpen ? '' : 'hidden'}>
         <div class="fgroup-head" style="margin:0"><input type="search" class="sfind" id="seriesFind" placeholder="Buscar serie..." value="${escapeHTML(seriesQuery)}">
           <div class="fmini"><button class="fl" id="seriesClear" ${seriesSel.size ? '' : 'hidden'}>Limpiar</button></div></div>
@@ -3452,7 +3555,7 @@ function escapeHTML(value) {
     const tags = [...counts].sort((a, b) => a[0].localeCompare(b[0], 'es', { sensitivity: 'base' }));
     bar.innerHTML = `<div class="fpanel${tagOpen ? ' open' : ''}">
       <button class="fhead" type="button" data-tags-toggle aria-expanded="${tagOpen}">
-        <span>Filtrar por etiquetas</span><span class="fsum">${selectedTags.size ? `<b>${selectedTags.size}</b> seleccionada${selectedTags.size > 1 ? 's' : ''}` : 'Todas'}</span><span class="chev">▾</span>
+        <span>Filtrar por etiquetas</span><span class="fsum">${selectedTags.size ? `<b>${selectedTags.size}</b> seleccionada${selectedTags.size > 1 ? 's' : ''}` : 'Todas'}</span><span class="chev"><i class="ic ic-chevron" aria-hidden="true"></i></span>
       </button>
       <div class="fbody" ${tagOpen ? '' : 'hidden'}>
         <div class="fgroup-head"><h3>Etiquetas personalizadas</h3><div class="fmini"><button class="fl" type="button" data-tags-clear>Limpiar</button></div></div>
@@ -3541,9 +3644,9 @@ function escapeHTML(value) {
     const pl = orderPlan();
     $('orderApplyBtn').disabled = !pl.ordered.length;
     $('orderInfo').innerHTML = !pl.lines ? '' :
-      `<span class="vchip">✓ ${pl.ordered.length} coinciden</span>` +
-      (pl.missing.length ? `<span class="vchip" title="${escapeHTML(pl.missing.slice(0, 15).join(', '))}">⚠️ ${pl.missing.length} del texto no están en la página</span>` : '') +
-      (pl.rest.length ? `<span class="vchip">↘️ ${pl.rest.length} irán al final</span>` : '');
+      `<span class="vchip"><i class="ic ic-check" aria-hidden="true"></i> ${pl.ordered.length} coinciden</span>` +
+      (pl.missing.length ? `<span class="vchip" title="${escapeHTML(pl.missing.slice(0, 15).join(', '))}"><i class="ic ic-warn" aria-hidden="true"></i> ${pl.missing.length} del texto no están en la página</span>` : '') +
+      (pl.rest.length ? `<span class="vchip"><i class="ic ic-down-right" aria-hidden="true"></i> ${pl.rest.length} irán al final</span>` : '');
   }
   $('orderBtn').addEventListener('click', () => { $('orderBackdrop').classList.add('open'); renderOrderInfo(); });
   $('orderText').addEventListener('input', renderOrderInfo);
@@ -3573,8 +3676,6 @@ function escapeHTML(value) {
     items = top ? [...sel, ...rest] : [...rest, ...sel];
     render();
   };
-  $('selTopBtn').addEventListener('click', () => moveSel(true));
-  $('selBottomBtn').addEventListener('click', () => moveSel(false));
 
   let spotSrc = null;
   // Personajes disponibles para una lista: todos los que todavía no están en ella
@@ -3597,7 +3698,7 @@ function escapeHTML(value) {
     let it; do { it = arr[Math.floor(Math.random() * arr.length)]; } while (arr.length > 1 && it.id === spotId);
     spotId = it.id;
     $('spotCard').innerHTML = `${it.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" alt="">` : ''}<h3>${escapeHTML(it.text)}</h3>
-      <div class="hint">${it.rank ? '#' + escapeHTML(it.rank) + ' · ' + escapeHTML(rankTitle(it)) + '  ' : ''}${it.kakera ? '💎 ' + escapeHTML(fmtNum(it.kakera)) : ''}${it.series ? '<br>' + escapeHTML(it.series) : ''}</div>`;
+      <div class="hint">${it.rank ? '#' + escapeHTML(it.rank) + ' · ' + escapeHTML(rankTitle(it)) + '  ' : ''}${it.kakera ? '<i class="ic ic-gem" aria-hidden="true"></i> ' + escapeHTML(fmtNum(it.kakera)) : ''}${it.series ? '<br>' + escapeHTML(it.series) : ''}</div>`;
     updateSpotAdd();
     $('spotBackdrop').classList.add('open');
   }
@@ -3613,14 +3714,18 @@ function escapeHTML(value) {
   $('spotBackdrop').addEventListener('click', e => { if (e.target.id === 'spotBackdrop') e.target.classList.remove('open'); });
 
   const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-  const setSize = v => { $('list').style.setProperty('--cw', v + 'px'); $('sizeRange').value = v; $('sizeRange').style.setProperty('--pct', ((v - 100) / 160 * 100) + '%'); syncCompactCardEffects(); };
-  $('sizeRange').addEventListener('input', e => { setSize(e.target.value); store.set('mudae-size', e.target.value); });
+  function isMobSize() { return matchMedia('(max-width:700px)').matches; }
+  if (isMobSize()) { ['sizeRange', 'wishSizeRange'].forEach(id => { const r = $(id); r.min = 1; r.max = 5; r.step = 1; }); }
+  const setSize = v => {
+    if (isMobSize()) { v = Math.min(5, Math.max(1, Math.round(Number(v)) || 5)); $('list').style.setProperty('--cols', 8 - v); $('sizeRange').value = v; $('sizeRange').style.setProperty('--pct', ((v - 1) / 4 * 100) + '%'); syncCompactCardEffects(); return; }
+ $('list').style.setProperty('--cw', v + 'px'); $('sizeRange').value = v; $('sizeRange').style.setProperty('--pct', ((v - Number($('sizeRange').min)) / (Number($('sizeRange').max) - Number($('sizeRange').min)) * 100) + '%'); syncCompactCardEffects(); };
+  $('sizeRange').addEventListener('input', e => { setSize(e.target.value); store.set(isMobSize() ? 'mudae-size-m' : 'mudae-size', e.target.value); });
   const setAccent = (a, i) => { document.documentElement.style.setProperty('--accent', a); document.documentElement.style.setProperty('--accent-ink', i); };
   $('dots').addEventListener('click', e => {
     const d = e.target.closest('.dot'); if (!d) return;
     setAccent(d.dataset.a, d.dataset.i); store.set('mudae-accent', d.dataset.a + '|' + d.dataset.i);
   });
-  setSize(store.get('mudae-size') || $('sizeRange').value);
+  setSize(store.get(isMobSize() ? 'mudae-size-m' : 'mudae-size') || (isMobSize() ? 5 : $('sizeRange').value));
   if (store.get('mudae-accent')) setAccent(...store.get('mudae-accent').split('|'));
 
   // --- CONFIGURACIÓN: tema, color de acento y efectos ---
@@ -3746,8 +3851,7 @@ function escapeHTML(value) {
   // --- BARRA DE SELECCIÓN (celular/tablet) ---
   $('selBar').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.id === 'selClearBtn') { items.forEach(i => { i.selected = false; }); render(); }
-    else if (b.dataset.sb) $(b.dataset.sb).click();
+    if (b.dataset.sb) $(b.dataset.sb).click();
   });
 
   // --- ARRASTRE TÁCTIL (mantener presionado) ---
@@ -4237,7 +4341,9 @@ function escapeHTML(value) {
   searchModeSeg.addEventListener('click', e => {
     const b = e.target.closest('button[data-smode]');
     if (!b) return;
-    searchFilterMode = b.dataset.smode === 'filter';
+    // En celular se ve un solo botón: tocarlo alterna entre Ubicar y Filtrar.
+    const toggle = b.classList.contains('active') && matchMedia('(max-width:700px)').matches;
+    searchFilterMode = toggle ? !searchFilterMode : b.dataset.smode === 'filter';
     syncSearchModeUI();
     applyFilter();
     renderSearchDropdown();
@@ -4266,7 +4372,7 @@ function escapeHTML(value) {
         ${it.image ? `<img class="search-thumb" referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" alt="">` : `        <span class="search-thumb empty-th">—</span>`}
         <span class="search-meta">
           <b>${escapeHTML(it.text || 'Sin nombre')}</b>
-          <small>${it.series ? escapeHTML(it.series) : 'Sin serie'}${it.kakera ? ' · 💎 ' + escapeHTML(fmtNum(it.kakera)) : ''}${it.rank ? ' · #' + escapeHTML(it.rank) : ''}</small>
+          <small>${it.series ? escapeHTML(it.series) : 'Sin serie'}${it.kakera ? ' · <i class="ic ic-gem" aria-hidden="true"></i> ' + escapeHTML(fmtNum(it.kakera)) : ''}${it.rank ? ' · #' + escapeHTML(it.rank) : ''}</small>
         </span>
         <span class="search-pos">#${pos}</span>
       </button>`).join('');
@@ -4352,7 +4458,7 @@ function escapeHTML(value) {
     store.set('mudae-pocket-collapsed', pocketCollapsed ? '1' : '0');
   }
   function syncPocketVisibility() {
-    pocketWrap.hidden = activeTab !== 'main';
+    pocketWrap.hidden = activeTab !== 'main' && activeTab !== 'lists';
   }
   function addToPocket(ids) {
     const pocketIds = new Set(pocket);
@@ -4367,6 +4473,8 @@ function escapeHTML(value) {
     pocket = pocket.filter(id => !!getItem(id));
     $('pocketCount').textContent = pocket.length;
     $('pocketTabCount').textContent = pocket.length;
+    const pn = pocket.length;
+    pocketWrap.dataset.n = pn > 36 ? 'xl' : pn > 15 ? 'l' : pn > 6 ? 'm' : 's';
     if (!pocket.length) {
       pocketGrid.classList.add('empty-pk');
       pocketGrid.querySelectorAll('.pocket-card').forEach(card => card.remove());
@@ -4399,9 +4507,9 @@ function escapeHTML(value) {
           ${it.image ? `<img referrerpolicy="no-referrer" src="${escapeHTML(it.image)}" decoding="async" data-image-fallback="hide">` : `<div class="image-placeholder pocket-placeholder-copy">Sin img</div>`}
           <div class="badges">
             ${it.rank ? `<span class="badge rank">#${escapeHTML(it.rank)}</span>` : ''}
-            ${it.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(it.kakera))}</span>` : ''}
+            ${it.kakera ? `<span class="badge kakera"><i class="ic ic-gem" aria-hidden="true"></i> ${escapeHTML(fmtNum(it.kakera))}</span>` : ''}
           </div>
-          <button type="button" class="pocket-rm" data-pk-rm="${it.id}" title="Sacar del bolsillo">✕</button>
+          <button type="button" class="pocket-rm" data-pk-rm="${it.id}" title="Sacar del bolsillo"><i class="ic ic-x" aria-hidden="true"></i></button>
           <div class="item-name">${escapeHTML(it.text || 'Sin nombre')}</div>
           ${itemTagsHTML(it)}
         </div>
@@ -4420,6 +4528,10 @@ function escapeHTML(value) {
     }
   }
 
+  let pocketBig = store.get('mudae-pocket-big') === '1';
+  function syncPocketBig() { pocketWrap.classList.toggle('big', pocketBig); store.set('mudae-pocket-big', pocketBig ? '1' : '0'); }
+  syncPocketBig();
+  $('pocketExpandBtn').addEventListener('click', () => { pocketBig = !pocketBig; syncPocketBig(); });
   $('pocketHideBtn').addEventListener('click', () => { pocketCollapsed = true; syncPocketCollapsed(); });
   pocketOpenTab.addEventListener('click', () => { pocketCollapsed = false; syncPocketCollapsed(); });
   $('pocketClearBtn').addEventListener('click', () => {
@@ -4456,12 +4568,24 @@ function escapeHTML(value) {
     const card = e.target.closest('.pocket-card');
     if (!card) return;
     const id = Number(card.dataset.pocketId);
+    if (activeTab === 'lists') {
+      // En Listas, soltar una card del bolsillo en una lista la AÑADE (sigue en el bolsillo)
+      lDrag = { ids: [id], src: 0, nodes: [], fromPocket: true };
+      e.dataTransfer.effectAllowed = 'copyMove';
+      e.dataTransfer.setData('text/plain', JSON.stringify([id]));
+      startDragGhost(e, card);
+      setTimeout(() => { if (lDrag && lDrag.fromPocket) showDragOverlay(listCtl); }, 0);
+      return;
+    }
     pocketDragIds = [id];
     e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', JSON.stringify(pocketDragIds));
     startDragGhost(e, card);
+    setTimeout(() => { if (pocketDragIds.length) showDragOverlay(pocketCtl); }, 0);
   });
   pocketGrid.addEventListener('dragend', () => {
+    endLightDrag();
+    if (lDrag && lDrag.fromPocket) { lDrag = null; lPick = null; if (lOverZone) { lOverZone.classList.remove('over'); lOverZone = null; } }
     pocketDragIds = [];
     removePocketPh(true);
     list.querySelectorAll('.item.over').forEach(c => c.classList.remove('over'));
@@ -4470,6 +4594,7 @@ function escapeHTML(value) {
   // Arrastrar HACIA el bolsillo (panel abierto o pestaña lateral oculta)
   function getIncomingDragIds() {
     if (pocketDragIds.length) return [];
+    if (lDrag && lDrag.ids && lDrag.ids.length) return lDrag.fromPocket ? [] : lDrag.ids.slice();
     if (draggedIds && draggedIds.length) {
       if (groupMode) {
         return draggedIds.flatMap(id => {
@@ -4488,7 +4613,7 @@ function escapeHTML(value) {
       if (!incoming.length) return;
       e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move';
       el.classList.add('over');
-      if (autoExpand && pocketCollapsed && !pocketAutoOpenTimer) {
+      if (autoExpand && pocketCollapsed && !pocketAutoOpenTimer && !noAutoOpen()) {
         pocketAutoOpenTimer = setTimeout(() => { pocketAutoOpenTimer = null; pocketCollapsed = false; syncPocketCollapsed(); }, 280);
       }
     });
@@ -4511,6 +4636,49 @@ function escapeHTML(value) {
   }
   wirePocketDropTarget(pocketPanel, false);
   wirePocketDropTarget(pocketOpenTab, true);
+  // Zona de soltado por coordenadas: funciona con el bolsillo abierto o cerrado, sin depender de qué elemento quede debajo
+  // En móvil/táctil el bolsillo cerrado NO se abre al pasar una card por encima (aun así se puede soltar dentro)
+  const noAutoOpen = () => matchMedia('(max-width:700px), (pointer:coarse)').matches;
+  let pocketOverEl = null;
+  function clearPocketZone() {
+    clearTimeout(pocketAutoOpenTimer); pocketAutoOpenTimer = null;
+    if (pocketOverEl) { pocketOverEl.classList.remove('over'); pocketOverEl = null; }
+  }
+  function pocketZoneEl(x, y) {
+    if (pocketWrap.hidden) return null;
+    if (pocketCollapsed) {
+      const r = pocketOpenTab.getBoundingClientRect();
+      return (x <= r.right + 56 && y >= r.top - 44 && y <= r.bottom + 44) ? pocketOpenTab : null;
+    }
+    const r = pocketPanel.getBoundingClientRect();
+    return (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) ? pocketPanel : null;
+  }
+  document.addEventListener('dragover', e => {
+    if (pocketDragIds.length || !getIncomingDragIds().length) return;
+    const el = pocketZoneEl(e.clientX, e.clientY);
+    if (!el) { clearPocketZone(); return; }
+    e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move';
+    hideDropMarker();
+    if (pocketOverEl !== el) { clearPocketZone(); pocketOverEl = el; el.classList.add('over'); }
+    if (pocketCollapsed && !pocketAutoOpenTimer && !noAutoOpen()) pocketAutoOpenTimer = setTimeout(() => { pocketAutoOpenTimer = null; pocketCollapsed = false; syncPocketCollapsed(); }, 450);
+  }, true);
+  document.addEventListener('drop', e => {
+    if (pocketDragIds.length) return;
+    const incoming = getIncomingDragIds();
+    if (!incoming.length || !pocketZoneEl(e.clientX, e.clientY)) return;
+    e.preventDefault(); e.stopPropagation();
+    clearPocketZone();
+    finishMainDrag();
+    if (lDrag) {
+      lDragCleanup.forEach(n => n.classList.remove('dragging', 'over')); lDragCleanup.clear();
+      lClearHover(); lPick = null;
+      if (lOverZone) { lOverZone.classList.remove('over'); lOverZone = null; }
+      lDrag = null;
+    }
+    droppedInPocket = true;
+    addToPocket(incoming);
+  }, true);
+  document.addEventListener('dragend', clearPocketZone, true);
   syncPocketCollapsed();
   syncPocketVisibility();
 
@@ -4561,15 +4729,15 @@ function escapeHTML(value) {
                <div class="image-placeholder" hidden>Imagen rota</div>`
             : `<div class="image-placeholder">Sin imagen</div>`}
           <div class="badges">
-            ${w.starwish ? `<span class="badge starwish" title="Starwish ($sw)">⭐ Starwish</span>` : ''}
+            ${w.starwish ? `<span class="badge starwish" title="Starwish ($sw)"><i class="ic ic-star" aria-hidden="true"></i> Starwish</span>` : ''}
             ${w.rank ? `<span class="badge rank" title="${escapeHTML(rankTitle(w))}">#${escapeHTML(w.rank)}${rankSparks(w)}</span>` : ''}
-            ${w.kakera ? `<span class="badge kakera">💎 ${escapeHTML(fmtNum(w.kakera))}</span>` : ''}
+            ${w.kakera ? `<span class="badge kakera"><i class="ic ic-gem" aria-hidden="true"></i> ${escapeHTML(fmtNum(w.kakera))}</span>` : ''}
           </div>
           <div class="card-actions">
-            <button class="card-btn" data-wact="claim" data-wid="${w.id}" title="¡Obtenido! Pasar a Principal">🎉</button>
-            <button class="card-btn" data-wact="copy" data-wid="${w.id}" title="Copiar comando $w">📋</button>
-            <button class="card-btn" data-wact="edit" data-wid="${w.id}" title="Editar">✏️</button>
-            <button class="card-btn" data-wact="del" data-wid="${w.id}" title="Quitar de deseados">❌️</button>
+            <button class="card-btn" data-wact="claim" data-wid="${w.id}" title="¡Obtenido! Pasar a Principal"><i class="ic ic-claim" aria-hidden="true"></i></button>
+            <button class="card-btn" data-wact="copy" data-wid="${w.id}" title="Copiar comando $wish"><i class="ic ic-copy" aria-hidden="true"></i></button>
+            <button class="card-btn" data-wact="edit" data-wid="${w.id}" title="Editar"><i class="ic ic-edit" aria-hidden="true"></i></button>
+            <button class="card-btn" data-wact="del" data-wid="${w.id}" title="Quitar de deseados"><i class="ic ic-x" aria-hidden="true"></i></button>
           </div>
           <div class="item-name" title="${escapeHTML(w.text)}">${escapeHTML(w.text) || 'Sin nombre'}${w.series ? `<span class="ser" title="${escapeHTML(w.series)}">${escapeHTML(w.series)}</span>` : ''}</div>
               ${itemTagsHTML(w)}
@@ -4588,7 +4756,7 @@ function escapeHTML(value) {
     const arr = filteredWishlist();
     const totKa = arr.reduce((a, w) => a + num(w.kakera), 0);
     const totSw = wishlist.filter(w => w.starwish).length;
-    $('wishStats').innerHTML = `<span class="chip">${arr.length} ${arr.length === 1 ? 'deseado' : 'deseados'}</span>${totSw ? `<span class="chip">⭐ ${totSw} Starwish</span>` : ''}<span class="chip">💎 ${totKa.toLocaleString('es')} ka</span>`;
+    $('wishStats').innerHTML = `<span class="chip">${arr.length} ${arr.length === 1 ? 'deseado' : 'deseados'}</span>${totSw ? `<span class="chip"><i class="ic ic-star" aria-hidden="true"></i> ${totSw} Starwish</span>` : ''}<span class="chip"><i class="ic ic-gem" aria-hidden="true"></i> ${totKa.toLocaleString('es')} ka</span>`;
 
     if (!arr.length) {
       wishGrid.innerHTML = '<div class="empty"><strong>Sin personajes deseados aquí</strong>Importa el resultado de $wlsii-a-kr o añade personajes manualmente desde el panel izquierdo.</div>';
@@ -4668,16 +4836,16 @@ function escapeHTML(value) {
     const input = $('wishSizeRange');
     input.value = v;
     const size = Number(input.value), min = Number(input.min), max = Number(input.max);
-    wishGrid.style.setProperty('--wcw', size + 'px');
+    if (isMobSize()) wishGrid.style.setProperty('--wcols', 8 - Math.min(5, Math.max(1, size))); else wishGrid.style.setProperty('--wcw', size + 'px');
     input.style.setProperty('--pct', ((size - min) / (max - min) * 100) + '%');
   };
-  $('wishSizeRange').addEventListener('input', e => { setWishSize(e.target.value); store.set('mudae-wish-size', e.target.value); });
-  setWishSize(store.get('mudae-wish-size') || $('wishSizeRange').value);
+  $('wishSizeRange').addEventListener('input', e => { setWishSize(e.target.value); store.set(isMobSize() ? 'mudae-wish-size-m' : 'mudae-wish-size', e.target.value); });
+  setWishSize(store.get(isMobSize() ? 'mudae-wish-size-m' : 'mudae-wish-size') || (isMobSize() ? 5 : $('wishSizeRange').value));
 
   $('wishCopyCmdBtn').addEventListener('click', () => {
     const arr = filteredWishlist().map(w => w.text.trim()).filter(Boolean);
     if (!arr.length) return toast('No hay personajes deseados para copiar.');
-    copyText('$w ' + arr.join(' $'));
+    copyText('$wish ' + arr.join(' $'));
   });
   $('wishClearBtn').addEventListener('click', () => {
     if (!wishlist.length) return toast('La lista de deseados ya está vacía.');
@@ -4697,7 +4865,7 @@ function escapeHTML(value) {
     if (!w) return;
     const act = btn.dataset.wact;
     if (act === 'edit') { openWishEditModal(id); }
-    else if (act === 'copy') { copyText('$w ' + w.text); }
+    else if (act === 'copy') { copyText('$wish ' + w.text); }
     else if (act === 'del') {
       if (ask(`¿Quitar "${w.text}" de deseados?`)) {
         wishlist = wishlist.filter(x => x.id !== id);
@@ -4770,6 +4938,7 @@ function escapeHTML(value) {
     wishDragNode = card;
     $('wishSort').value = 'manual';
     setTimeout(() => { if (wishDragId !== null) card.classList.add('dragging'); }, 0);
+    setTimeout(() => { if (wishDragId !== null) showDragOverlay(wishCtl); }, 0);
     e.dataTransfer.effectAllowed = 'copyMove';
     e.dataTransfer.setData('text/plain', String(wishDragId));
     startDragGhost(e, card);
@@ -4809,7 +4978,26 @@ function escapeHTML(value) {
       moveWishCardToTarget(target);
     }
   });
+  let wishPick = null;
+  const wishCtl = {
+    over(e) {
+      if (wishDragId === null) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      const t = findNearestCard(wishGrid, '.item[data-wid]', e.clientX, e.clientY);
+      if (!t || Number(t.dataset.wid) === wishDragId) { wishPick = null; hideDropMarker(); return; }
+      wishPick = t;
+      placeDropMarker(t, !!(wishDragNode && (wishDragNode.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    },
+    drop(e) {
+      if (wishDragId === null) return;
+      e.preventDefault();
+      const t = wishPick; wishPick = null; hideDropMarker();
+      endLightDrag();
+      if (t && t.isConnected && Number(t.dataset.wid) !== wishDragId) { clearWishHover(); lastWishMoveTime = 0; moveWishCardToTarget(t); }
+    }
+  };
   wishGrid.addEventListener('dragend', () => {
+    endLightDrag();
     if (wishDragId === null) return;
     lastDragEnd = Date.now();
     clearWishHover();
@@ -4860,16 +5048,20 @@ function escapeHTML(value) {
       const nChars = st && Array.isArray(st.items) ? st.items.length : 0;
       const nLists = st && Array.isArray(st.lists) ? st.lists.length : 0;
       const nWish = st && Array.isArray(st.wishlist) ? st.wishlist.length : 0;
+      const grip = profilesMeta.profiles.length > 1
+        ? `<button type="button" class="profile-grip" aria-label="Arrastrar para ordenar el perfil ${escapeHTML(p.name)}" title="Arrastra para ordenar (o usa ↑ ↓)"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="3.5" r="1.4"/><circle cx="10.5" cy="3.5" r="1.4"/><circle cx="5.5" cy="8" r="1.4"/><circle cx="10.5" cy="8" r="1.4"/><circle cx="5.5" cy="12.5" r="1.4"/><circle cx="10.5" cy="12.5" r="1.4"/></svg></button>`
+        : '';
       return `<div class="profile-row${isAct ? ' active' : ''}" data-pid="${escapeHTML(p.id)}">
+        ${grip}
         <div class="profile-info">
           <b>${escapeHTML(p.name)}${isAct ? ' (Activo)' : ''}</b>
           <small>${nChars} ${nChars === 1 ? 'personaje' : 'personajes'} · ${nLists} ${nLists === 1 ? 'lista' : 'listas'} · ${nWish} ${nWish === 1 ? 'deseado' : 'deseados'}</small>
         </div>
         <div class="profile-btns">
           ${isAct ? '' : `<button type="button" class="btn small primary" data-pact="switch">Usar</button>`}
-          <button type="button" class="btn small" data-pact="dup" title="Duplicar perfil">📋</button>
-          <button type="button" class="btn small" data-pact="rename" title="Renombrar">✏️</button>
-          ${profilesMeta.profiles.length > 1 ? `<button type="button" class="btn small danger" data-pact="del" title="Eliminar perfil">🗑️</button>` : ''}
+          <button type="button" class="btn small" data-pact="dup" title="Duplicar perfil"><i class="ic ic-copy" aria-hidden="true"></i></button>
+          <button type="button" class="btn small" data-pact="rename" title="Renombrar"><i class="ic ic-edit" aria-hidden="true"></i></button>
+          ${profilesMeta.profiles.length > 1 ? `<button type="button" class="btn small danger" data-pact="del" title="Eliminar perfil"><i class="ic ic-trash" aria-hidden="true"></i></button>` : ''}
         </div>
       </div>`;
     }));
@@ -4963,6 +5155,83 @@ function escapeHTML(value) {
     }
   });
 
+  // Ordenar perfiles arrastrando (mouse, táctil y teclado)
+  (function initProfileSort() {
+    const box = $('profileList');
+    let drag = null;
+
+    function commitOrder() {
+      const byId = new Map(profilesMeta.profiles.map(p => [p.id, p]));
+      const next = [...box.querySelectorAll('.profile-row')].map(r => byId.get(r.dataset.pid)).filter(Boolean);
+      if (next.length !== profilesMeta.profiles.length) return;
+      if (!next.some((p, i) => p !== profilesMeta.profiles[i])) return;
+      profilesMeta.profiles = next;
+      saveProfilesMeta();
+      renderProfileSelect();
+    }
+
+    function moveRow(y) {
+      const row = drag.row;
+      let prev = row.previousElementSibling;
+      while (prev) {
+        const r = prev.getBoundingClientRect();
+        if (y < r.top + r.height / 2) { box.insertBefore(row, prev); prev = row.previousElementSibling; } else break;
+      }
+      let next = row.nextElementSibling;
+      while (next) {
+        const r = next.getBoundingClientRect();
+        if (y > r.top + r.height / 2) { box.insertBefore(row, next.nextElementSibling); next = row.nextElementSibling; } else break;
+      }
+    }
+
+    function loop() {
+      if (!drag) return;
+      const r = box.getBoundingClientRect();
+      if (drag.y < r.top + 28) box.scrollTop -= 8;
+      else if (drag.y > r.bottom - 28) box.scrollTop += 8;
+      moveRow(drag.y);
+      drag.raf = requestAnimationFrame(loop);
+    }
+
+    function endDrag() {
+      if (!drag) return;
+      cancelAnimationFrame(drag.raf);
+      drag.row.classList.remove('dragging');
+      box.classList.remove('sorting');
+      drag = null;
+      commitOrder();
+    }
+
+    box.addEventListener('pointerdown', e => {
+      const grip = e.target.closest('.profile-grip');
+      if (!grip || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      const row = grip.closest('.profile-row');
+      if (!row) return;
+      e.preventDefault();
+      drag = { row, grip, y: e.clientY, raf: 0 };
+      row.classList.add('dragging');
+      box.classList.add('sorting');
+      try { grip.setPointerCapture(e.pointerId); } catch (_) {}
+      drag.raf = requestAnimationFrame(loop);
+    });
+    box.addEventListener('pointermove', e => { if (drag) drag.y = e.clientY; });
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+    box.addEventListener('lostpointercapture', endDrag);
+
+    box.addEventListener('keydown', e => {
+      const grip = e.target.closest('.profile-grip');
+      if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      const row = grip.closest('.profile-row');
+      if (e.key === 'ArrowUp' && row.previousElementSibling) box.insertBefore(row, row.previousElementSibling);
+      else if (e.key === 'ArrowDown' && row.nextElementSibling) box.insertBefore(row.nextElementSibling, row);
+      else return;
+      grip.focus();
+      commitOrder();
+    });
+  })();
+
   // Inicializar
   (async () => {
     enhanceSortSelects();
@@ -4971,4 +5240,99 @@ function escapeHTML(value) {
     render();
     renderPocket();
   })();
+})();
+
+;document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mobtoggle]');
+  if (!b) return;
+  const k = b.dataset.mobtoggle, on = document.body.classList.toggle('mob-' + k);
+  document.querySelectorAll('[data-mobtoggle="' + k + '"]').forEach(x => x.setAttribute('aria-pressed', String(on)));
+});
+
+;(() => {
+  const $ = id => document.getElementById(id);
+  const mob = () => matchMedia('(max-width:700px)').matches;
+  // Listas (móvil): tocar el título despliega sus acciones y la deja como destino del ➕
+  document.addEventListener('click', e => {
+    const h = e.target.closest('#viewLists .lhead h3');
+    if (!h || !mob()) return;
+    const card = h.closest('.lcard');
+    if (!card) return;
+    if (card.classList.toggle('acts-open')) {
+      const t = $('targetList');
+      if (t && [...t.options].some(o => o.value === card.dataset.list)) t.value = card.dataset.list;
+    }
+  });
+  // Ventana emergente «Nueva lista»
+  const bd = $('newListBackdrop'), inp = $('newListNameM');
+  if (!bd) return;
+  const close = () => bd.classList.remove('open');
+  $('newListOpenBtn').addEventListener('click', () => { inp.value = ''; bd.classList.add('open'); setTimeout(() => inp.focus(), 50); });
+  $('nlCancel').addEventListener('click', close);
+  bd.addEventListener('click', e => { if (e.target === bd) close(); });
+  const create = () => { $('newListName').value = inp.value; $('newListBtn').click(); close(); };
+  $('nlCreate').addEventListener('click', create);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') create(); });
+  $('nlSave').addEventListener('click', () => { close(); $('saveListsBtn').click(); });
+  $('nlLoad').addEventListener('click', () => { close(); $('loadListsBtn').click(); });
+})();
+
+
+
+;(() => {
+  const $ = id => document.getElementById(id);
+  const pool = $('poolDrop'), btn = $('poolToggleBtn'), tag = $('poolViewing'), box = $('listsBox');
+  if (!pool || !btn) return;
+  const KEY = 'mudae-pool-closed';
+  const mob = () => matchMedia('(max-width:700px)').matches;
+  // La lista «a la vista» es la primera que asoma bajo el panel; también es el destino del ➕.
+  function update() {
+    if (!mob() || $('viewLists').hidden || pool.classList.contains('closed')) { tag.hidden = true; return; }
+    tag.hidden = false;
+    const cards = [...box.querySelectorAll('.lcard')];
+    if (!cards.length) { tag.hidden = true; return; }
+    const edge = pool.getBoundingClientRect().bottom + 40;
+    const card = cards.find(c => c.getBoundingClientRect().bottom > edge) || cards[cards.length - 1];
+    const h = card.querySelector('.lhead h3');
+    const name = h && h.firstChild ? h.firstChild.textContent.trim() : '';
+    const text = 'Viendo: ' + name;
+    if (tag.textContent !== text) tag.textContent = text;
+    const t = $('targetList');
+    if (t && t.value !== card.dataset.list && [...t.options].some(o => o.value === card.dataset.list)) t.value = card.dataset.list;
+  }
+  let queued = false;
+  const later = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; update(); }); };
+  function setClosed(on) {
+    pool.classList.toggle('closed', on);
+    btn.setAttribute('aria-expanded', String(!on));
+    try { localStorage.setItem(KEY, on ? '1' : ''); } catch (e) {}
+    later();
+  }
+  btn.addEventListener('click', () => setClosed(!pool.classList.contains('closed')));
+  window.addEventListener('scroll', later, { passive: true });
+  window.addEventListener('resize', later);
+  document.addEventListener('click', later);
+  new MutationObserver(later).observe(box, { childList: true, subtree: true });
+  let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  setClosed(saved);
+})();
+
+;document.getElementById('settingsXBtn').addEventListener('click', () => document.getElementById('settingsCloseBtn').click());
+
+// Al sacar algo del bolsillo, el panel se aparta para dejar ver dónde se va a soltar.
+;(() => {
+  const wrap = document.getElementById('pocketWrap'), panel = document.getElementById('pocketPanel'), grid = document.getElementById('pocketGrid');
+  let fromPocket = false;
+  const end = () => { fromPocket = false; document.body.classList.remove('pk-out', 'pk-inside'); };
+  grid.addEventListener('dragstart', e => { if (e.target.closest('.pocket-card')) fromPocket = true; });
+  document.addEventListener('dragover', e => {
+    if (document.body.classList.contains('pk-out')) return;
+    const r = panel.getBoundingClientRect();
+    const inside = !wrap.classList.contains('collapsed') && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    document.body.classList.toggle('pk-inside', inside);
+    if (fromPocket && !inside) document.body.classList.add('pk-out');
+  }, true);
+  document.addEventListener('dragend', end, true);
+  document.addEventListener('drop', () => setTimeout(end, 0), true);
+  grid.addEventListener('dragend', end);
 })();

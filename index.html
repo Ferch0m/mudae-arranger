@@ -24,16 +24,17 @@
     </div>
   </header>
 
-  <nav class="tabs"><button class="tab active" data-tab="main">Principal</button><button class="tab" data-tab="wishlist">Deseados</button><button class="tab" data-tab="lists">Listas</button><button class="tab" data-tab="tutorial">Tutorial</button></nav>
+  <nav class="tabs"><button class="tab active" data-tab="main"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Principal</span></button><button class="tab" data-tab="wishlist"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2 7.5 14 3 9.6l6.2-.9z"/></svg><span>Deseados</span></button><button class="tab" data-tab="lists"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Listas</span></button><button class="tab" data-tab="tutorial"><svg class="tab-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg><span>Tutorial</span></button></nav>
 
   <div id="viewMain">
+  <div class="mob-bar"><button class="btn small mob-toggle" type="button" data-mobtoggle="tools" aria-pressed="false">Importar y proyecto</button><button class="btn small mob-toggle" type="button" data-mobtoggle="filters" aria-pressed="false">Filtros y más</button></div>
   <section class="toolbar">
     <div class="panel">
       <div class="section-title">Importar o actualizar personajes</div>
       <textarea id="bulkText" placeholder="Pega aquí el resultado de Mudae o tus comandos $sm...&#10;Ejemplo 1: #1,072 - Ghostface 268 ka - https://...&#10;Ejemplo 2: #1,072 - Ghostface - Scream 268 ka&#10;Ejemplo 3: $sm Wallace Wells $Matt $Rigby"></textarea>
       <div class="import-row">
         <div class="hint">Detecta listas completas, actualizaciones y uno o varios comandos $sm.</div>
-        <button class="btn primary" id="importBtn">📥 Importar</button>
+        <button class="btn primary" id="importBtn"><i class="ic ic-import" aria-hidden="true"></i> Importar</button>
       </div>
       <div class="mudae-commands">
         <div class="section-title command-heading">Comando para ver tu harem</div>
@@ -59,8 +60,8 @@
       <div class="pgroup">
         <div class="pgroup-label">Archivo del proyecto</div>
         <div class="pgrid two">
-          <button class="btn" id="importProjectBtn">📂 Cargar proyecto</button>
-          <button class="btn" id="exportProjectBtn">💾 Guardar proyecto</button>
+          <button class="btn" id="importProjectBtn"><i class="ic ic-folder" aria-hidden="true"></i> Cargar proyecto</button>
+          <button class="btn" id="exportProjectBtn"><i class="ic ic-save" aria-hidden="true"></i> Guardar proyecto</button>
         </div>
       </div>
       <div class="pgroup pdanger">
@@ -73,7 +74,7 @@
   <section class="export-editor" id="exportEditorSection" aria-label="Comandos de orden $sm">
     <div class="sm-head">
       <div class="section-title sm-title">Comandos de orden ($sm)</div>
-      <button class="btn small" id="smCloseBtn" type="button" aria-label="Cerrar">✕</button>
+      <button class="btn small" id="smCloseBtn" type="button" aria-label="Cerrar"><i class="ic ic-x" aria-hidden="true"></i></button>
     </div>
     <div class="hint">Mudae pone cada $sm al principio de tu lista, así que el último que pegues queda arriba. Pega las partes en el orden en que aparecen aquí, una por mensaje (máx. 1900 caracteres).</div>
     <div id="exportParts"></div>
@@ -95,13 +96,13 @@
     <div class="search-wrap" id="searchWrap">
       <input type="search" id="filterInput" placeholder="Buscar personajes..." autocomplete="off">
       <div class="search-seg" id="searchModeSeg" role="group" aria-label="Modo de búsqueda">
-        <button type="button" data-smode="filter" title="Oculta los demás personajes y muestra solo los que coinciden">Filtrar</button>
-        <button type="button" class="active" data-smode="find" title="No oculta nada; muestra una lista para saltar directo al personaje">Ubicar</button>
+        <button type="button" data-smode="filter" title="Oculta los demás personajes y muestra solo los que coinciden"><svg class="smode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v6l-4 2v-8z"/></svg>Filtrar</button>
+        <button type="button" class="active" data-smode="find" title="No oculta nada; muestra una lista para saltar directo al personaje"><svg class="smode-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Ubicar</button>
       </div>
       <div class="search-dd" id="searchDropdown" hidden></div>
     </div>
-    <button class="btn small" id="undoBtn" title="Ctrl+Z">↩️ Deshacer</button>
-    <button class="btn small" id="redoBtn" title="Ctrl+Y (o Ctrl+Shift+Z)">↪️ Rehacer</button>
+    <button class="btn small" id="undoBtn" title="Ctrl+Z" aria-label="Deshacer"><span class="dsk"><i class="ic ic-undo" aria-hidden="true"></i> Deshacer</span><span class="mob-ico"><i class="ic ic-undo" aria-hidden="true"></i></span></button>
+    <button class="btn small" id="redoBtn" title="Ctrl+Y (o Ctrl+Shift+Z)" aria-label="Rehacer"><span class="dsk"><i class="ic ic-redo" aria-hidden="true"></i> Rehacer</span><span class="mob-ico"><i class="ic ic-redo" aria-hidden="true"></i></span></button>
     <button class="btn small" id="selSeriesBtn" hidden>Asignar serie</button>
     <label class="hint">Tamaño <input type="range" id="sizeRange" min="100" max="260" value="140"></label>
   </div>
@@ -109,8 +110,8 @@
   <div class="list-head">
     <h2>Tus tarjetas</h2>
     <div class="flex-actions">
-      <button class="btn small" id="addManualQuickBtn" type="button" title="Añadir un personaje manualmente">Añadir personaje</button>
-      <button class="btn small primary" id="exportOpenBtn" type="button" title="Descargar el orden actual como PDF o imagen">🖼️ Exportar</button>
+      <button class="btn small" id="addManualQuickBtn" type="button" title="Añadir un personaje manualmente" aria-label="Añadir personaje"><span class="dsk">Añadir personaje</span><span class="mob-ico"><i class="ic ic-plus" aria-hidden="true"></i></span></button>
+      <button class="btn small primary" id="exportOpenBtn" type="button" title="Descargar el orden actual como PDF o imagen" aria-label="Exportar"><span class="dsk"><i class="ic ic-export" aria-hidden="true"></i> Exportar</span><span class="mob-ico"><i class="ic ic-export" aria-hidden="true"></i></span></button>
     </div>
   </div>
   <div class="list-controls">
@@ -119,8 +120,8 @@
         <option value="manual">Orden manual</option>
         <option value="az">Nombre: A–Z</option>
         <option value="za">Nombre: Z–A</option>
-        <option value="kakera-desc">💎 Kakera (mayor a menor)</option>
-        <option value="kakera-asc">💎 Kakera (menor a mayor)</option>
+        <option value="kakera-desc">Kakera (mayor a menor)</option>
+        <option value="kakera-asc">Kakera (menor a mayor)</option>
         <option value="rank-asc">Rank: mejor a peor</option>
         <option value="rank-desc">Rank: peor a mejor</option>
         <option value="series-az">Serie: A–Z</option>
@@ -133,7 +134,7 @@
     </div>
     <div class="lc-group lc-sel">
       <label class="lc-all">
-        <input type="checkbox" id="selectAllCb" class="select-all-accent"> Seleccionar todo
+        <input type="checkbox" id="selectAllCb" class="select-all-accent"> <span class="dsk">Seleccionar todo</span><span class="mob-ico">Todo</span>
       </label>
       <button class="btn small" id="deselectBtn">Deseleccionar</button>
       <button class="btn small danger" id="deleteSelectedBtn">Borrar seleccionados</button>
@@ -146,17 +147,17 @@
     <strong id="selCount" class="selection-count"></strong>
     <button class="btn small" id="selPocketBtn" title="Meter seleccionados al bolsillo">Bolsillo</button>
     <button class="btn small" id="selCopyBtn" title="Copiar nombres separados por $">Copiar</button>
-    <button class="btn small" id="selTopBtn" title="Mover al inicio">⬆️</button>
-    <button class="btn small" id="selBottomBtn" title="Mover al final">⬇️</button>
-    <button class="btn small danger" data-sb="deleteSelectedBtn" title="Borrar seleccionados">🗑️</button>
-    <button class="btn small primary" id="selClearBtn" title="Quitar selección">✕ Deseleccionar</button>
+    <button class="btn small" id="selClearBtn" type="button" data-sb="deselectBtn" title="Deseleccionar todo">Deseleccionar</button>
+    <button class="btn small danger" data-sb="deleteSelectedBtn" title="Borrar seleccionados"><i class="ic ic-trash" aria-hidden="true"></i></button>
   </div>
   <footer>Orden, imágenes y datos se guardan automáticamente en tu navegador. Haz clic en una tarjeta para seleccionarla, arrástrala para moverla.</footer>
   </div>
 
   <div id="viewLists" hidden>
+    <div class="mob-bar"><button class="btn small primary" type="button" id="newListOpenBtn"><i class="ic ic-plus" aria-hidden="true"></i> Nueva lista</button></div>
     <div class="lists-layout">
       <aside class="panel pool" id="poolDrop">
+        <button class="pool-toggle" id="poolToggleBtn" type="button" aria-expanded="true"><svg class="pool-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Personajes</span><svg class="pool-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="section-title">Personajes</div>
         <label class="hint list-sort-label" for="poolSort">Ordenar personajes</label>
         <select id="poolSort" class="sort-select" aria-label="Ordenar personajes">
@@ -167,8 +168,8 @@
           <option value="series-za">Serie: Z–A</option>
           <option value="series-desc">Serie: más personajes</option>
           <option value="series-asc">Serie: menos personajes</option>
-          <option value="kakera-desc">💎 Kakera mayor a menor</option>
-          <option value="kakera-asc">💎 Kakera menor a mayor</option>
+          <option value="kakera-desc">Kakera mayor a menor</option>
+          <option value="kakera-asc">Kakera menor a mayor</option>
           <option value="rank-asc">Rank: mejor a peor</option>
           <option value="rank-desc">Rank: peor a mejor</option>
         </select>
@@ -177,13 +178,14 @@
         <select id="targetList" class="sort-select target-list-select"></select>
         <div class="hint pool-help">Arrastra una tarjeta a una lista para añadirla. Suéltala aquí para quitarla de una lista.</div>
         <div id="poolGrid" class="mgrid"></div>
+        <div class="pool-viewing" id="poolViewing" aria-live="polite" hidden></div>
       </aside>
       <section>
         <div class="panel newlist">
           <input id="newListName" type="text" placeholder="Nombre de la lista (por ejemplo, Favoritos)">
           <button class="btn primary" id="newListBtn">Crear lista</button>
-          <button class="btn" id="saveListsBtn">💾 Guardar listas</button>
-          <button class="btn" id="loadListsBtn">📂 Cargar listas</button>
+          <button class="btn" id="saveListsBtn"><i class="ic ic-save" aria-hidden="true"></i> Guardar listas</button>
+          <button class="btn" id="loadListsBtn"><i class="ic ic-folder" aria-hidden="true"></i> Cargar listas</button>
           <input type="file" id="listsInput" accept=".json,application/json" hidden>
         </div>
         <div id="listsBox"></div>
@@ -191,29 +193,30 @@
     </div>
     <div class="selbar" id="listSelBar">
       <strong id="listSelCount" class="selection-count"></strong>
-      <button class="btn small primary" id="listSelClearBtn" title="Quitar selección en listas">✕ Deseleccionar</button>
+      <button class="btn small primary" id="listSelClearBtn" title="Quitar selección en listas">Deseleccionar</button>
     </div>
   </div>
   <div id="viewWishlist" hidden>
+    <div class="mob-bar"><button class="btn small mob-toggle" type="button" data-mobtoggle="wishtools" aria-pressed="false">Importar y acciones</button></div>
     <div class="wish-layout">
       <aside class="panel wish-side">
         <div>
           <div class="section-title">Importar o actualizar deseados</div>
-          <textarea id="wishBulkText" placeholder="Pega el resultado de $wlsii-a-kr o comandos $w...&#10;Ejemplo:&#10;Adventure Time - 3/80&#10;#382 - Princess Bubblegum 284 ka - https://...&#10;#1.388 - Garfield ⭐ 189 ka - https://..."></textarea>
+          <textarea id="wishBulkText" placeholder="Pega el resultado de $wlsii-a-kr o comandos $wish...&#10;Ejemplo:&#10;Adventure Time - 3/80&#10;#382 - Princess Bubblegum 284 ka - https://...&#10;#1.388 - Garfield ⭐ 189 ka - https://..."></textarea>
           <div class="import-row wish-import-row">
             <button class="btn small" id="wishAddBtn" type="button">Añadir personaje</button>
-            <button class="btn small primary" id="wishImportBtn" type="button">📥 Importar</button>
+            <button class="btn small primary" id="wishImportBtn" type="button"><i class="ic ic-import" aria-hidden="true"></i> Importar</button>
           </div>
           <div class="wish-command-box">
-            <div class="hint wish-command-hint">Comando para exportar tu lista de deseados en Discord (detecta series, imágenes y Starwish ⭐):</div>
+            <div class="hint wish-command-hint">Comando para exportar tu lista de deseados en Discord (detecta series, imágenes y Starwish <i class="ic ic-star" aria-hidden="true"></i>):</div>
             <button class="btn small primary wish-command-button" data-copy-text="$wlsii-a-kr">Copiar comando de deseados</button>
           </div>
         </div>
         <div class="wish-actions">
           <div class="stats" id="wishStats"></div>
-          <button class="btn small" id="wishSwFilterBtn" type="button" aria-pressed="false" title="Mostrar solo personajes marcados como Starwish">⭐ Solo Starwish</button>
+          <button class="btn small" id="wishSwFilterBtn" type="button" aria-pressed="false" title="Mostrar solo personajes marcados como Starwish"><i class="ic ic-star" aria-hidden="true"></i> Solo Starwish</button>
           <button class="btn small wish-verify" id="wishVerifyBtn" type="button">Verificar lista</button>
-          <button class="btn small" id="wishCopyCmdBtn" type="button" title="Copia todos los deseados mostrados en formato $w Nombre1 $Nombre2">Copiar comando $w</button>
+          <button class="btn small" id="wishCopyCmdBtn" type="button" title="Copia todos los deseados mostrados en formato $wish Nombre1 $Nombre2">Copiar comando $wish</button>
           <button class="btn small danger" id="wishClearBtn" type="button">Vaciar deseados</button>
         </div>
       </aside>
@@ -222,11 +225,11 @@
           <input type="search" id="wishSearch" placeholder="Buscar en deseados por nombre o serie...">
           <select id="wishSort" class="sort-select" aria-label="Ordenar deseados">
             <option value="manual">Orden manual</option>
-            <option value="starwish">⭐ Starwish primero</option>
+            <option value="starwish">Starwish primero</option>
             <option value="az">Nombre: A–Z</option>
             <option value="za">Nombre: Z–A</option>
-            <option value="kakera-desc">💎 Kakera (mayor a menor)</option>
-            <option value="kakera-asc">💎 Kakera (menor a mayor)</option>
+            <option value="kakera-desc">Kakera (mayor a menor)</option>
+            <option value="kakera-asc">Kakera (menor a mayor)</option>
             <option value="rank-asc">Rank: mejor a peor</option>
             <option value="rank-desc">Rank: peor a mejor</option>
             <option value="series-az">Serie: A–Z</option>
@@ -235,7 +238,7 @@
             <option value="series-asc">Serie: menos deseados</option>
           </select>
           <label class="hint wish-size-label">Tamaño <input type="range" id="wishSizeRange" min="100" max="240" value="140"></label>
-          <button class="btn small primary" id="wishExportBtn" type="button">🖼️ Exportar</button>
+          <button class="btn small primary" id="wishExportBtn" type="button"><i class="ic ic-export" aria-hidden="true"></i> Exportar</button>
         </div>
         <div id="wishGrid" aria-live="polite"></div>
       </section>
@@ -263,14 +266,14 @@
           <table>
             <tr><th>Pestaña</th><th>Comando</th><th>Qué trae</th></tr>
             <tr><td><strong>Principal</strong></td><td><code>$mmsii-a-kr</code></td><td>Series, rank, nombre, kakera e imagen en un solo comando.</td></tr>
-            <tr><td><strong>Deseados</strong></td><td><code>$wlsii-a-kr</code></td><td>Series, rank, nombre, Starwish (⭐), kakera e imagen.</td></tr>
+            <tr><td><strong>Deseados</strong></td><td><code>$wlsii-a-kr</code></td><td>Series, rank, nombre, Starwish (<i class="ic ic-star" aria-hidden="true"></i>), kakera e imagen.</td></tr>
           </table>
           <h4>Cabeceras ignoradas automáticamente</h4>
           <p>Al inicio del primer mensaje de Mudae aparece tu nombre de usuario (incluso si tiene varias líneas) y <code>Total value: ...</code>. La página <strong>detecta e ignora esas líneas automáticamente</strong> y lee cada encabezado de serie (como <code>Adventure Time - 3/80</code>) para asignar la serie a todos los personajes que vienen debajo.</p>
           <ul>
             <li><strong>Personajes nuevos:</strong> se añaden al final de la lista en el orden en que aparecen.</li>
             <li><strong>Personajes existentes:</strong> se emparejan por nombre y solo actualizan sus datos (kakera, rank, imagen y serie) sin cambiar de posición.</li>
-            <li><strong>Comandos <code>$sm</code> y <code>$w</code>:</strong> también siguen siendo compatibles si prefieres pegar solo nombres.</li>
+            <li><strong>Comandos <code>$sm</code> y <code>$wish</code>:</strong> también siguen siendo compatibles si prefieres pegar solo nombres.</li>
             <li><strong>Añadir personaje:</strong> puedes añadir tarjetas manualmente desde el panel <em>Proyecto</em>, junto a <em>Tus tarjetas</em>, o en <em>Deseados</em>.</li>
           </ul>
         </div>
@@ -283,7 +286,7 @@
           <ul>
             <li><strong>Añadir personajes:</strong> arrastra cualquier tarjeta (o varias seleccionadas) al bolsillo, o pulsa <strong>Bolsillo</strong> en la barra flotante de selección.</li>
             <li><strong>Sacar y ubicar:</strong> desplázate hasta donde quieras colocar el personaje y arrástralo desde el bolsillo hasta la tarjeta destino en Principal.</li>
-            <li><strong>Ocultar:</strong> pulsa <strong>◀</strong> para deslizar el bolsillo hacia el costado izquierdo. Puedes volver a abrirlo tocando la pestaña <strong>Bolsillo</strong> o arrastrando una tarjeta encima.</li>
+            <li><strong>Ocultar:</strong> pulsa <strong><i class="ic ic-left" aria-hidden="true"></i></strong> para deslizar el bolsillo hacia el costado izquierdo. Puedes volver a abrirlo tocando la pestaña <strong>Bolsillo</strong> o arrastrando una tarjeta encima.</li>
             <li><strong>Saltar a la tarjeta:</strong> en Principal, hacer clic en una mini tarjeta del bolsillo te lleva directo a ese personaje.</li>
           </ul>
         </div>
@@ -316,14 +319,14 @@
       </details>
 
       <details>
-        <summary>Deseados y Starwish ⭐</summary>
+        <summary>Deseados y Starwish <i class="ic ic-star" aria-hidden="true"></i></summary>
         <div class="tbody">
           <ul>
             <li>Importa tus deseados con <code>$wlsii-a-kr</code> o añádelos manualmente con <strong>Añadir personaje</strong>.</li>
-            <li><strong>⭐ Starwish:</strong> los personajes con estrella en <code>$wlsii-a-kr</code> se detectan automáticamente como Starwish (también puedes marcarlos al editar). Usa <strong>⭐ Solo Starwish</strong> o el orden <em>Starwish primero</em> para verlos al frente.</li>
+            <li><strong><i class="ic ic-star" aria-hidden="true"></i> Starwish:</strong> los personajes con estrella en <code>$wlsii-a-kr</code> se detectan automáticamente como Starwish (también puedes marcarlos al editar). Usa <strong><i class="ic ic-star" aria-hidden="true"></i> Solo Starwish</strong> o el orden <em>Starwish primero</em> para verlos al frente.</li>
             <li><strong>Verificar lista:</strong> compara los personajes pegados con tu lista y permite añadir los faltantes, eliminar sobrantes o actualizar datos.</li>
             <li><strong>Obtenido:</strong> al conseguir un personaje en Mudae, usa la acción de su tarjeta para moverlo automáticamente a <strong>Principal</strong>.</li>
-            <li><strong>Copiar comando $w:</strong> copia tus deseados en formato <code>$w Nombre1 $Nombre2</code>.</li>
+            <li><strong>Copiar comando $wish:</strong> copia tus deseados en formato <code>$wish Nombre1 $Nombre2</code>.</li>
           </ul>
         </div>
       </details>
@@ -382,12 +385,28 @@
       <div class="pocket-title"><span>Bolsillo</span><span class="pocket-count" id="pocketCount">0</span></div>
       <div class="pocket-acts">
         <button class="btn small" id="pocketAddSelBtn" type="button" title="Añadir los personajes seleccionados al bolsillo">Añadir</button>
-        <button class="btn small" id="pocketClearBtn" type="button" title="Vaciar bolsillo">🧹</button>
-        <button class="btn small" id="pocketHideBtn" type="button" title="Ocultar hacia un costado">◀</button>
+        <button class="btn small" id="pocketClearBtn" type="button" title="Vaciar bolsillo"><i class="ic ic-broom" aria-hidden="true"></i></button>
+        <button class="btn small" id="pocketExpandBtn" type="button" title="Agrandar o reducir el bolsillo" aria-label="Agrandar o reducir el bolsillo"><i class="ic ic-expand" aria-hidden="true"></i></button>
+        <button class="btn small" id="pocketHideBtn" type="button" title="Ocultar hacia un costado"><i class="ic ic-left" aria-hidden="true"></i></button>
       </div>
     </div>
     <div class="pocket-grid empty-pk" id="pocketGrid"><div class="pocket-empty">Arrastra personajes aquí para moverlos fácil</div></div>
   </section>
+</div>
+
+<div class="modal-backdrop" id="newListBackdrop">
+  <div class="modal">
+    <h2>Nueva lista</h2>
+    <input id="newListNameM" type="text" placeholder="Nombre (por ejemplo, Favoritos)" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn" id="nlCancel" type="button">Cancelar</button>
+      <button class="btn primary" id="nlCreate" type="button">Crear lista</button>
+    </div>
+    <div class="nl-extra">
+      <button class="btn small" id="nlSave" type="button"><i class="ic ic-save" aria-hidden="true"></i> Guardar listas</button>
+      <button class="btn small" id="nlLoad" type="button"><i class="ic ic-folder" aria-hidden="true"></i> Cargar listas</button>
+    </div>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="profilesBackdrop">
@@ -413,7 +432,7 @@
     <div class="section-title modal-section-space">Formato de descarga</div>
     <div class="expopts" id="expFmt">
       <button type="button" class="expopt" data-fmt="pdf"><b>PDF</b><small>Un solo archivo con todas las páginas</small></button>
-      <button type="button" class="expopt" data-fmt="img"><b>🖼️ Imagen</b><small>PNG (varios archivos si es largo)</small></button>
+      <button type="button" class="expopt" data-fmt="img"><b><i class="ic ic-image" aria-hidden="true"></i> Imagen</b><small>PNG (varios archivos si es largo)</small></button>
     </div>
     <div class="section-title modal-section-space">Orden de exportación</div>
     <div class="exp-order">
@@ -421,8 +440,8 @@
         <option value="current">Orden actual</option>
         <option value="az">Nombre: A–Z</option>
         <option value="za">Nombre: Z–A</option>
-        <option value="kakera-desc">💎 Kakera (mayor a menor)</option>
-        <option value="kakera-asc">💎 Kakera (menor a mayor)</option>
+        <option value="kakera-desc">Kakera (mayor a menor)</option>
+        <option value="kakera-asc">Kakera (menor a mayor)</option>
         <option value="rank-asc">Rank: mejor a peor</option>
         <option value="rank-desc">Rank: peor a mejor</option>
         <option value="series-az">Serie: A–Z</option>
@@ -446,7 +465,7 @@
 
 <div class="modal-backdrop" id="settingsBackdrop">
   <div class="modal">
-    <h2>Configuración</h2>
+    <div class="set-head"><h2>Configuración</h2><button class="btn small" id="settingsXBtn" type="button" aria-label="Cerrar configuración"><i class="ic ic-x" aria-hidden="true"></i></button></div>
 
     <div class="set-group">
       <h3>Color de acento</h3>
@@ -494,7 +513,7 @@
       <div class="hint">Qué se muestra en cada tarjeta de la lista.</div>
       <label class="set-row"><span><b>Mostrar siempre el nombre</b><small>Apagado: aparece solo al pasar el cursor (en pantallas táctiles siempre se ve)</small></span><input type="checkbox" class="sw" data-opt="names"></label>
       <label class="set-row"><span><b>Mostrar insignia de rank</b><small>El número # en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="rank"></label>
-      <label class="set-row"><span><b>Mostrar insignia de kakera</b><small>El valor 💎 en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="ka"></label>
+      <label class="set-row"><span><b>Mostrar insignia de kakera</b><small>El valor <i class="ic ic-gem" aria-hidden="true"></i> en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="ka"></label>
       <label class="set-row"><span><b>Acciones de las tarjetas siempre visibles</b><small>Apagado: aparecen al pasar el cursor</small></span><input type="checkbox" class="sw" data-opt="actions"></label>
       <label class="set-row"><span><b>Mostrar etiquetas personalizadas</b><small>En tarjetas de Principal, Listas y Deseados</small></span><input type="checkbox" class="sw" data-opt="tags"></label>
       <label class="set-row"><span><b>Interfaz compacta en móviles</b><small>Reduce espacios y adapta las tarjetas a pantallas pequeñas</small></span><input type="checkbox" class="sw" data-opt="mobileCompact"></label>
@@ -534,8 +553,8 @@
       <div class="modal-actions-right test-actions-right">
         <button class="btn small" id="testCopyBtn" type="button">Copiar resultado</button>
         <button class="btn small" id="testRevertBtn" type="button" hidden>Revertir cambios</button>
-        <button class="btn small danger" id="testCleanBtn" type="button" hidden>🧹 Borrar pruebas</button>
-        <button class="btn small" id="testAgainBtn" type="button">🔁 Ejecutar de nuevo</button>
+        <button class="btn small danger" id="testCleanBtn" type="button" hidden><i class="ic ic-broom" aria-hidden="true"></i> Borrar pruebas</button>
+        <button class="btn small" id="testAgainBtn" type="button"><i class="ic ic-repeat" aria-hidden="true"></i> Ejecutar de nuevo</button>
         <button class="btn primary" id="testCloseBtn" type="button">Cerrar</button>
       </div>
     </div>
@@ -596,7 +615,7 @@
     <label>Nombre del personaje</label>
     <div class="edit-name-row">
       <input id="editName" type="text" placeholder="Ejemplo: Wallace Wells">
-      <button class="btn small" id="editTagsToggleBtn" type="button" aria-label="Agregar o quitar etiquetas" aria-expanded="false" aria-controls="editTagPopover">🏷️ Etiquetas <span id="editTagCount" class="edit-tag-count">0</span></button>
+      <button class="btn small" id="editTagsToggleBtn" type="button" aria-label="Agregar o quitar etiquetas" aria-expanded="false" aria-controls="editTagPopover"><i class="ic ic-tag" aria-hidden="true"></i> Etiquetas <span id="editTagCount" class="edit-tag-count">0</span></button>
       <div class="edit-tag-popover" id="editTagPopover" role="group" aria-label="Etiquetas del personaje" hidden>
         <div class="edit-tag-popover-head"><strong>Etiquetas del personaje</strong><span>Selecciona para agregar o quitar</span></div>
         <div class="edit-tag-options" id="editTagOptions"></div>
@@ -606,7 +625,7 @@
     
     <div class="modal-row">
         <div>
-            <label>Kakera (💎)</label>
+            <label>Kakera (<i class="ic ic-gem" aria-hidden="true"></i>)</label>
             <input id="editKakera" type="text" placeholder="Ejemplo: 1,052 o 1.052">
         </div>
         <div>
@@ -628,7 +647,7 @@
     <input id="editValue" type="text" placeholder="El número que aparece debajo de la imagen en mudae.net">
     <label id="editWishSwWrap" class="wish-sw-row" hidden>
       <input type="checkbox" id="editWishSw">
-      <span>⭐ Marcar como Starwish ($sw)</span>
+      <span><i class="ic ic-star" aria-hidden="true"></i> Marcar como Starwish ($sw)</span>
     </label>
 
     <div class="modal-actions">
@@ -648,7 +667,7 @@
         <h2 id="tagManagerTitle">Gestionar etiquetas</h2>
         <p>Crea y renombra etiquetas o elimínalas de Principal y Deseados.</p>
       </div>
-      <button class="btn small" id="closeTagManagerIcon" type="button" aria-label="Cerrar gestión de etiquetas">×</button>
+      <button class="btn small" id="closeTagManagerIcon" type="button" aria-label="Cerrar gestión de etiquetas"><i class="ic ic-x" aria-hidden="true"></i></button>
     </div>
     <div class="tag-manager-form">
       <label for="tagManagerInput">Nombre de la etiqueta</label>

@@ -25,8 +25,28 @@ window.runMudaeTests = async function (opts = {}) {
   const byName = n => cards().find(c => c.querySelector('.item-name').title === n);
   const cs = (el, ps) => getComputedStyle(el, ps || null);
   const anim = (el, ps) => cs(el, ps).animationName || '';
+  const gridColumns = el => {
+    const columns = cs(el).gridTemplateColumns;
+    const repeat = /^repeat\((\d+),/.exec(columns);
+    return repeat ? Number(repeat[1]) : columns.split(/\s+/).length;
+  };
   const tab = t => { document.querySelector(`.tab[data-tab="${t}"]`).click(); return sleep(60); };
   const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  const overlayDrag = async (type, target, transfer, side = 'center') => {
+    target.scrollIntoView({ block: 'center' });
+    await sleep(80);
+    const overlay = [...document.body.children].find(el =>
+      el.getAttribute('aria-hidden') === 'true' && el.style.position === 'fixed' && el.style.zIndex === '20');
+    if (!overlay || overlay.style.display === 'none') throw new Error('la capa de arrastre no está activa');
+    const rect = target.getBoundingClientRect();
+    const x = rect.left + rect.width * (side === 'before' ? 0.25 : side === 'after' ? 0.75 : 0.5);
+    const y = rect.top + rect.height / 2;
+    const event = new DragEvent(type, {
+      bubbles: true, cancelable: true, dataTransfer: transfer, clientX: x, clientY: y
+    });
+    overlay.dispatchEvent(event);
+    return event;
+  };
 
   const TEST_IMG = 'https://picsum.photos/id/237/536/354'; // imagen de las tarjetas de prueba
   async function addChar(o) {
@@ -139,13 +159,25 @@ window.runMudaeTests = async function (opts = {}) {
       const transfer = new DataTransfer();
       const dispatchDrag = (type, card, movementX = 0) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: transfer, movementX }));
       dispatchDrag('dragstart', source);
-      dispatchDrag('dragover', target, 20);
-      await sleep(180);
-      dispatchDrag('drop', source);
+      const targetOver = await overlayDrag('dragover', target, transfer);
+      const marker = document.querySelector('.drop-marker');
+      check('Rendimiento', 'muestra el destino de soltado', !!marker && marker.style.display === 'block',
+        `prevented=${targetOver.defaultPrevented}; display=${marker && marker.style.display}; target=${target.className}`);
+      const orderBeforeDrop = [...document.querySelectorAll('#list .item')].map(card => card.dataset.id);
+      check('Rendimiento', 'Principal conserva el orden hasta soltar', orderBeforeDrop.indexOf('1') < orderBeforeDrop.indexOf('2'));
+      await overlayDrag('dragover', source, transfer);
+      check('Rendimiento', 'oculta el destino al pasar sobre la tarjeta arrastrada', !!marker && marker.style.display === 'none');
+      await overlayDrag('drop', source, transfer);
+      dispatchDrag('dragend', source);
+      const unchangedOrder = [...document.querySelectorAll('#list .item')].map(card => card.dataset.id);
+      check('Rendimiento', 'ignora el soltado sobre la tarjeta arrastrada', unchangedOrder.indexOf('1') < unchangedOrder.indexOf('2'));
+      dispatchDrag('dragstart', source);
+      await overlayDrag('dragover', target, transfer);
+      await overlayDrag('drop', target, transfer);
       dispatchDrag('dragend', source);
       const domOrder = [...document.querySelectorAll('#list .item')].map(card => card.dataset.id);
       const savedOrder = JSON.parse(window.__mudaeState.snapshot()).items.map(item => String(item.id));
-      check('Rendimiento', 'el drag actualiza el orden en datos y tarjetas', domOrder.indexOf('2') < domOrder.indexOf('1') && savedOrder.indexOf('2') < savedOrder.indexOf('1'), `DOM: ${domOrder.slice(0, 3).join(', ')}; datos: ${savedOrder.slice(0, 3).join(', ')}`);
+      check('Rendimiento', 'el drop válido actualiza el orden en datos y tarjetas', domOrder.indexOf('2') < domOrder.indexOf('1') && savedOrder.indexOf('2') < savedOrder.indexOf('1'), `DOM: ${domOrder.slice(0, 3).join(', ')}; datos: ${savedOrder.slice(0, 3).join(', ')}`);
       check('Rendimiento', 'reordenar conserva los nodos y evita reconstruir las 151 tarjetas', source.isConnected && document.querySelector('#list .item[data-id="1"]') === source);
       const stableMainCard = document.querySelector('#list .item[data-id="3"]');
       window.__mudaeState.restore(window.__mudaeState.snapshot());
@@ -177,11 +209,12 @@ window.runMudaeTests = async function (opts = {}) {
       document.body.classList.add('is-dragging-list');
       const listDragCard = document.querySelector('#listsBox .item.mini');
       const listDragSparks = document.querySelector('#listsBox .item.mini .sparks');
-      const listDragEffectsPaused = listDragCard && getComputedStyle(listDragCard, '::before').animationPlayState === 'paused' &&
+      const listDragBefore = listDragCard && getComputedStyle(listDragCard, '::before');
+      const listDragEffectsDisabled = listDragCard && (listDragBefore.animationName === 'none' || listDragBefore.animationPlayState === 'paused') &&
         listDragSparks && getComputedStyle(listDragSparks).display === 'none';
       document.body.classList.remove('is-dragging-list');
       if (compactBeforeDragTest) document.body.classList.add('compact-card-effects');
-      check('Rendimiento', 'pausa los efectos de Listas durante el arrastre', !!listDragEffectsPaused);
+      check('Rendimiento', 'desactiva los efectos de Listas durante el arrastre', !!listDragEffectsDisabled);
       const listSurfaces = ['#poolDrop', '#listsBox .lcard', '#listsBox .lhead']
         .map(selector => document.querySelector(selector))
         .filter(Boolean);
@@ -434,12 +467,18 @@ window.runMudaeTests = async function (opts = {}) {
     check('Brillos', `${k} kakera → nivel ${t}`, c && (Number(m || 0) === t), `clase: ${c && c.className}`);
   });
   // La ventana principal solo anima las tarjetas cercanas a la pantalla: hay que acercarlas antes de medir sus efectos
-  const reveal = async c => { if (c && c.scrollIntoView) { c.scrollIntoView({ block: 'center' }); await sleep(250); } };
+  const reveal = async c => {
+    if (!c || !c.scrollIntoView) return;
+    c.scrollIntoView({ block: 'center' });
+    for (let i = 0; i < 12 && c.classList.contains('io-off'); i++) await sleep(30);
+    await sleep(30);
+  };
   for (let t = 1; t <= 9; t++) {
     const c = byName(`${PFX}K${t * 100}`); if (!c) continue;
     await reveal(c);
     const g = `Efectos nivel ${t}`;
-    check(g, 'borde/halo', cs(c).boxShadow !== 'none');
+    const cardGlow = cs(c).boxShadow !== 'none' || (t > 1 && cs(c, '::before').boxShadow !== 'none');
+    check(g, 'borde/halo', cardGlow);
     check(g, 'insignia 💎 coloreada', cs(c.querySelector('.badge.kakera')).backgroundColor !== 'rgba(12, 10, 22, 0.769)');
     if (noAnim) { skipT(g, 'animaciones', noAnim); continue; }
     if (t >= 2) check(g, 'aura que respira', anim(c, '::before').includes('kbreathe'), anim(c, '::before'));
@@ -517,7 +556,7 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'se crea la lista', !!sec());
     if (matchMedia('(max-width:700px)').matches && sec()) {
       const actions = sec().querySelector('.lhead-actions');
-      check('Móvil', 'controles de lista se organizan en dos columnas', getComputedStyle(actions).display === 'grid' && getComputedStyle(actions).gridTemplateColumns.split(' ').length === 2);
+      check('Móvil', 'acciones de lista usan tres columnas', getComputedStyle(actions).display === 'grid' && gridColumns(actions) === 3);
       check('Móvil', 'texto de controles no se parte por letras', [...actions.querySelectorAll('.btn')].every(button => getComputedStyle(button).wordBreak === 'normal'));
     }
     $('newListName').value = ''; $('newListBtn').click(); await sleep(20);
@@ -528,11 +567,18 @@ window.runMudaeTests = async function (opts = {}) {
     const zone = () => sec().querySelector('.dropzone');
     const poolCard = document.querySelector(`#poolGrid .item.mini[data-id="${ids[0]}"]`);
     const poolTransfer = new DataTransfer();
-    const dispatchPoolDrag = (type, target) => target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: poolTransfer }));
-    dispatchPoolDrag('dragstart', poolCard);
-    dispatchPoolDrag('dragover', zone());
-    dispatchPoolDrag('drop', zone());
-    dispatchPoolDrag('dragend', poolCard);
+    const dispatchPoolDrag = async (type, target, side = 'center') => {
+      if (type === 'dragstart' || type === 'dragend') {
+        target.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: poolTransfer }));
+        if (type === 'dragstart') await sleep(20);
+      } else {
+        await overlayDrag(type, target, poolTransfer, side);
+      }
+    };
+    await dispatchPoolDrag('dragstart', poolCard);
+    await dispatchPoolDrag('dragover', zone());
+    await dispatchPoolDrag('drop', zone());
+    await dispatchPoolDrag('dragend', poolCard);
     check('Listas', 'arrastrar desde Personajes añade a la lista sin reemplazar la tarjeta del panel', poolCard && poolCard.isConnected && document.querySelector(`#poolGrid .item.mini[data-id="${ids[0]}"]`) === poolCard && zone().querySelector(`.item.mini[data-id="${ids[0]}"]`)?.dataset.src === lid);
     const secondPoolCard = document.querySelector(`#poolGrid .item.mini[data-id="${ids[1]}"]`);
     const secondAddButton = document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[1]}"]`);
@@ -541,10 +587,10 @@ window.runMudaeTests = async function (opts = {}) {
     for (const id of ids.slice(2)) { const b = document.querySelector(`#poolGrid [data-act="add"][data-id="${id}"]`); if (b) { b.click(); await sleep(30); } }
     const poolDuplicate = document.querySelector(`#poolGrid .item.mini[data-id="${ids[2]}"]`);
     const beforeCard = zone().querySelector(`.item.mini[data-id="${ids[1]}"]`);
-    dispatchPoolDrag('dragstart', poolDuplicate);
-    dispatchPoolDrag('dragover', beforeCard);
-    dispatchPoolDrag('drop', beforeCard);
-    dispatchPoolDrag('dragend', poolDuplicate);
+    await dispatchPoolDrag('dragstart', poolDuplicate);
+    await dispatchPoolDrag('dragover', beforeCard, 'before');
+    await dispatchPoolDrag('drop', beforeCard, 'before');
+    await dispatchPoolDrag('dragend', poolDuplicate);
     check('Listas', 'el drop desde Personajes conserva el orden y evita duplicados', [...zone().querySelectorAll('.item.mini')].map(card => card.dataset.id).join() === [ids[0], ids[2], ids[1]].join());
     check('Listas', 'agregar con ➕ (3 personajes)', zone().querySelectorAll('.item.mini').length === 3, zone().querySelectorAll('.item.mini').length);
     document.querySelector(`#poolGrid [data-act="add"][data-id="${ids[0]}"]`).click(); await sleep(30);
@@ -556,14 +602,21 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'seleccionar todo no reconstruye las tarjetas de lista ni del panel', selectionPreservedCards);
     const reorderCard = async (from, to) => {
       const dt = new DataTransfer();
-      const dispatch = (type, card) => card.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: dt }));
-      dispatch('dragstart', from); await sleep(20); dispatch('dragover', to); await sleep(180);
-      dispatch('drop', from); dispatch('dragend', from); await sleep(40);
+      from.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      await sleep(20);
+      const before = listedIds().join();
+      await overlayDrag('dragover', to, dt);
+      const during = listedIds().join();
+      await overlayDrag('drop', to, dt);
+      from.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
+      await sleep(40);
+      return { before, during };
     };
     const cardById = id => zone().querySelector(`.item.mini[data-id="${id}"]`);
     const listedIds = () => [...zone().querySelectorAll('.item.mini')].map(card => card.dataset.id);
     const reorderedNode = cardById(ids[2]);
-    await reorderCard(cardById(ids[2]), cardById(ids[0]));
+    const reorder = await reorderCard(cardById(ids[2]), cardById(ids[0]));
+    check('Listas', 'el orden de la lista no cambia durante el arrastre', reorder.during === reorder.before);
     check('Listas', 'arrastrar dentro de una lista reordena las tarjetas', listedIds().join() === [ids[2], ids[0], ids[1]].join(), listedIds().join());
     check('Listas', 'reordenar conserva los nodos de las tarjetas', reorderedNode.isConnected && cardById(ids[2]) === reorderedNode);
     await reorderCard(cardById(ids[2]), cardById(ids[1]));
@@ -650,16 +703,22 @@ window.runMudaeTests = async function (opts = {}) {
   // ================= 9. TEMA / SLIDER =================
   await safe('Tema', 'slider sigue el color de acento', async () => {
     const root = document.documentElement, prev = root.style.getPropertyValue('--accent');
-    const mainSize = Number($('sizeRange').value), wishSize = Number($('wishSizeRange').value);
+    const pct = input => `${(Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min)) * 100}%`;
     check('Tema', 'ambos sliders muestran su progreso inicial',
-      $('sizeRange').style.getPropertyValue('--pct') === ((mainSize - 100) / 160 * 100) + '%' &&
-      $('wishSizeRange').style.getPropertyValue('--pct') === ((wishSize - 100) / 140 * 100) + '%');
+      $('sizeRange').style.getPropertyValue('--pct') === pct($('sizeRange')) &&
+      $('wishSizeRange').style.getPropertyValue('--pct') === pct($('wishSizeRange')));
     root.style.setProperty('--accent', '#00ff00'); await sleep(30);
-    const bg = cs($('sizeRange')).backgroundImage;
-    check('Tema', 'el relleno usa el acento actual', /rgb\(0, 255, 0\)/.test(bg), bg);
+    const track = [...document.styleSheets]
+      .filter(sheet => sheet.href && sheet.href.startsWith(location.origin))
+      .flatMap(sheet => [...sheet.cssRules])
+      .find(rule => rule.selectorText && rule.selectorText.includes('#sizeRange::-webkit-slider-runnable-track'));
+    const fill = track && track.style.background;
+    check('Tema', 'el relleno del slider usa el color de acento', !!fill && fill.includes('var(--accent)'), fill || 'no se encontró el estilo del carril');
     if (prev) root.style.setProperty('--accent', prev); else root.style.removeProperty('--accent');
-    const old = $('sizeRange').value; $('sizeRange').value = 200; $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
-    check('Tema', 'el relleno avanza con el valor', $('sizeRange').style.getPropertyValue('--pct') === '62.5%', $('sizeRange').style.getPropertyValue('--pct'));
+    const old = $('sizeRange').value;
+    $('sizeRange').value = (Number($('sizeRange').min) + Number($('sizeRange').max)) / 2;
+    $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
+    check('Tema', 'el relleno avanza con el valor', $('sizeRange').style.getPropertyValue('--pct') === pct($('sizeRange')), $('sizeRange').style.getPropertyValue('--pct'));
     $('sizeRange').value = old; $('sizeRange').dispatchEvent(new Event('input', { bubbles: true }));
   });
 
@@ -701,9 +760,9 @@ window.runMudaeTests = async function (opts = {}) {
       const mainOn = !!m && auraOn(m) && rankOn(m) && cs(m.querySelector('.sparks')).display !== 'none';
       await tab('lists');
       const pool = miniOf('#poolGrid', PFX + 'SA1'), zone = miniOf('.dropzone', PFX + 'SA1');
-      if (pool) { pool.scrollIntoView({ block: 'center' }); await sleep(250); } // el panel solo anima lo que se ve
+      if (pool) await reveal(pool); // el panel solo anima lo que se ve
       const poolOn = !!pool && auraOn(pool) && rankOn(pool) && cs(pool.querySelector('.sparks')).display !== 'none';
-      if (zone) { zone.scrollIntoView({ block: 'center' }); await sleep(250); }
+      if (zone) await reveal(zone);
       const zoneOn = !!zone && auraOn(zone) && rankOn(zone) && cs(zone.querySelector('.sparks')).display !== 'none';
       check('Efectos en listas', `«${w}»: Principal ${exp[w][0] ? 'con' : 'sin'} efectos`, mainOn === exp[w][0], `mainOn=${mainOn}`);
       check('Efectos en listas', `«${w}»: panel Personajes ${exp[w][1] ? 'con' : 'sin'} efectos`, poolOn === exp[w][1], `poolOn=${poolOn}`);
@@ -775,8 +834,12 @@ window.runMudaeTests = async function (opts = {}) {
   // ================= 14. AGRUPAR SERIES =================
   const dragCard = async (from, to) => {
     const dt = new DataTransfer();
-    const ev = (t, el) => el.dispatchEvent(new DragEvent(t, { bubbles: true, cancelable: true, dataTransfer: dt }));
-    ev('dragstart', from); await sleep(20); ev('dragover', to); await sleep(260); ev('drop', from); ev('dragend', from); await sleep(80); // al soltar, el cursor queda sobre la tarjeta ya movida
+    from.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await sleep(20);
+    await overlayDrag('dragover', to, dt);
+    await overlayDrag('drop', to, dt);
+    from.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    await sleep(80);
   };
   const gcards = () => [...document.querySelectorAll('#list .item.group')];
   const gOf = ser => gcards().find(c => (c.querySelector('.item-name').title || '') === ser);
