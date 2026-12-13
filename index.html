@@ -173,9 +173,10 @@
           <option value="rank-asc">Rank: mejor a peor</option>
           <option value="rank-desc">Rank: peor a mejor</option>
         </select>
+        <button class="pool-tag-btn" id="poolTagBtn" type="button" aria-label="Filtrar por etiquetas" aria-expanded="false" title="Filtrar por etiquetas"></button>
+        <div class="pool-tag-menu" id="poolTagMenu" hidden></div>
         </div>
-        <label class="hint list-sort-label" for="targetList">Lista de destino</label>
-        <select id="targetList" class="sort-select target-list-select"></select>
+        <select id="targetList" class="sort-select target-list-select" hidden aria-hidden="true"></select>
         <div class="hint pool-help">Arrastra una tarjeta a una lista para añadirla. Suéltala aquí para quitarla de una lista.</div>
         <div id="poolGrid" class="mgrid"></div>
         <div class="pool-viewing" id="poolViewing" aria-live="polite" hidden></div>
@@ -197,6 +198,11 @@
     </div>
   </div>
   <div id="viewWishlist" hidden>
+    <div class="selbar" id="wishSelBar">
+      <strong id="wishSelCount" class="selection-count"></strong>
+      <button class="btn small danger" id="wishSelDelBtn" type="button">Quitar seleccionados</button>
+      <button class="btn small primary" id="wishSelClearBtn" type="button">Deseleccionar</button>
+    </div>
     <div class="mob-bar"><button class="btn small mob-toggle" type="button" data-mobtoggle="wishtools" aria-pressed="false">Importar y acciones</button></div>
     <div class="wish-layout">
       <aside class="panel wish-side">
@@ -543,10 +549,11 @@
       <h3>Tarjetas</h3>
       <div class="hint">Qué se muestra en cada tarjeta de la lista.</div>
       <label class="set-row"><span><b>Mostrar siempre el nombre</b><small>Apagado: aparece solo al pasar el cursor (en pantallas táctiles siempre se ve)</small></span><input type="checkbox" class="sw" data-opt="names"></label>
+      <label class="set-row"><span><b>Mostrar la serie en las tarjetas</b><small>Apagado: solo se ve el nombre del personaje</small></span><input type="checkbox" class="sw" data-opt="series"></label>
+      <label class="set-row"><span><b>Mostrar etiquetas personalizadas</b><small>En tarjetas de Principal, Listas y Deseados</small></span><input type="checkbox" class="sw" data-opt="tags"></label>
       <label class="set-row"><span><b>Mostrar insignia de rank</b><small>El número # en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="rank"></label>
       <label class="set-row"><span><b>Mostrar insignia de kakera</b><small>El valor <i class="ic ic-gem" aria-hidden="true"></i> en la esquina de la tarjeta</small></span><input type="checkbox" class="sw" data-opt="ka"></label>
       <label class="set-row"><span><b>Acciones de las tarjetas siempre visibles</b><small>Apagado: aparecen al pasar el cursor</small></span><input type="checkbox" class="sw" data-opt="actions"></label>
-      <label class="set-row"><span><b>Mostrar etiquetas personalizadas</b><small>En tarjetas de Principal, Listas y Deseados</small></span><input type="checkbox" class="sw" data-opt="tags"></label>
       <label class="set-row"><span><b>Interfaz compacta en móviles</b><small>Reduce espacios y adapta las tarjetas a pantallas pequeñas</small></span><input type="checkbox" class="sw" data-opt="mobileCompact"></label>
     </div>
 

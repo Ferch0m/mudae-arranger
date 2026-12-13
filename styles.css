@@ -449,7 +449,7 @@ html.light .tchip[data-key="k:"],html.light .tchip[data-key="r:0"]{--tc:#8f8aa8!
 
 /* ===== Opciones de tarjetas ===== */
 .item-name{transition:opacity .15s}
-@media(hover:hover){body.hide-names .item:not(:hover):not(.selected) .item-name{opacity:0}}
+@media(hover:hover){body.hide-names .item:not(:hover):not(.selected) .item-name:not(:has(.nm)){opacity:0}}
 body.hide-rank .badge.rank,body.hide-ka .badge.kakera{display:none}
 body.show-actions .card-actions{opacity:1!important}
 .fl.active{color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
@@ -1882,11 +1882,6 @@ body.sel-on .pocket-wrap,body.sel-on .pocket-tab,body.sel-on .sm-fab{z-index:46}
 #poolDrop .pool-find .select-trigger::before{display:none}
 #poolDrop .pool-find .select-trigger::after{content:'';position:absolute;inset:0;width:auto;height:auto;margin:0;border:0;transform:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") center/22px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4'/%3E%3C/svg%3E") center/22px no-repeat}
 /* Dialogo propio para escribir nombres */
-.prompt-dialog{width:min(92vw,420px);padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink)}
-.prompt-dialog::backdrop{background:#08060fcc}
-.prompt-dialog label{display:block;margin-bottom:10px;font-weight:800}
-.prompt-dialog input{width:100%;box-sizing:border-box}
-.prompt-dialog form>div{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
 /* Exportar: vista previa a la izquierda solo en PC */
 .exp-side,.exp-main{display:contents}
 @media(min-width:901px){
@@ -1897,14 +1892,6 @@ body.sel-on .pocket-wrap,body.sel-on .pocket-tab,body.sel-on .sm-fab{z-index:46}
   #expBackdrop .exp-preview{flex:1;min-height:0}
 }
 
-/* Ventanas de nombre y guardar proyecto con el estilo de la pagina */
-.prompt-dialog{width:min(92vw,480px);box-shadow:0 24px 70px #000a;font-family:inherit}
-.prompt-dialog h2{margin:0 0 14px;font-size:21px;font-weight:900}
-.prompt-dialog label{font-size:12px;color:var(--muted);margin-bottom:6px}
-.prompt-dialog input{height:52px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--inset);border:1px solid var(--line);border-radius:8px}
-.prompt-dialog input:focus{outline:3px solid color-mix(in srgb,var(--accent) 35%,transparent);border-color:var(--accent)}
-.prompt-dialog form>div{justify-content:space-between;margin-top:22px}
-.prompt-dialog .btn{min-height:46px;padding-inline:20px}
 #saveProjBackdrop .save-proj-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #saveProjBackdrop .save-proj-opts label{gap:10px;min-height:48px;padding:8px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--ink);font-size:13px}
 #saveProjBackdrop .save-proj-opts label:first-child{grid-column:1/-1}
@@ -1924,5 +1911,62 @@ body.sel-on .pocket-wrap,body.sel-on .pocket-tab,body.sel-on .sm-fab{z-index:46}
 #poolDrop .pool-find #poolSearch{box-sizing:border-box;height:52px!important;min-height:0!important}
 #poolDrop .pool-find .pool-sort-enhancer{flex:0 0 52px;width:52px;height:52px;align-self:center}
 /* Cambiar nombre: esquinas como el resto de la pagina */
-.prompt-dialog{border-radius:5px}
-.prompt-dialog input,.prompt-dialog .btn{border-radius:5px}
+
+/* Etiquetas de las tarjetas: debajo del nombre, en una sola fila */
+.item-tags{flex-wrap:nowrap;gap:4px;bottom:7px;overflow:hidden}
+.item-tag{flex:0 1 auto;min-width:0;padding:2px 7px;font-size:9px;letter-spacing:.2px;background:#ffffff26;border:1px solid #ffffff3d;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 1px 3px #0006}
+body:not(.hide-tags) .item:has(.item-tags) .item-name{padding-bottom:30px}
+body.hide-series .item-name .ser,body.hide-series .mini-series{display:none}
+
+/* Confirmar eliminacion: dos botones en una fila */
+.app-confirm-modal #appConfirmSaveBtn[hidden]~#appConfirmAcceptBtn{grid-column:auto;justify-self:stretch;width:100%}
+.app-confirm-modal{border-radius:5px}
+.app-confirm-modal input{width:100%;box-sizing:border-box;height:52px;margin-top:6px}
+.app-confirm-modal label.hint{display:block;margin-top:14px}
+
+/* Nombre / serie / etiquetas: cada parte se oculta por separado y nada se solapa */
+.item-name{display:block!important;-webkit-line-clamp:unset!important}
+.item-name .nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-word}
+.pocket-card .item-name .nm{display:inline}
+@media(hover:hover){
+  body.hide-names .item:not(:hover):not(.selected) .item-name:has(.nm){opacity:1}
+  body.hide-names .item:not(:hover):not(.selected) .item-name .nm{display:none}
+}
+.item-tags{z-index:5;left:0;right:0;bottom:0;padding:24px 6px 7px;background:linear-gradient(transparent,#0c0a16f2)}
+
+/* Sombreado: las etiquetas ya no oscurecen el texto */
+.item-tags{background:none!important}
+@media(hover:hover){
+  body.hide-names.hide-series.hide-tags .item:not(:hover):not(.selected) .item-name,
+  body.hide-names.hide-series .item:not(:has(.item-tags)):not(:hover):not(.selected) .item-name{background:none}
+}
+/* Listas: sin etiquetas en las tarjetas */
+#viewLists .item-tags{display:none!important}
+#viewLists .item:has(.item-tags) .item-name{padding-bottom:9px!important}
+#poolDrop .target-list-select,#poolDrop .list-sort-label[for=targetList],#poolGrid [data-act=add]{display:none!important}
+/* Filtro de etiquetas del panel de personajes */
+#poolDrop .pool-find{position:relative;flex-wrap:wrap}
+#poolDrop .pool-find #poolSearch{flex:1 1 120px}
+.pool-tag-btn{flex:0 0 52px;width:52px;height:52px;position:relative;border:1px solid var(--line);border-radius:5px;background:var(--panel2);color:var(--ink);cursor:pointer;
+  -webkit-mask:none;display:grid;place-items:center}
+.pool-tag-btn::before{content:'';width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z'/%3E%3Ccircle cx='7.5' cy='7.5' r='1.2'/%3E%3C/svg%3E") center/contain no-repeat}
+.pool-tag-btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pool-tag-btn.on::after{content:attr(data-count);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-ink,#fff);font-size:11px;font-weight:900;display:grid;place-items:center}
+.pool-tag-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:240px;overflow:auto;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:5px;box-shadow:0 14px 40px #0008}
+.pool-tag-menu[hidden]{display:none}
+.pool-tag-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pool-tag-list{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Nombre y serie legibles sobre cualquier imagen */
+.item:not(.selected) .item-name{background:linear-gradient(transparent,#0c0a16b8 38%,#0c0a16f5)!important}
+.item-name{padding-top:40px!important;text-shadow:0 1px 3px #000c}
+.item-name .ser{opacity:.95!important;display:block;text-shadow:0 1px 3px #000}
+.item-name .nm+.ser{margin-top:2px}
+@media(hover:hover){
+  body.hide-names.hide-series.hide-tags .item:not(:hover):not(.selected) .item-name,
+  body.hide-names.hide-series .item:not(:has(.item-tags)):not(:hover):not(.selected) .item-name{background:none!important}
+}
+
+.pool-tag-btn{background:var(--inset)!important}
+.pool-tag-btn:hover{border-color:var(--accent)}
+#viewWishlist .selbar{z-index:45}

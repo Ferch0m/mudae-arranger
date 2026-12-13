@@ -33,11 +33,26 @@ window.runMudaeTests = async function (opts = {}) {
   const esc = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   const answerPrompt = async value => {
     await sleep(20);
-    const dialog = document.querySelector('dialog.prompt-dialog');
-    if (!dialog) throw new Error('no se abrió el diálogo de texto');
-    dialog.querySelector('input').value = value;
-    dialog.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    await sleep(1000);
+    const dialog = document.querySelector('.app-confirm-backdrop.open input');
+    if (dialog) {
+      dialog.value = value;
+      dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await sleep(100);
+      return;
+    }
+    const legacyDialog = document.querySelector('dialog.prompt-dialog');
+    const promptDialog = legacyDialog;
+    if (!promptDialog) throw new Error('no se abrió el diálogo de texto');
+    promptDialog.querySelector('input').value = value;
+    promptDialog.querySelector('input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await sleep(100);
+  };
+  const acceptDeleteConfirm = async () => {
+    await sleep(20);
+    if ($('appConfirmBackdrop').classList.contains('open')) {
+      $('appConfirmAcceptBtn').click();
+      await sleep(40);
+    }
   };
   const overlayDrag = async (type, target, transfer, side = 'center') => {
     target.scrollIntoView({ block: 'center' });
@@ -80,6 +95,7 @@ window.runMudaeTests = async function (opts = {}) {
   async function deleteCard(c) {
     c.querySelector('[data-action="open-edit"]').click(); await sleep(15);
     $('deleteInModalBtn').click(); await sleep(15);
+    await acceptDeleteConfirm();
   }
   async function cleanup() {
     document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
@@ -90,7 +106,7 @@ window.runMudaeTests = async function (opts = {}) {
       window.__mudaeState.restore(JSON.stringify(state));
     }
     await tab('lists');
-    for (let g = 0; g < 50; g++) { const b = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX)); if (!b) break; b.querySelector('[data-lact="delete"]').click(); await sleep(20); }
+    for (let g = 0; g < 50; g++) { const b = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX)); if (!b) break; b.querySelector('[data-lact="delete"]').click(); await acceptDeleteConfirm(); await sleep(20); }
     await tab('main');
     for (let g = 0; g < 300; g++) { const c = cards().find(x => x.querySelector('.item-name').title.startsWith(PFX)); if (!c) break; await deleteCard(c); }
     const testTags = (JSON.parse(window.__mudaeState.snapshot()).customTags || []).filter(tag => tag.startsWith(PFX));
@@ -99,7 +115,7 @@ window.runMudaeTests = async function (opts = {}) {
       for (const tag of testTags) {
         const row = [...document.querySelectorAll('#tagManagerList .tag-manager-row')]
           .find(el => el.querySelector('.tag-manager-name').textContent === tag);
-        if (row) { row.querySelector('[data-tag-delete]').click(); await sleep(20); }
+        if (row) { row.querySelector('[data-tag-delete]').click(); await acceptDeleteConfirm(); await sleep(20); }
       }
       $('closeTagManagerBtn').click();
     }
@@ -470,7 +486,7 @@ window.runMudaeTests = async function (opts = {}) {
     const groupRow = [...$('tagManagerList').querySelectorAll('.tag-manager-row')]
       .find(row => row.querySelector('.tag-manager-name').textContent === PFX + 'Grupo favorito');
     check('Etiquetas', 'ofrece eliminar etiquetas desde la gestión global', !!groupRow);
-    if (groupRow) groupRow.querySelector('[data-tag-delete]').click();
+    if (groupRow) { groupRow.querySelector('[data-tag-delete]').click(); await acceptDeleteConfirm(); }
     await sleep(40);
     const stateAfterGlobalDelete = JSON.parse(window.__mudaeState.snapshot());
     const alphaAfterGlobalDelete = stateAfterGlobalDelete.items.find(item => item.text === PFX + 'Alfa');
@@ -499,7 +515,7 @@ window.runMudaeTests = async function (opts = {}) {
     c.scrollIntoView({ block: 'center' });
     for (let i = 0; i < 12 && c.classList.contains('io-off'); i++) await sleep(30);
     c.classList.remove('io-off');
-    await sleep(30);
+    await sleep(100);
   };
   for (let t = 1; t <= 9; t++) {
     const c = byName(`${PFX}K${t * 100}`); if (!c) continue;
@@ -659,7 +675,11 @@ window.runMudaeTests = async function (opts = {}) {
     source.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, dataTransfer: transfer }));
     await sleep(40);
     check('Deseados', 'reordenar conserva el nodo arrastrado', source.isConnected && wishByName(PFX + 'Wish Beta') === source);
-    check('Deseados', 'reordenar actualiza el estado', wishState()[0].text === PFX + 'Wish Beta');
+    const wishDomText = wishNames();
+    const wishStateText = wishState().map(w => w.text);
+    check('Deseados', 'reordenar actualiza el estado',
+      JSON.stringify(wishDomText) === JSON.stringify(wishStateText),
+      `DOM=${wishDomText.join(' | ')}; datos=${wishStateText.join(' | ')}`);
 
     $('wishSort').value = 'manual';
     clip = null; $('wishCopyCmdBtn').click(); await sleep(20);
@@ -684,7 +704,7 @@ window.runMudaeTests = async function (opts = {}) {
     check('Deseados', 'añadir faltantes desde la verificación', !!wishByName(PFX + 'Wish Missing'));
     $('vApplyDiff').click(); await sleep(30);
     check('Deseados', 'actualizar datos desde la verificación', wishState().find(w => w.text === PFX + 'Wish Beta')?.kakera === '999');
-    $('vDelExtra').click(); await sleep(30);
+    $('vDelExtra').click(); await acceptDeleteConfirm(); await sleep(30);
     check('Deseados', 'eliminar sobrantes desde la verificación', wishNames().join('|') === `${PFX}Wish Beta|${PFX}Wish Missing`);
     esc(); await sleep(30);
     check('Deseados', 'cerrar la verificación restaura la página', !$('verifyBackdrop').classList.contains('open'));
@@ -693,7 +713,7 @@ window.runMudaeTests = async function (opts = {}) {
     claimCard.querySelector('[data-wact="claim"]').click(); await sleep(40);
     check('Deseados', 'Obtenido mueve el personaje a Principal', !wishByName(PFX + 'Wish Beta') && !!byName(PFX + 'Wish Beta'));
     const missingCard = wishByName(PFX + 'Wish Missing');
-    missingCard.querySelector('[data-wact="del"]').click(); await sleep(30);
+    missingCard.querySelector('[data-wact="del"]').click(); await acceptDeleteConfirm(); await sleep(30);
     check('Deseados', 'quitar personaje de Deseados', !wishByName(PFX + 'Wish Missing'));
     check('Deseados', 'la lista queda vacía al eliminar los elementos de prueba', wishCards().length === 0);
   });
@@ -788,7 +808,7 @@ window.runMudaeTests = async function (opts = {}) {
     check('Listas', 'selector de lista destino actualizado', pillCount);
     const secB = [...document.querySelectorAll('#listsBox .lcard')].find(s => s.querySelector('h3').textContent.includes(PFX + 'Lista B'));
     if (!keep) {
-      secB.querySelector('[data-lact="delete"]').click(); await sleep(40);
+      secB.querySelector('[data-lact="delete"]').click(); await acceptDeleteConfirm(); await sleep(40);
       check('Listas', 'eliminar lista', ![...document.querySelectorAll('#listsBox h3')].some(h => h.textContent.includes(PFX + 'Lista B')));
     } else skipT('Listas', 'eliminar lista', 'conservando pruebas: se deja «Lista B» para que la veas');
     check('Listas', 'los personajes siguen en la página', !!byName(PFX + 'K100'));
@@ -849,6 +869,32 @@ window.runMudaeTests = async function (opts = {}) {
     esc(); await sleep(40);
     check('Ventanas', 'configuración se cierra', !$('settingsBackdrop').classList.contains('open'));
   });
+  await safe('Configuración', 'mostrar serie y confirmación de borrado', async () => {
+    const seriesOption = document.querySelector('input[data-opt="series"]');
+    check('Configuración', 'existe la opción para mostrar series', !!seriesOption);
+    if (seriesOption) {
+      const old = seriesOption.checked;
+      $('settingsBtn').click(); await sleep(20);
+      seriesOption.checked = !old;
+      seriesOption.dispatchEvent(new Event('change', { bubbles: true }));
+      $('settingsCloseBtn').click(); await sleep(30);
+      check('Configuración', 'oculta o muestra el nombre de serie',
+        document.body.classList.contains('hide-series') === !seriesOption.checked,
+        `body=${document.body.className}; checked=${seriesOption.checked}`);
+      $('settingsBtn').click(); await sleep(20);
+      seriesOption.checked = old;
+      seriesOption.dispatchEvent(new Event('change', { bubbles: true }));
+      $('settingsCloseBtn').click(); await sleep(30);
+    }
+    const before = cards().length;
+    $('clearBtn').click(); await sleep(40);
+    check('Configuración', 'Borrar todo usa el confirmador interno',
+      $('appConfirmBackdrop').classList.contains('open') &&
+      $('appConfirmTitle').textContent === 'Confirmar eliminación' &&
+      $('appConfirmSaveBtn').hidden);
+    $('appConfirmCancelBtn').click(); await sleep(30);
+    check('Configuración', 'cancelar Borrar todo conserva las tarjetas', cards().length === before);
+  });
 
   // ================= 9. TEMA / SLIDER =================
   await safe('Tema', 'slider sigue el color de acento', async () => {
@@ -886,9 +932,12 @@ window.runMudaeTests = async function (opts = {}) {
   const fxRaw0 = localStorage.getItem('mudae-fx');
   const where0 = (document.querySelector('#fxWhere .active') || {}).dataset?.fxw || 'both';
   const sw0 = { shine: $('fxShine').checked, rank: $('fxRank').checked };
-  const setWhere = async w => { $('settingsBtn').click(); await sleep(30); document.querySelector(`#fxWhere [data-fxw="${w}"]`).click(); await sleep(30); esc(); await sleep(30); };
-  const setSw = async (id, on) => { if ($(id).checked !== on) { $('settingsBtn').click(); await sleep(30); $(id).click(); await sleep(30); esc(); await sleep(30); } };
-  const miniOf = (sel, name) => [...document.querySelectorAll(sel + ' .item')].find(c => c.querySelector('.item-name').textContent.trim() === name);
+  const setWhere = async w => { $('settingsBtn').click(); await sleep(30); document.querySelector(`#fxWhere [data-fxw="${w}"]`).click(); await sleep(30); $('settingsCloseBtn').click(); await sleep(30); };
+  const setSw = async (id, on) => { if ($(id).checked !== on) { $('settingsBtn').click(); await sleep(30); $(id).click(); await sleep(30); $('settingsCloseBtn').click(); await sleep(30); } };
+  const miniOf = (sel, name) => [...document.querySelectorAll(sel + ' .item')].find(c => {
+    const nameEl = c.querySelector('.item-name');
+    return (nameEl?.title || nameEl?.textContent.trim()) === name;
+  });
   const auraOn = c => { const a = cs(c, '::before'); return a.display !== 'none' && (a.animationName || '').includes('kbreathe'); };
   const rankOn = c => { const b = c.querySelector('.badge.rank'); return cs(b).animationName !== 'none' && cs(b, '::after').display !== 'none'; };
   await safe('Efectos en listas', 'configuración', async () => {

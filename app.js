@@ -88,7 +88,8 @@ function escapeHTML(value) {
     if (!card || action || !card.querySelector('.card-actions, .pocket-rm')) return;
     card.classList.toggle('mobile-actions-open');
   });
-  const ask = msg => (typeof opts === 'undefined' || opts.confirm) ? confirm(msg) : true;
+  const confirmDelete = msg => confirmInPage(msg, { title: 'Confirmar eliminación', saveText: '', discardText: 'Eliminar', cancelText: 'Cancelar' }).then(a => a === 'discard');
+  const ask = msg => (typeof opts === 'undefined' || opts.confirm) ? confirmDelete(msg) : true;
   const appConfirmBackdrop = document.getElementById('appConfirmBackdrop');
   const appConfirmTitle = document.getElementById('appConfirmTitle');
   const appConfirmMessage = document.getElementById('appConfirmMessage');
@@ -98,23 +99,31 @@ function escapeHTML(value) {
   let appConfirmResolve = null;
   let appConfirmReturnFocus = null;
   function promptInPage(title, value = '') {
-    const d = document.createElement('dialog');
-    d.className = 'prompt-dialog';
-    d.innerHTML = '<form method="dialog"><h2></h2><label></label><input type="text" autocomplete="off"><div><button class="btn" value="cancel">Cancelar</button><button class="btn primary" value="ok">Aceptar</button></div></form>';
-    d.querySelector('h2').textContent = title.startsWith('Serie') ? 'Asignar serie' : 'Cambiar nombre';
-    d.querySelector('label').textContent = title;
-    const input = d.querySelector('input');
+    const bd = document.createElement('div');
+    bd.className = 'modal-backdrop app-confirm-backdrop open';
+    bd.innerHTML = '<section class="modal app-confirm-modal" role="dialog" aria-modal="true"><h2></h2><label class="hint"></label><input type="text" autocomplete="off"><div class="modal-actions app-confirm-actions"><button class="btn" type="button" data-r="cancel">Cancelar</button><button class="btn primary" type="button" data-r="ok">Aceptar</button></div></section>';
+    bd.querySelector('h2').textContent = title.startsWith('Serie') ? 'Asignar serie' : 'Cambiar nombre';
+    bd.querySelector('label').textContent = title;
+    const input = bd.querySelector('input');
     input.value = value;
     input.setAttribute('aria-label', title);
-    // Enter acepta; Escape no debe cerrar la ventana que está detrás
-    d.addEventListener('keydown', e => {
-      e.stopPropagation();
-      if (e.key === 'Enter' && e.target === input) { e.preventDefault(); d.close('ok'); }
+    const returnFocus = document.activeElement;
+    document.body.appendChild(bd);
+    input.focus(); input.select();
+    return new Promise(resolve => {
+      const done = ok => { bd.remove(); try { returnFocus && returnFocus.focus(); } catch (e) {} resolve(ok ? input.value : null); };
+      // Escape y Enter se resuelven aquí y no llegan a la ventana que está detrás
+      bd.addEventListener('keydown', e => {
+        e.stopPropagation();
+        if (e.key === 'Escape') done(false);
+        else if (e.key === 'Enter') { e.preventDefault(); done(true); }
+      });
+      bd.addEventListener('click', e => {
+        if (e.target === bd) return done(false);
+        const r = e.target.closest('[data-r]');
+        if (r) done(r.dataset.r === 'ok');
+      });
     });
-    document.body.appendChild(d);
-    d.showModal();
-    input.select();
-    return new Promise(resolve => d.addEventListener('close', () => { d.remove(); resolve(d.returnValue === 'ok' ? input.value : null); }));
   }
   function finishAppConfirm(action) {
     if (!appConfirmResolve) return;
@@ -127,10 +136,11 @@ function escapeHTML(value) {
     if (action === 'cancel' && returnFocus && returnFocus.isConnected) returnFocus.focus();
     resolve(action);
   }
-  function confirmInPage(message, { title = 'Cambios sin guardar', saveText = 'Guardar cambios', discardText = 'Salir sin guardar' } = {}) {
+  function confirmInPage(message, { title = 'Cambios sin guardar', saveText = 'Guardar cambios', discardText = 'Salir sin guardar', cancelText = 'Seguir editando' } = {}) {
     if (appConfirmResolve) return Promise.resolve('cancel');
     appConfirmTitle.textContent = title;
     appConfirmMessage.textContent = message;
+    appConfirmCancelBtn.textContent = cancelText;
     appConfirmSaveBtn.textContent = saveText;
     appConfirmSaveBtn.hidden = !saveText;
     appConfirmAcceptBtn.textContent = discardText;
@@ -494,7 +504,7 @@ function escapeHTML(value) {
             <button class="card-btn" data-action="copy-changeimg" data-id="${item.id}" title="Copiar comando $changeimg individual"><i class="ic ic-photo-swap" aria-hidden="true"></i></button>
             <button class="card-btn" data-action="open-edit" data-id="${item.id}" title="Editar"><i class="ic ic-edit" aria-hidden="true"></i></button>
           </div>
-          <div class="item-name" title="${escapeHTML(item.text)}">${escapeHTML(item.text) || 'Sin nombre'}${item.series ? `<span class="ser" title="${escapeHTML(item.series)}">${escapeHTML(item.series)}</span>` : ''}</div>
+          <div class="item-name" title="${escapeHTML(item.text)}"><span class="nm">${escapeHTML(item.text) || 'Sin nombre'}</span>${item.series ? `<span class="ser" title="${escapeHTML(item.series)}">${escapeHTML(item.series)}</span>` : ''}</div>
           ${itemTagsHTML(item)}
         </div>
         ${sparksHTML(item)}
@@ -769,9 +779,9 @@ function escapeHTML(value) {
     toast('Selección quitada.');
   });
 
-  document.getElementById('deleteSelectedBtn').addEventListener('click', () => {
+  document.getElementById('deleteSelectedBtn').addEventListener('click', async () => {
     const toDelete = items.filter(i => i.selected).length;
-    if(ask(`¿Eliminar ${toDelete} tarjetas seleccionadas?`)) {
+    if(await ask(`¿Eliminar ${toDelete} tarjetas seleccionadas?`)) {
         items = items.filter(i => !i.selected);
         document.getElementById('selectAllCb').checked = false;
         render();
@@ -1069,13 +1079,13 @@ function escapeHTML(value) {
     return name;
   }
 
-  function deleteManagedTag(index) {
+  async function deleteManagedTag(index) {
     const tag = [...customTags].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }))[index];
     if (!tag) return;
     const key = normName(tag);
     const affected = [...items, ...wishlist].filter(record =>
       (record.tags || []).some(name => normName(name) === key));
-    if (!ask(`¿Eliminar «${tag}» y quitarla de ${affected.length} personaje${affected.length === 1 ? '' : 's'} en Principal y Deseados? Esta acción se puede deshacer.`)) return;
+    if (!await ask(`¿Eliminar «${tag}» y quitarla de ${affected.length} personaje${affected.length === 1 ? '' : 's'} en Principal y Deseados? Esta acción se puede deshacer.`)) return;
     customTags = customTags.filter(name => normName(name) !== key);
     affected.forEach(record => { record.tags = (record.tags || []).filter(name => normName(name) !== key); });
     if (modalBackdrop.classList.contains('open')) {
@@ -1286,13 +1296,13 @@ function escapeHTML(value) {
 
   document.getElementById('saveEditBtn').addEventListener('click', saveEdit);
 
-  document.getElementById('deleteInModalBtn').addEventListener('click', () => {
+  document.getElementById('deleteInModalBtn').addEventListener('click', async () => {
     if (modalMode === 'add-main' || modalMode === 'add-wish') {
       requestCloseEditModal();
       return;
     }
     if (modalMode === 'edit-wish') {
-      if (ask('¿Eliminar este personaje de deseados?')) {
+      if (await ask('¿Eliminar este personaje de deseados?')) {
         wishlist = wishlist.filter(w => w.id !== Number(currentEditId));
         saveItems(); renderWishlist();
         closeEditModal();
@@ -1300,7 +1310,7 @@ function escapeHTML(value) {
       }
       return;
     }
-    if(ask('¿Eliminar esta tarjeta?')) {
+    if(await ask('¿Eliminar esta tarjeta?')) {
         items = items.filter(i => i.id !== Number(currentEditId));
         render();
         closeEditModal();
@@ -1392,7 +1402,7 @@ function escapeHTML(value) {
   document.getElementById('addManualQuickBtn').addEventListener('click', () => openAddModal('main'));
 
   document.getElementById('clearBtn').addEventListener('click', async () => {
-    if (!confirm('¿Seguro que quieres borrar TODO?')) return;
+    if (!await confirmDelete('¿Seguro que quieres borrar TODO?')) return;
     items = [];
     nextId = 1;
     document.getElementById('selectAllCb').checked = false;
@@ -2099,7 +2109,7 @@ function escapeHTML(value) {
           ${listId ? '' : `<button class="card-btn" data-act="add" data-id="${item.id}" title="Añadir a la lista elegida"><i class="ic ic-plus" aria-hidden="true"></i></button>`}
           ${listId ? `<button class="card-btn" data-act="remove" data-id="${item.id}" data-list="${listId}" title="Quitar de la lista"><i class="ic ic-x" aria-hidden="true"></i></button>` : ''}
         </div>
-        <div class="item-name" title="${escapeHTML(item.text)}">${escapeHTML(item.text) || 'Sin nombre'}</div>${item.series ? `<div class="mini-series" title="${escapeHTML(item.series)}">${escapeHTML(item.series)}</div>` : ''}${itemTagsHTML(item)}
+        <div class="item-name" title="${escapeHTML(item.text)}"><span class="nm">${escapeHTML(item.text) || 'Sin nombre'}</span>${item.series ? `<span class="ser" title="${escapeHTML(item.series)}">${escapeHTML(item.series)}</span>` : ''}</div>${itemTagsHTML(item)}
       </div>${sparksHTML(item, true)}</article>`;
   }
 
@@ -2369,12 +2379,37 @@ function escapeHTML(value) {
   }
   document.getElementById('newListBtn').addEventListener('click', createList);
   document.getElementById('newListName').addEventListener('keydown', e => { if (e.key === 'Enter') createList(); });
+  const poolTags = new Set();
+  const poolTagBtn = document.getElementById('poolTagBtn'), poolTagMenu = document.getElementById('poolTagMenu');
+  function renderPoolTagMenu() {
+    const counts = new Map();
+    items.forEach(it => (it.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1)));
+    [...poolTags].forEach(t => { if (!counts.has(t)) poolTags.delete(t); });
+    const tags = [...counts].sort((a, b) => a[0].localeCompare(b[0], 'es', { sensitivity: 'base' }));
+    poolTagMenu.innerHTML = tags.length
+      ? `<div class="pool-tag-head"><b>Etiquetas</b><button type="button" class="fl" data-clear>Limpiar</button></div><div class="pool-tag-list">${tags.map(([t, n]) => `<button type="button" class="tag-filter${poolTags.has(t) ? ' on' : ''}" data-tag="${escapeHTML(t)}" aria-pressed="${poolTags.has(t)}">${escapeHTML(t)} · ${n}</button>`).join('')}</div>`
+      : '<div class="hint">Aún no hay etiquetas. Créalas en Principal.</div>';
+    poolTagBtn.classList.toggle('on', poolTags.size > 0);
+    poolTagBtn.dataset.count = poolTags.size || '';
+  }
+  poolTagBtn.addEventListener('click', () => {
+    const open = poolTagMenu.hidden;
+    if (open) renderPoolTagMenu();
+    poolTagMenu.hidden = !open;
+    poolTagBtn.setAttribute('aria-expanded', String(open));
+  });
+  poolTagMenu.addEventListener('click', e => {
+    if (e.target.closest('[data-clear]')) poolTags.clear();
+    else { const b = e.target.closest('[data-tag]'); if (!b) return; poolTags.has(b.dataset.tag) ? poolTags.delete(b.dataset.tag) : poolTags.add(b.dataset.tag); }
+    renderPoolTagMenu(); filterPool();
+  });
+  document.addEventListener('click', e => { if (!poolTagMenu.hidden && !e.target.closest('.pool-find')) { poolTagMenu.hidden = true; poolTagBtn.setAttribute('aria-expanded', 'false'); } });
   function filterPool() {
     const q = document.getElementById('poolSearch').value.trim().toLowerCase();
     let vis = 0;
     document.querySelectorAll('#poolGrid .item.mini').forEach(c => {
       const it = getItem(c.dataset.id);
-      const show = !!it && (!q || (it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q));
+      const show = !!it && (!q || (it.text || '').toLowerCase().includes(q) || (it.series || '').toLowerCase().includes(q)) && [...poolTags].every(t => (it.tags || []).includes(t));
       c.hidden = !show;
       if (show) vis++;
     });
@@ -2478,7 +2513,7 @@ function escapeHTML(value) {
         renderTargetListSelect();
         if (!renderListSection(l)) renderLists({ skipPool: true });
       }
-    } else if (lb.dataset.lact === 'delete' && ask(`¿Eliminar la lista "${l.name}"? Los personajes no se borran.`)) {
+    } else if (lb.dataset.lact === 'delete' && await ask(`¿Eliminar la lista "${l.name}"? Los personajes no se borran.`)) {
       lists = lists.filter(x => x.id !== l.id);
       saveItems({ skipUI: true });
       renderLists({ skipPool: true });
@@ -2962,10 +2997,10 @@ function escapeHTML(value) {
       if (verifySource === 'wishlist') { saveItems(); renderWishlist(); } else render();
       runVerify(); toast('Personajes añadidos.');
     });
-    document.getElementById('vDelExtra')?.addEventListener('click', () => {
+    document.getElementById('vDelExtra')?.addEventListener('click', async () => {
       const ids = [...box.querySelectorAll('.vx:checked')].map(c => Number(c.value));
       if (!ids.length) return toast('No hay personajes seleccionados.');
-      if (!ask(`¿Eliminar ${ids.length} personajes de la página?`)) return;
+      if (!await ask(`¿Eliminar ${ids.length} personajes de la página?`)) return;
       if (verifySource === 'wishlist') wishlist = wishlist.filter(i => !ids.includes(i.id));
       else items = items.filter(i => !ids.includes(i.id));
       if (verifySource === 'wishlist') { saveItems(); renderWishlist(); } else render();
@@ -3859,7 +3894,7 @@ function escapeHTML(value) {
   applyFx();
 
   // Opciones generales (tarjetas, animaciones, confirmaciones)
-  const OPT_DEFAULTS = { ui: true, names: true, rank: true, ka: true, actions: false, tags: false, mobileCompact: true, compactPerf: true, confirm: true };
+  const OPT_DEFAULTS = { ui: true, names: true, rank: true, ka: true, actions: false, tags: false, mobileCompact: true, compactPerf: true, confirm: true, series: true };
   const opts = { ...OPT_DEFAULTS };
   try { Object.assign(opts, JSON.parse(store.get('mudae-opts') || '{}')); } catch (e) {}
   function applyOpts() {
@@ -3867,7 +3902,7 @@ function escapeHTML(value) {
     compactCardOptimization = opts.compactPerf !== false;
     c.toggle('no-ui-anim', !opts.ui); c.toggle('hide-names', !opts.names);
     c.toggle('hide-rank', !opts.rank); c.toggle('hide-ka', !opts.ka); c.toggle('show-actions', !!opts.actions);
-    c.toggle('hide-tags', !opts.tags); c.toggle('mobile-compact', !!opts.mobileCompact);
+    c.toggle('hide-tags', !opts.tags); c.toggle('hide-series', !opts.series); c.toggle('mobile-compact', !!opts.mobileCompact);
     document.querySelectorAll('input[data-opt]').forEach(i => { i.checked = !!opts[i.dataset.opt]; });
     syncCompactCardEffects();
   }
@@ -4662,7 +4697,9 @@ function escapeHTML(value) {
   $('selPocketBtn').addEventListener('click', addSelectedToPocket);
   $('listSelClearBtn').addEventListener('click', () => {
     lSel.clear();
+    viewLists.querySelectorAll('.item.selected').forEach(c => c.classList.remove('selected'));
     renderLists();
+    refreshListSel();
     toast('Selección en listas quitada.');
   });
 
@@ -4835,7 +4872,7 @@ function escapeHTML(value) {
 
   function wishCardHTML(w) {
     return `
-      <article class="item io-off ${w.starwish ? 'is-starwish' : ''} ${tierOf(w)} rk-${rankTier(w)}" draggable="true" data-wid="${w.id}">
+      <article class="item io-off ${wishSel.has(w.id) ? 'selected' : ''} ${w.starwish ? 'is-starwish' : ''} ${tierOf(w)} rk-${rankTier(w)}" draggable="true" data-wid="${w.id}">
         <div class="image-wrap">
           ${w.image
             ? `<img referrerpolicy="no-referrer" src="${escapeHTML(w.image)}" decoding="async" data-image-fallback="placeholder">
@@ -4859,7 +4896,25 @@ function escapeHTML(value) {
       </article>`;
   }
 
+  const wishSel = new Set();
+  function updateWishSel() {
+    const n = wishSel.size;
+    $('wishSelBar').classList.toggle('on', n > 0);
+    $('wishSelCount').textContent = `${n} seleccionado${n === 1 ? '' : 's'}`;
+  }
+  $('wishSelClearBtn').addEventListener('click', () => {
+    wishSel.clear(); wishGrid.querySelectorAll('.item.selected').forEach(c => c.classList.remove('selected')); updateWishSel();
+  });
+  $('wishSelDelBtn').addEventListener('click', async () => {
+    const ids = [...wishSel];
+    if (!ids.length || !(await ask(`¿Quitar ${ids.length} personaje${ids.length > 1 ? 's' : ''} de deseados?`))) return;
+    wishlist = wishlist.filter(x => !wishSel.has(x.id));
+    wishSel.clear(); saveItems(); renderWishlist();
+    toast('Quitados de deseados.');
+  });
   function renderWishlist() {
+    [...wishSel].forEach(id => { if (!wishlist.some(w => w.id === id)) wishSel.delete(id); });
+    setTimeout(updateWishSel, 0);
     computeCuts();
     const swBtn = $('wishSwFilterBtn');
     if (swBtn) {
@@ -4960,9 +5015,9 @@ function escapeHTML(value) {
     if (!arr.length) return toast('No hay personajes deseados para copiar.');
     copyText('$wish ' + arr.join(' $'));
   });
-  $('wishClearBtn').addEventListener('click', () => {
+  $('wishClearBtn').addEventListener('click', async () => {
     if (!wishlist.length) return toast('La lista de deseados ya está vacía.');
-    if (!confirm('¿Seguro que quieres vaciar toda la lista de deseados?')) return;
+    if (!await confirmDelete('¿Seguro que quieres vaciar toda la lista de deseados?')) return;
     wishlist = [];
     saveItems(); renderWishlist();
     toast('Lista de deseados vaciada.');
@@ -4970,9 +5025,17 @@ function escapeHTML(value) {
   $('wishExportBtn').addEventListener('click', () =>
     openExport({ title: 'Mis deseados', subtitle: 'Lista de deseados', withRank: false, arr: () => filteredWishlist() }));
 
-  wishGrid.addEventListener('click', e => {
+  wishGrid.addEventListener('click', async e => {
     const btn = e.target.closest('button[data-wact]');
-    if (!btn) return;
+    if (!btn) {
+      const card = e.target.closest('.item[data-wid]');
+      if (!card || e.target.closest('a,input,select')) return;
+      const wid = Number(card.dataset.wid);
+      if (wishSel.has(wid)) wishSel.delete(wid); else wishSel.add(wid);
+      card.classList.toggle('selected', wishSel.has(wid));
+      updateWishSel();
+      return;
+    }
     const id = Number(btn.dataset.wid);
     const w = wishlist.find(x => x.id === id);
     if (!w) return;
@@ -4980,7 +5043,7 @@ function escapeHTML(value) {
     if (act === 'edit') { openWishEditModal(id); }
     else if (act === 'copy') { copyText('$wish ' + w.text); }
     else if (act === 'del') {
-      if (ask(`¿Quitar "${w.text}" de deseados?`)) {
+      if (await ask(`¿Quitar "${w.text}" de deseados?`)) {
         wishlist = wishlist.filter(x => x.id !== id);
         saveItems(); renderWishlist();
         toast('Quitado de deseados.');
@@ -5128,7 +5191,7 @@ function escapeHTML(value) {
     }
     const changed = wishlist.map(w => w.id).join() !== prevOrder;
     if (changed) {
-      saveItems();
+      saveItems({ skipUI: true });
       toast('Orden de deseados actualizado y guardado.');
     }
   });
@@ -5252,7 +5315,7 @@ function escapeHTML(value) {
       toast('Perfil duplicado.');
     } else if (act === 'del') {
       if (profilesMeta.profiles.length <= 1) return toast('Debe quedar al menos un perfil.');
-      if (!confirm(`¿Eliminar el perfil "${prof.name}" y todos sus datos? No se puede deshacer.`)) return;
+      if (!await confirmDelete(`¿Eliminar el perfil "${prof.name}" y todos sus datos? No se puede deshacer.`)) return;
       const wasActive = pid === profilesMeta.activeId;
       profilesMeta.profiles = profilesMeta.profiles.filter(p => p.id !== pid);
       if (wasActive) profilesMeta.activeId = profilesMeta.profiles[0].id;
